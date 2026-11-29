@@ -53,7 +53,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   padding: 4px;
-  background: linear-gradient(135deg, #f0d18b, #a77a36);
+  background: linear-gradient(135deg, #cecece, #ffffff);
   box-shadow: 0 0 30px rgba(213, 173, 98, 0.15);
 }
 
@@ -81,7 +81,7 @@
 
 #profileUsername {
   margin: 0 0 18px;
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 15px;
   font-weight: 600;
 }
@@ -97,9 +97,9 @@
 #editProfileBtn {
   margin-top: 15px;
   padding: 12px 20px;
-  border: 1px solid #d5ad62;
+  border: 1px solid #e0e0e0;
   border-radius: 9px;
-  background: #d5ad62;
+  background: #e0e0e0;
   color: #171717;
   font-size: 13px;
   font-weight: 700;
@@ -108,7 +108,7 @@
 }
 
 #editProfileBtn:hover {
-  background: #edcc8b;
+  background: #e0e0e0;
   transform: translateY(-2px);
 }
 
@@ -149,7 +149,7 @@
 }
 
 .profile-stat-card strong {
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 28px;
   font-weight: 800;
 }
@@ -237,7 +237,7 @@
   padding: 32px;
   box-sizing: border-box;
   background: #19191d;
-  border: 1px solid rgba(213, 173, 98, .3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 20px;
   box-shadow: 0 25px 80px rgba(0, 0, 0, .5);
   transform: translateY(15px) scale(.97);
@@ -263,7 +263,7 @@
 }
 
 .profile-edit-heading span {
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 11px;
   letter-spacing: 3px;
   font-weight: 700;
@@ -308,7 +308,7 @@
 
 .profile-edit-content input:focus,
 .profile-edit-content textarea:focus {
-  border-color: #d5ad62;
+  border-color: #e0e0e0;
 }
 
 .profile-edit-avatar {
@@ -324,18 +324,18 @@
   height: 105px;
   object-fit: cover;
   border-radius: 50%;
-  border: 3px solid #d5ad62;
+  border: 3px solid #e0e0e0;
   background: #29292d;
 }
 
 .avatar-upload-label {
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 13px;
   cursor: pointer;
 }
 
 .avatar-upload-label:hover {
-  color: #f0d18b;
+  color: #e0e0e0;
 }
 
 .profile-save-button {
@@ -343,7 +343,7 @@
   padding: 14px;
   border: none;
   border-radius: 9px;
-  background: #d5ad62;
+  background: #e0e0e0;
   color: #171717;
   font-weight: 800;
   cursor: pointer;
@@ -351,7 +351,7 @@
 }
 
 .profile-save-button:hover {
-  background: #edcc8b;
+  background: #e0e0e0;
 }
 
 .profile-save-button:disabled {
@@ -406,7 +406,7 @@
   border: 1px solid rgba(213, 173, 98, 0.4);
   border-radius: 10px;
   background: #1a1a1e;
-  color: #d5ad62;
+  color: #e0e0e0;
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -416,7 +416,7 @@
 }
 
 .profile-back-button:hover {
-  background: #d5ad62;
+  background: #e0e0e0;
   color: #171717;
   transform: translateY(-2px);
 }
@@ -452,7 +452,7 @@
 
 .profile-topbar .auth-avatar-button {
   overflow: hidden;
-  border: 2px solid #d5ad62;
+  border: 2px solid #e0e0e0;
   background: #242429;
   cursor: pointer;
 }
@@ -471,7 +471,7 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: #d5ad62;
+  color: #e0e0e0;
   font-weight: 800;
 }
 
@@ -523,14 +523,14 @@
   margin-bottom: 25px;
   padding: 18px 22px;
   border: none;
-  border-bottom: 2px solid rgba(220, 190, 145, 0.75);
+  border-bottom: 2px solid rgba(233, 233, 233, 0.75);
   background: rgba(20, 16, 13, 0.72);
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
 }
 
 .taskjob-title-left {
   margin: 0;
-  color: #e5d1b0;
+  color: #e0e0e0;
   font-family: 'RDR-Line', Georgia, serif;
   font-size: clamp(21px, 3vw, 30px);
   font-weight: normal;
@@ -539,7 +539,7 @@
 
 .taskjob-title-right {
   margin: 0;
-  color: #d1c1a9;
+  color: #e0e0e0;
   font-family: 'RDR-Line', Georgia, serif;
   font-size: 15px;
   white-space: nowrap;
@@ -557,7 +557,7 @@
 .taskjob-mission-g1 {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(205, 180, 145, 0.4);
+  border: 1px solid rgba(196, 195, 195, 0.4);
   border-radius: 3px;
   background: rgba(20, 17, 15, 0.9);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.45);
@@ -566,7 +566,7 @@
 
 .taskjob-mission-g1:hover {
   transform: translateY(-5px);
-  border-color: #e5d1b0;
+  border-color: #e0e0e0;
 }
 
 .mission-wrapper {
@@ -654,7 +654,7 @@
 .progress-header h3,
 .roles-header h3 {
   margin: 0;
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 20px;
 }
 
@@ -670,7 +670,7 @@
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #a77a36, #f0d18b);
+  background: linear-gradient(90deg, #e0e0e0, #aaa9a9);
 }
 
 .progress-stats {
@@ -726,7 +726,7 @@
 }
 
 .role-card.unlocked > i {
-  color: #d5ad62;
+  color: #e0e0e0;
 }
 
 .role-name {
@@ -918,7 +918,7 @@
 
 .friends-container h3 {
   margin: 30px 0 15px;
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 19px;
   font-weight: 700;
 }
@@ -951,7 +951,7 @@
 }
 
 .friend-search-row input:focus {
-  border-color: #d5ad62;
+  border-color: #e0e0e0;
 }
 
 .friend-search-row input::placeholder {
@@ -963,8 +963,8 @@
 .friends-container button {
   padding: 11px 17px;
   color: #171717;
-  background: #d5ad62;
-  border: 1px solid #d5ad62;
+  background: #e0e0e0;
+  border: 1px solid #e0e0e0;
   border-radius: 9px;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
@@ -974,8 +974,8 @@
 }
 
 .friends-container button:hover {
-  background: #edcc8b;
-  border-color: #edcc8b;
+  background: #e0e0e0;
+  border-color: #e0e0e0;
   transform: translateY(-2px);
 }
 
@@ -1010,7 +1010,7 @@
 
 .friend-item:hover {
   background: rgba(213, 173, 98, 0.045);
-  border-color: rgba(213, 173, 98, 0.4);
+  border-color: rgba(214, 213, 212, 0.4);
 }
 
 /* Информация о друге */
@@ -1047,7 +1047,7 @@
   flex-shrink: 0;
   object-fit: cover;
   border-radius: 50%;
-  border: 2px solid rgba(213, 173, 98, 0.6);
+  border: 2px solid rgba(211, 211, 211, 0.6);
   background: #29292d;
 }
 
@@ -1154,9 +1154,9 @@ body {
   box-sizing: border-box;
 
   color: #171717;
-  background: linear-gradient(135deg, #e5c47e, #bd9147);
+  background: linear-gradient(135deg, #e0e0e0, #bbbbbb);
 
-  border: 1px solid #d5ad62;
+  border: 1px solid #e0e0e0;
   border-radius: 10px;
 
   font-family: 'Inter', sans-serif;
@@ -1170,7 +1170,7 @@ body {
 
 .profile-topbar .auth-link:hover {
   color: #111;
-  background: linear-gradient(135deg, #f0d18b, #d5ad62);
+  background: linear-gradient(135deg, #e0e0e0, #ffffff);
   box-shadow: 0 5px 20px rgba(213, 173, 98, .25);
   transform: translateY(-2px);
 }
@@ -1196,7 +1196,7 @@ body {
     linear-gradient(rgba(15, 15, 16, .94), rgba(12, 12, 13, .97)),
     url("https://s.rsg.sc/sc/images/games/RDR2/bg.jpg") center / cover;
 
-  border: 1px solid rgba(213, 173, 98, .5);
+  border: 1px solid rgba(206, 206, 206, 0.5);
   border-radius: 16px;
   box-shadow: 0 25px 80px rgba(0, 0, 0, .8);
 
@@ -1221,7 +1221,7 @@ body {
 }
 
 .ttfbb-auth-dialog .auth-dialog-head strong {
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -1246,7 +1246,7 @@ body {
 }
 
 .ttfbb-auth-dialog .auth-close:hover {
-  color: #d5ad62;
+  color: #e0e0e0;
   background: rgba(213, 173, 98, .1);
 }
 
@@ -1276,14 +1276,14 @@ body {
 }
 
 .ttfbb-auth-dialog .auth-tabs button:hover {
-  color: #d5ad62;
-  border-color: #d5ad62;
+  color: #e0e0e0;
+  border-color: #e0e0e0;
 }
 
 .ttfbb-auth-dialog .auth-tabs button.is-active {
   color: #171717;
-  background: linear-gradient(135deg, #e5c47e, #bd9147);
-  border-color: #d5ad62;
+  background: linear-gradient(135deg, #e0e0e0, #ffffff);
+  border-color: #e0e0e0;
 }
 
 /* Форма */
@@ -1331,7 +1331,7 @@ body {
 }
 
 .ttfbb-auth-dialog .auth-form input:focus {
-  border-color: #d5ad62;
+  border-color: #e0e0e0;
   box-shadow: 0 0 0 3px rgba(213, 173, 98, .12);
 }
 
@@ -1348,8 +1348,8 @@ body {
   padding: 13px 18px;
 
   color: #171717;
-  background: linear-gradient(135deg, #e5c47e, #bd9147);
-  border: 1px solid #d5ad62;
+  background: linear-gradient(135deg, #e0e0e0, #cacaca);
+  border: 1px solid #a5a5a5;
   border-radius: 9px;
 
   font-family: 'Inter', sans-serif;
@@ -1362,7 +1362,7 @@ body {
 }
 
 .ttfbb-auth-dialog .auth-submit:hover {
-  background: linear-gradient(135deg, #f0d18b, #d5ad62);
+  background: linear-gradient(135deg, #e0e0e0, #fffafa);
   box-shadow: 0 5px 20px rgba(213, 173, 98, .2);
   transform: translateY(-2px);
 }
@@ -1379,7 +1379,7 @@ body {
   min-height: 18px;
   margin: 0;
 
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
@@ -1450,7 +1450,7 @@ body {
 
   color: #f5f1e8;
   background: #171719;
-  border: 1px solid rgba(213, 173, 98, .5);
+  border: 1px solid rgba(211, 211, 211, 0.5);
   border-radius: 17px;
   box-shadow: 0 20px 70px rgba(0, 0, 0, .7);
 
@@ -1464,7 +1464,7 @@ body {
 
 .site-access-card h1 {
   margin: 0 0 15px;
-  color: #d5ad62;
+  color: #e0e0e0;
   font-size: 25px;
   font-weight: 800;
 }
@@ -1481,8 +1481,8 @@ body {
   padding: 14px 20px;
 
   color: #171717;
-  background: linear-gradient(135deg, #e5c47e, #bd9147);
-  border: 1px solid #d5ad62;
+  background: linear-gradient(135deg, #e0e0e0, rgb(255, 255, 255));
+  border: 1px solid #e0e0e0;
   border-radius: 9px;
 
   font-family: 'Inter', sans-serif;
@@ -1493,6 +1493,251 @@ body {
 }
 
 .site-access-card button:hover {
-  background: linear-gradient(135deg, #f0d18b, #d5ad62);
+  background: linear-gradient(135deg, #e0e0e0, rgb(204, 204, 204));
   transform: translateY(-2px);
+}
+
+
+/* =========================================
+   TTFBB PROFILE — DARK THEME / WHITE BUTTONS
+========================================= */
+body {
+  background: #101013;
+  color: #f5f5f5;
+}
+
+.profile-page { color: #f5f5f5; }
+.profile-header {
+  background: linear-gradient(135deg, #1d1d20, #111113);
+  border-color: rgba(255,255,255,.09);
+}
+#profileDisplayName { color: #fff; }
+#profileUsername { color: #aaa; }
+#profileDescription { color: #aaa; }
+
+/* Все основные кнопки: белый фон, чёрный текст */
+.profile-back-button,
+#editProfileBtn,
+.profile-save-button,
+.friends-container button,
+.profile-edit-close,
+.profile-topbar .notification-bell-button {
+  background: #fff;
+  color: #111;
+  border: 1px solid #fff;
+}
+.profile-back-button:hover,
+#editProfileBtn:hover,
+.profile-save-button:hover,
+.friends-container button:hover,
+.profile-topbar .notification-bell-button:hover {
+  background: #dedede;
+  color: #111;
+  border-color: #dedede;
+}
+.profile-save-button:disabled,
+.friends-container button:disabled { opacity: .55; }
+
+/* Игры */
+.profile-games { margin-top: 35px; }
+.profile-games > h2 {
+  margin: 0 0 18px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+.profile-game-card {
+  display: block;
+  width: min(100%, 520px);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: #1a1a1e;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 17px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.25);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.profile-game-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,.35);
+}
+.profile-game-cover {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background: radial-gradient(circle at center, #444 0%, #252529 48%, #111 100%);
+}
+.profile-game-cover-label {
+  font-size: clamp(32px, 6vw, 48px);
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.profile-game-cover-subtitle {
+  color: #c5c5c5;
+  font-size: 11px;
+  letter-spacing: 5px;
+}
+.profile-game-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 20px;
+}
+.profile-game-info h3 { margin: 0 0 6px; color: #fff; font-size: 17px; }
+.profile-game-info p { margin: 0; color: #999; font-size: 13px; }
+.profile-game-open {
+  flex-shrink: 0;
+  color: #111;
+  background: #fff;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Редактор остаётся тёмным, кнопки — белыми */
+.profile-edit-content { background: #19191d; color: #f5f5f5; }
+.profile-edit-close { background: #fff; color: #111; }
+.profile-save-button { background: #fff; color: #111; }
+.avatar-upload-label { color: #fff; }
+.profile-cover-upload-label { color: #fff; }
+
+/* Друзья и уведомления остаются тёмными */
+.friends-container {
+  background: linear-gradient(135deg, #1d1d20, #111113);
+  border-color: rgba(255,255,255,.1);
+}
+.friends-container h3 { color: #fff; }
+.friends-container button { background: #fff; color: #111; border-color: #fff; }
+.friend-search-row input { background: #111114; color: #fff; border-color: #37373d; }
+.profile-topbar .notification-bell-button {
+  color: #111;
+  background: #fff;
+  border: 1px solid #fff;
+}
+.profile-topbar .notification-bell-button:hover { background: #dedede; }
+.notification-bell-icon { display: flex; align-items: center; justify-content: center; }
+.notification-bell-icon svg { display: block; }
+.notification-panel, .profile-dropdown {
+  background: #1b1b1f;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.12);
+}
+
+@media (max-width: 650px) {
+  .profile-game-card { width: 100%; }
+  .profile-game-cover { min-height: 150px; }
+  .profile-game-info { padding: 15px; }
+}
+
+/* ===== Модальное окно друзей ===== 
+=========
+   МОДАЛЬНОЕ ОКНО ДРУЗЕЙ
+========================================= */
+.friends-toolbar-button {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  color: #111;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.friends-toolbar-button:hover { background: #dedede; transform: translateY(-2px); }
+.friends-toolbar-button svg { display: block; }
+.friends-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+  background: rgba(0,0,0,.78);
+  backdrop-filter: blur(9px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+.friends-modal.is-open { opacity: 1; visibility: visible; }
+.friends-modal-card {
+  width: min(100%, 650px);
+  max-height: min(88vh, 760px);
+  overflow: auto;
+  padding: 26px;
+  box-sizing: border-box;
+  color: #f5f5f5;
+  background: #19191d;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0,0,0,.55);
+  transform: translateY(14px) scale(.98);
+  transition: transform .2s ease;
+}
+.friends-modal.is-open .friends-modal-card { transform: translateY(0) scale(1); }
+.friends-modal-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+.friends-modal-eyebrow { color:#aaa; font-size:10px; font-weight:800; letter-spacing:3px; }
+.friends-modal-header h2 { margin:7px 0 5px; color:#fff; font-size:26px; }
+.friends-modal-header p { margin:0; color:#999; font-size:13px; }
+.friends-modal-close {
+  width:36px; height:36px; flex:0 0 auto; padding:0;
+  color:#111; background:#fff; border:1px solid #fff; border-radius:50%;
+  font-size:24px; line-height:1; cursor:pointer;
+}
+.friends-tabs { display:flex; gap:8px; margin:24px 0 22px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1); }
+.friends-tab, .friends-refresh, .friends-search-form button,
+.friend-modal-item button {
+  padding:10px 14px; color:#111; background:#fff; border:1px solid #fff;
+  border-radius:9px; font:600 13px Inter,sans-serif; cursor:pointer;
+}
+.friends-tab, .friends-tab.is-active { color:#111; background:#fff; border-color:#fff; }
+.friends-tab-panel h3 { margin:0 0 15px; color:#fff; font-size:17px; }
+.friends-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.friends-panel-heading h3 { margin:0 0 15px; }
+.friends-refresh { padding:7px 11px; margin-bottom:15px; font-size:12px; }
+.friends-modal-list { display:flex; flex-direction:column; gap:10px; }
+.friend-modal-item {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:12px; background:#111114; border:1px solid rgba(255,255,255,.09); border-radius:12px;
+}
+.friend-profile-link { display:flex; align-items:center; gap:11px; min-width:0; color:inherit; text-decoration:none; }
+.friend-avatar { width:42px; height:42px; flex:0 0 42px; object-fit:cover; border-radius:50%; border:1px solid rgba(255,255,255,.2); }
+.friend-avatar-fallback { display:flex; align-items:center; justify-content:center; color:#111; background:#fff; font-weight:800; }
+.friend-modal-user { display:flex; flex-direction:column; min-width:0; gap:4px; }
+.friend-modal-user strong { color:#fff; font-size:14px; overflow-wrap:anywhere; }
+.friend-modal-user small { color:#999; font-size:12px; }
+.friend-modal-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.friend-modal-item button { padding:8px 11px; font-size:12px; }
+.friend-modal-item button.friend-secondary-button, .friend-modal-item button.friend-remove-button { color:#111; background:#fff; border-color:#fff; }
+.friends-search-form { display:flex; gap:9px; margin:0 0 15px; }
+.friends-search-form input { flex:1; min-width:0; padding:12px 14px; color:#fff; background:#101013; border:1px solid #3b3b42; border-radius:9px; font:14px Inter,sans-serif; outline:none; }
+.friends-search-form input:focus { border-color:#fff; }
+.friends-state { margin:0; padding:18px 12px; color:#999; text-align:center; font-size:13px; line-height:1.6; }
+.friend-modal-item button:disabled, .friends-search-form button:disabled { opacity:.55; cursor:wait; }
+body.friends-modal-open { overflow:hidden; }
+@media (max-width:600px) {
+  .friends-toolbar-button { width:40px; height:40px; }
+  .friends-modal { padding:10px; }
+  .friends-modal-card { padding:20px 15px; max-height:92vh; }
+  .friends-modal-header h2 { font-size:23px; }
+  .friends-tabs { gap:3px; }
+  .friends-tab { padding:9px 10px; font-size:12px; }
+  .friend-modal-item { align-items:flex-start; flex-direction:column; }
+  .friend-modal-actions { width:100%; }
+  .friend-modal-actions button { flex:1; }
+  .friends-search-form { flex-direction:column; }
 }
