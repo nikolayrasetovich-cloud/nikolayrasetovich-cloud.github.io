@@ -1604,6 +1604,47 @@ img {
         height: 36px;
         flex-basis: 36px;
     }
+
+    /* ================= АВТОРИЗАЦИЯ ================= */
+
+.auth-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.auth-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border: 1px solid rgba(167,139,250,.4);
+    border-radius: 12px;
+    background: linear-gradient(110deg,#7045dc,#9565f5);
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.auth-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(139,92,246,.3);
+}
+
+@media (max-width: 700px) {
+    .auth-area {
+        margin-left: auto;
+    }
+
+    .auth-button {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+}
 }
 
     </style>
@@ -1625,6 +1666,12 @@ img {
         <a href="schedule.html">РАСПИСАНИЕ</a>
     </nav>
 
+<div id="authArea" class="auth-area">
+    <button type="button" id="authOpenButton" class="auth-button">
+        <i class="fa-solid fa-user"></i>
+        Войти
+    </button>
+</div>
 
 </header>
 
