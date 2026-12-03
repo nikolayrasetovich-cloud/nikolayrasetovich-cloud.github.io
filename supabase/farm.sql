@@ -154,11 +154,13 @@ returns jsonb language plpgsql security definer set search_path = public, pg_tem
 declare v_uid uuid := auth.uid(); v_crop integer;
 begin
   if v_uid is null then raise exception 'Требуется авторизация.'; end if;
-  update public.farm_plots set crop_id = null, planted_at = null, ready_at = null
+  select crop_id into v_crop from public.farm_plots
     where user_id = v_uid and plot_index = p_plot_index and is_unlocked
       and crop_id is not null and ready_at <= now()
-    returning crop_id into v_crop;
+    for update;
   if not found then return jsonb_build_object('success', false, 'message', 'Урожай ещё не созрел.'); end if;
+  update public.farm_plots set crop_id = null, planted_at = null, ready_at = null
+    where user_id = v_uid and plot_index = p_plot_index;
   update public.farm_inventory set harvest = harvest + 1
     where user_id = v_uid and crop_id = v_crop;
   return jsonb_build_object('success', true, 'crop_id', v_crop);
