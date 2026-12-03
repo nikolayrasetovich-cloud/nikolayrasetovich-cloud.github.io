@@ -59,11 +59,12 @@ function render() {
     return '<article class="plot-card">' + base + '<div class="crop-emoji">' + emoji + '</div><strong class="crop-name">' + crop + '</strong><span class="plot-status">Растёт · ' + timeLeft(remaining) + '</span><div class="growth-track"><span style="width:' + progress + '%"></span></div></article>';
   }).join("");
 
-  $("#seedShop").innerHTML = inventory.map(item => '<div class="shop-item"><span class="item-emoji">' + escapeHTML(item.emoji) + '</span><div class="item-info"><strong>' + escapeHTML(item.crop_name) + '</strong><small>' + number(item.seed_price) + ' ◈ за семя · рост ' + Math.round(item.growth_seconds / 60) + ' мин</small></div><div class="item-action"><span class="item-price">×' + number(item.seeds) + '</span><button class="buy-button" data-buy="' + item.crop_id + '" type="button">Купить</button></div></div>').join("");
+  $("#seedShop").innerHTML = inventory.map(item => '<div class="shop-item"><span class="item-emoji">' + escapeHTML(item.emoji) + '</span><div class="item-info"><strong>' + escapeHTML(item.crop_name) + '</strong><small>' + number(item.seed_price) + ' ◈ за семя · рост ' + Math.round(item.growth_seconds / 60) + ' мин</small></div><div class="item-action"><span class="item-price">×' + number(item.seeds) + '</span><input class="quantity-input" data-buy-qty="' + item.crop_id + '" type="number" min="1" max="99" value="1" aria-label="Количество семян для покупки"><button class="buy-button" data-buy="' + item.crop_id + '" type="button">Купить</button></div></div>').join("");
 
-  $("#farmInventory").innerHTML = inventory.map(item => '<div class="inventory-item"><span class="item-emoji">' + escapeHTML(item.emoji) + '</span><div class="item-info"><strong>' + escapeHTML(item.crop_name) + '</strong><small>Семена: ' + number(item.seeds) + ' · Урожай: ' + number(item.harvest) + '</small></div><span class="item-price">+' + number(item.sell_price) + ' ◈ / шт.</span><button class="sell-one-button" data-sell="' + item.crop_id + '" type="button" ' + (Number(item.harvest) < 1 || state.busy ? "disabled" : "") + '>Продать 1</button></div>').join("");
+  $("#farmInventory").innerHTML = inventory.map(item => '<div class="inventory-item"><span class="item-emoji">' + escapeHTML(item.emoji) + '</span><div class="item-info"><strong>' + escapeHTML(item.crop_name) + '</strong><small>Семян: ' + number(item.seeds) + ' · Урожай: ' + number(item.harvest) + '</small></div><span class="item-price">+' + number(item.sell_price) + ' ◈ / шт.</span><input class="quantity-input" data-sell-qty="' + item.crop_id + '" type="number" min="1" max="' + Number(item.harvest) + '" value="1" aria-label="Количество урожая для продажи" ' + (Number(item.harvest) < 1 ? 'disabled' : '') + '><button class="sell-one-button" data-sell="' + item.crop_id + '" type="button" ' + (Number(item.harvest) < 1 || state.busy ? "disabled" : "") + '>Продать</button></div>').join("");
   $("#farmLeaderboard").innerHTML = state.leaderboard.length ? state.leaderboard.map((player, index) => '<div class="leaderboard-row' + (player.user_id === state.user?.id ? ' is-you' : '') + '"><span class="leaderboard-place">' + (index + 1) + '</span><span class="leaderboard-name">' + escapeHTML(player.display_name || "Фермер") + (player.user_id === state.user?.id ? ' <em>Вы</em>' : '') + '</span><strong class="leaderboard-score">' + number(player.total_harvested) + ' 🌾</strong></div>').join("") : '<div class="inventory-empty">Пока никто не собрал урожай. Стань первым!</div>';
   document.querySelectorAll("[data-buy]").forEach(button => button.disabled = state.busy);
+  const sellAll = $("#sellAllButton"); if (sellAll) sellAll.disabled = state.busy || !inventory.some(item => Number(item.harvest) > 0);
   document.querySelectorAll("[data-plant]").forEach(button => button.disabled = state.busy);
   document.querySelectorAll("[data-harvest]").forEach(button => button.disabled = state.busy);
 }
@@ -103,8 +104,35 @@ document.addEventListener("click", event => {
   const sell = event.target.closest("[data-sell]");
   if (plant) openPlantDialog(Number(plant.dataset.plant));
   if (harvest) perform(harvest, () => rpc("farm_harvest", { p_plot_index: Number(harvest.dataset.harvest) }), "Урожай собран и помещён в амбар!");
-  if (buy) perform(buy, () => rpc("farm_buy_seeds", { p_crop_id: Number(buy.dataset.buy), p_quantity: 1 }), "Семена куплены!");
-  if (sell) perform(sell, () => rpc("farm_sell_crop", { p_crop_id: Number(sell.dataset.sell) }), "Одна единица урожая продана!");
+  if (buy) {
+    const cropId = Number(buy.dataset.buy);
+    const input = document.querySelector('[data-buy-qty="' + cropId + '"]');
+    const quantity = Number(input?.value);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return message("Укажи количество семян от 1 до 99.", "error");
+    const item = state.data.inventory.find(entry => Number(entry.crop_id) === cropId);
+    const cost = Number(item.seed_price) * quantity;
+    if (cost > Number(state.data.coins)) return message("Недостаточно монет! Нужно " + number(cost) + " ◈, у тебя " + number(state.data.coins) + " ◈. Покупка отменена.", "error");
+    perform(buy, () => rpc("farm_buy_seeds", { p_crop_id: cropId, p_quantity: quantity }), "Куплено семян: " + quantity + " шт.!");
+  }
+  if (sell) {
+    const cropId = Number(sell.dataset.sell);
+    const input = document.querySelector('[data-sell-qty="' + cropId + '"]');
+    const quantity = Number(input?.value);
+    const available = Number(state.data.inventory.find(item => Number(item.crop_id) === cropId)?.harvest || 0);
+    if (!Number.isInteger(quantity) || quantity < 1) return message("Укажи корректное количество для продажи.", "error");
+    if (quantity > available) return message("Нельзя продать " + quantity + ": в амбаре только " + available + " шт. Продажа отменена.", "error");
+    perform(sell, () => rpc("farm_sell_crop", { p_crop_id: cropId, p_quantity: quantity }), "Продано урожая: " + quantity + " шт.!");
+  }
+  if (event.target.closest("#sellAllButton")) {
+    const total = state.data.inventory.reduce((sum, item) => sum + Number(item.harvest || 0), 0);
+    if (!total) return message("В амбаре пока нет урожая для продажи.", "error");
+    perform(event.target.closest("#sellAllButton"), async () => {
+      for (const item of state.data.inventory) {
+        const quantity = Number(item.harvest || 0);
+        if (quantity) await rpc("farm_sell_crop", { p_crop_id: Number(item.crop_id), p_quantity: quantity });
+      }
+    }, "Весь урожай продан!");
+  }
   if (crop) {
     const plotIndex = state.selectedPlot;
     const cropId = Number(crop.dataset.plantCrop);
