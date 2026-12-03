@@ -182,25 +182,32 @@ begin
   return jsonb_build_object('success', true, 'crop_id', v_crop);
 end; $$;
 
-create or replace function public.farm_sell_crop(p_crop_id integer)
+drop function if exists public.farm_sell_crop(integer);
+create or replace function public.farm_sell_crop(p_crop_id integer, p_quantity integer default 1)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_uid uuid := auth.uid(); v_price integer; v_balance bigint;
 begin
   if v_uid is null then raise exception 'Требуется авторизация.'; end if;
+  if p_quantity is null or p_quantity < 1 or p_quantity > 1000000 then
+    raise exception 'Укажи корректное количество для продажи.';
+  end if;
   select sell_price into v_price from public.farm_crops where id = p_crop_id and is_active;
   if v_price is null then raise exception 'Такой культуры нет.'; end if;
-  update public.farm_inventory set harvest = harvest - 1
-    where user_id = v_uid and crop_id = p_crop_id and harvest > 0;
-  if not found then return jsonb_build_object('success', false, 'message', 'Нет такого урожая для продажи.'); end if;
-  update public.game_profiles set coins = coins + v_price
+  update public.farm_inventory set harvest = harvest - p_quantity
+    where user_id = v_uid and crop_id = p_crop_id and harvest >= p_quantity;
+  if not found then
+    return jsonb_build_object('success', false, 'message', 'Недостаточно урожая для продажи. Продажа отменена.');
+  end if;
+  update public.game_profiles set coins = coins + (v_price::bigint * p_quantity)
     where user_id = v_uid returning coins into v_balance;
   if not found then raise exception 'Игровой профиль не найден.'; end if;
   insert into public.farm_stats(user_id, total_earned, updated_at)
-    values (v_uid, v_price, now())
+    values (v_uid, v_price::bigint * p_quantity, now())
     on conflict (user_id) do update set
-      total_earned = public.farm_stats.total_earned + v_price,
+      total_earned = public.farm_stats.total_earned + (v_price::bigint * p_quantity),
       updated_at = now();
-  return jsonb_build_object('success', true, 'coins_earned', v_price, 'coins', v_balance);
+  return jsonb_build_object('success', true, 'quantity_sold', p_quantity,
+    'coins_earned', v_price::bigint * p_quantity, 'coins', v_balance);
 end; $$;
 
 create or replace function public.farm_get_leaderboard()
@@ -249,7 +256,7 @@ revoke all on function public.farm_get_state() from public, anon;
 revoke all on function public.farm_buy_seeds(integer, integer) from public, anon;
 revoke all on function public.farm_plant(integer, integer) from public, anon;
 revoke all on function public.farm_harvest(integer) from public, anon;
-revoke all on function public.farm_sell_crop(integer) from public, anon;
+revoke all on function public.farm_sell_crop(integer, integer) from public, anon;
 revoke all on function public.farm_get_leaderboard() from public, anon;
 revoke all on function public.farm_expand_plot() from public, anon;
 grant execute on function public.farm_initialize() to authenticated;
@@ -257,6 +264,6 @@ grant execute on function public.farm_get_state() to authenticated;
 grant execute on function public.farm_buy_seeds(integer, integer) to authenticated;
 grant execute on function public.farm_plant(integer, integer) to authenticated;
 grant execute on function public.farm_harvest(integer) to authenticated;
-grant execute on function public.farm_sell_crop(integer) to authenticated;
+grant execute on function public.farm_sell_crop(integer, integer) to authenticated;
 grant execute on function public.farm_get_leaderboard() to authenticated;
 grant execute on function public.farm_expand_plot() to authenticated;
