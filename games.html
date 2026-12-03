@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru_RU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Игры TTFBB COMPANY — играй, развивайся и соревнуйся.">
+  <title>Игры — TTFBB COMPANY</title>
+  <link rel="icon" href="/images/TTF.png" type="image/png">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/games-nav.css">
+  <link rel="stylesheet" href="/styles/supabase-ui.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/games.css">
+</head>
+<body>
+  <div class="background"></div>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><img src="/images/TTF.png" alt="TTFBB"></a>
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="newswire.html">НОВОСТНАЯ ЛЕНТА</a></li>
+          <li><a href="videos.html">ВИДЕОРОЛИКИ</a></li>
+          <li><a href="music.html">МУЗЫКА</a></li>
+          <li><a href="schedule.html">РАСПИСАНИЕ</a></li>
+          <li class="nav-games-item">
+  <a href="games.html" class="nav-games-link" aria-haspopup="true">ИГРЫ <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+  <div class="nav-games-dropdown" aria-label="Игры">
+    <a href="ttfboom.html"><span class="nav-game-icon clicker">🪙</span><span><strong>TTFBB Clicker</strong><small>Кликай и развивайся</small></span><i class="fas fa-arrow-up-right-from-square"></i></a>
+    <a href="farm.html"><span class="nav-game-icon farm">🌱</span><span><strong>Моя ферма</strong><small>Сажай и собирай урожай</small></span><i class="fas fa-arrow-up-right-from-square"></i></a>
+    <a class="nav-games-all" href="games.html">Все игры <span>→</span></a>
+  </div>
+</li>
+        </ul>
+      </nav>
+      <div id="authArea" class="auth-area"><a class="auth-link" href="character.html">Войти</a></div>
+      <button class="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="games-page">
+    <section class="games-hero">
+      <span class="games-kicker"><span class="kicker-dot"></span> TTFBB COMPANY • GAME ZONE</span>
+      <h1>Время <span>играть.</span></h1>
+      <p>Наши игры — твои правила. Выбирай, развивайся и возвращайся за новым рекордом.</p>
+      <a class="games-scroll" href="#gameLibrary">СМОТРЕТЬ ИГРЫ <span>↓</span></a>
+    </section>
+
+    <section class="games-library" id="gameLibrary">
+      <div class="games-section-heading">
+        <div><span class="games-overline">ИГРОВАЯ КОЛЛЕКЦИЯ</span><h2>Выбирай игру</h2></div>
+        <span class="games-count">02 ПРОЕКТА</span>
+      </div>
+
+      <div class="games-grid">
+        <article class="game-card clicker-card">
+          <div class="game-art clicker-art" aria-hidden="true">
+            <span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span>
+            <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+            <img class="clicker-logo" src="data:image/png;base64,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" alt="TTFBB Clicker logo">
+            <span class="art-caption">TAP • EARN • UPGRADE</span>
+          </div>
+          <div class="game-card-content">
+            <div class="game-card-meta"><span class="game-tag">АРКАДА</span><span class="game-status live"><i></i> ДОСТУПНА</span></div>
+            <h3>TTFBB Clicker</h3>
+            <p>Нажимай на монету, зарабатывай игровые монеты, прокачивай навыки и поднимайся в рейтинге игроков.</p>
+            <div class="game-card-bottom"><span class="game-detail">🪙 Монеты · Улучшения · Рейтинг</span><a class="game-play-button" href="ttfboom.html">Играть <span>↗</span></a></div>
+          </div>
+        </article>
+
+        <article class="game-card farm-card">
+          <div class="game-art farm-art" aria-hidden="true">
+            <span class="farm-sun"></span><span class="farm-cloud cloud-one"></span><span class="farm-cloud cloud-two"></span>
+            <div class="farm-land"><span>🌻</span><span>🥕</span><span>🌾</span><span>🍓</span><span>🌱</span></div>
+            <span class="art-caption">PLANT • GROW • HARVEST</span>
+          </div>
+          <div class="game-card-content">
+            <div class="game-card-meta"><span class="game-tag">СИМУЛЯТОР</span><span class="game-status pending"><i></i> ГОТОВИТСЯ К ЗАПУСКУ</span></div>
+            <h3>Моя ферма</h3>
+            <p>Сажай семена, выращивай урожай, торгуй и постепенно расширяй собственную ферму.</p>
+            <div class="game-card-bottom"><span class="game-detail">🌱 Посев · Урожай · Развитие</span><a class="game-play-button farm-play" href="farm.html">Открыть <span>↗</span></a></div>
+          </div>
+        </article>
+      </div>
+      <p class="games-note">Коллекция будет пополняться — впереди новые игровые проекты TTFBB.</p>
+    </section>
+  </main>
+
+  <footer class="games-footer">
+    <a href="index.html">← Вернуться на главную</a>
+    <span>© 2025–2026 TTFBB COMPANY</span>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
