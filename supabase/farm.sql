@@ -45,9 +45,18 @@ create table if not exists public.farm_inventory (
   primary key (user_id, crop_id)
 );
 
+-- Lifetime farm statistics used by the public leaderboard.
+create table if not exists public.farm_stats (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  total_harvested bigint not null default 0 check (total_harvested >= 0),
+  total_earned bigint not null default 0 check (total_earned >= 0),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.farm_crops enable row level security;
 alter table public.farm_plots enable row level security;
 alter table public.farm_inventory enable row level security;
+alter table public.farm_stats enable row level security;
 
 drop policy if exists "Farm crop catalog is readable" on public.farm_crops;
 create policy "Farm crop catalog is readable" on public.farm_crops
@@ -64,6 +73,7 @@ create policy "Players read own farm inventory" on public.farm_inventory
 revoke insert, update, delete on public.farm_plots from anon, authenticated;
 revoke insert, update, delete on public.farm_inventory from anon, authenticated;
 grant select on public.farm_crops, public.farm_plots, public.farm_inventory to authenticated;
+revoke all on public.farm_stats from public, anon, authenticated;
 
 create or replace function public.farm_initialize()
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
@@ -80,6 +90,7 @@ begin
   select v_uid, id, case when id = 1 then 5 else 0 end, 0
   from public.farm_crops where is_active
   on conflict (user_id, crop_id) do nothing;
+  insert into public.farm_stats(user_id) values (v_uid) on conflict (user_id) do nothing;
   return jsonb_build_object('success', true);
 end; $$;
 
@@ -163,21 +174,58 @@ begin
     where user_id = v_uid and plot_index = p_plot_index;
   update public.farm_inventory set harvest = harvest + 1
     where user_id = v_uid and crop_id = v_crop;
+  insert into public.farm_stats(user_id, total_harvested, updated_at)
+    values (v_uid, 1, now())
+    on conflict (user_id) do update set
+      total_harvested = public.farm_stats.total_harvested + 1,
+      updated_at = now();
   return jsonb_build_object('success', true, 'crop_id', v_crop);
 end; $$;
 
-create or replace function public.farm_sell_all()
+create or replace function public.farm_sell_crop(p_crop_id integer)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare v_uid uuid := auth.uid(); v_total bigint; v_items integer;
+declare v_uid uuid := auth.uid(); v_price integer; v_balance bigint;
 begin
   if v_uid is null then raise exception 'Требуется авторизация.'; end if;
-  select coalesce(sum(i.harvest * c.sell_price),0), coalesce(sum(i.harvest),0)
-    into v_total, v_items from public.farm_inventory i
-    join public.farm_crops c on c.id = i.crop_id where i.user_id = v_uid;
-  if v_total <= 0 then return jsonb_build_object('success', false, 'message', 'В амбаре пока нет урожая.'); end if;
-  update public.farm_inventory set harvest = 0 where user_id = v_uid and harvest > 0;
-  update public.game_profiles set coins = coins + v_total where user_id = v_uid;
-  return jsonb_build_object('success', true, 'coins_earned', v_total, 'items_sold', v_items);
+  select sell_price into v_price from public.farm_crops where id = p_crop_id and is_active;
+  if v_price is null then raise exception 'Такой культуры нет.'; end if;
+  update public.farm_inventory set harvest = harvest - 1
+    where user_id = v_uid and crop_id = p_crop_id and harvest > 0;
+  if not found then return jsonb_build_object('success', false, 'message', 'Нет такого урожая для продажи.'); end if;
+  update public.game_profiles set coins = coins + v_price
+    where user_id = v_uid returning coins into v_balance;
+  if not found then raise exception 'Игровой профиль не найден.'; end if;
+  insert into public.farm_stats(user_id, total_earned, updated_at)
+    values (v_uid, v_price, now())
+    on conflict (user_id) do update set
+      total_earned = public.farm_stats.total_earned + v_price,
+      updated_at = now();
+  return jsonb_build_object('success', true, 'coins_earned', v_price, 'coins', v_balance);
+end; $$;
+
+create or replace function public.farm_get_leaderboard()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_players jsonb;
+begin
+  if auth.uid() is null then raise exception 'Требуется авторизация.'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id', ranked.user_id,
+    'display_name', ranked.display_name,
+    'total_harvested', ranked.total_harvested,
+    'total_earned', ranked.total_earned
+  ) order by ranked.position), '[]'::jsonb)
+  into v_players
+  from (
+    select row_number() over (order by s.total_harvested desc, s.total_earned desc, s.updated_at asc) as position,
+      s.user_id, coalesce(nullif(p.display_name, ''), nullif(p.username, ''), 'Фермер') as display_name,
+      s.total_harvested, s.total_earned
+    from public.farm_stats s
+    left join public.profiles p on p.id = s.user_id
+    where s.total_harvested > 0
+    order by s.total_harvested desc, s.total_earned desc, s.updated_at asc
+    limit 10
+  ) ranked;
+  return jsonb_build_object('players', v_players);
 end; $$;
 
 create or replace function public.farm_expand_plot()
@@ -201,12 +249,14 @@ revoke all on function public.farm_get_state() from public, anon;
 revoke all on function public.farm_buy_seeds(integer, integer) from public, anon;
 revoke all on function public.farm_plant(integer, integer) from public, anon;
 revoke all on function public.farm_harvest(integer) from public, anon;
-revoke all on function public.farm_sell_all() from public, anon;
+revoke all on function public.farm_sell_crop(integer) from public, anon;
+revoke all on function public.farm_get_leaderboard() from public, anon;
 revoke all on function public.farm_expand_plot() from public, anon;
 grant execute on function public.farm_initialize() to authenticated;
 grant execute on function public.farm_get_state() to authenticated;
 grant execute on function public.farm_buy_seeds(integer, integer) to authenticated;
 grant execute on function public.farm_plant(integer, integer) to authenticated;
 grant execute on function public.farm_harvest(integer) to authenticated;
-grant execute on function public.farm_sell_all() to authenticated;
+grant execute on function public.farm_sell_crop(integer) to authenticated;
+grant execute on function public.farm_get_leaderboard() to authenticated;
 grant execute on function public.farm_expand_plot() to authenticated;
