@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <title>Моя ферма — TTFBB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/farm.css">
+  <script type="module" src="js/farm.js"></script>
+</head>
+<body>
+  <div class="farm-shell">
+    <header class="farm-header">
+      <a class="brand" href="index.html"><span class="brand-mark">T</span><span>TTFBB <small>GAMES</small></span></a>
+      <nav><a href="ttfboom.html">TTF Boom</a><a class="active" href="farm.html">Ферма</a><a href="profile.html">Профиль</a></nav>
+      <a class="back-link" href="index.html">На главную <span>↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div><p class="eyebrow"><span class="pulse"></span> YOUR LITTLE WORLD</p>
+          <h1>Моя <span>ферма</span></h1>
+          <p class="hero-copy">Выращивай урожай, развивай участок и зарабатывай монеты.</p>
+        </div>
+        <div class="wallet"><span>ТВОЙ БАЛАНС</span><strong><b>◈</b> <span id="farmCoins">—</span></strong><small>Общий баланс TTFBB</small></div>
+      </section>
+
+      <div id="farmNotice" class="notice" role="status">Подключаем ферму…</div>
+
+      <section class="stats-grid">
+        <article class="stat-card"><span class="stat-icon">🌾</span><div><small>Участок</small><strong id="plotCount">—</strong></div></article>
+        <article class="stat-card"><span class="stat-icon">🌱</span><div><small>Растёт сейчас</small><strong id="growingCount">—</strong></div></article>
+        <article class="stat-card"><span class="stat-icon">🧺</span><div><small>Готово к сбору</small><strong id="readyCount">—</strong></div></article>
+        <article class="stat-card"><span class="stat-icon">⭐</span><div><small>Собрано урожая</small><strong id="harvestCount">—</strong></div></article>
+      </section>
+
+      <section class="section-head">
+        <div><p class="eyebrow">01 / YOUR LAND</p><h2>Твой участок</h2><p>Выбери свободную грядку, чтобы посадить семена.</p></div>
+        <button id="expandButton" class="secondary-button" type="button">＋ Расширить участок <span id="expandPrice">300 ◈</span></button>
+      </section>
+      <section id="farmPlots" class="plots-grid" aria-live="polite">
+        <div class="loading-card">Загружаем твой участок…</div>
+      </section>
+
+      <section class="lower-grid">
+        <div class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 / MARKET</p><h2>Магазин семян</h2></div><span class="panel-emoji">🛒</span></div>
+          <div id="seedShop" class="shop-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">03 / STORAGE</p><h2>Амбар</h2></div><span class="panel-emoji">📦</span></div>
+          <div id="farmInventory" class="inventory-list"></div>
+          <div class="sell-footer"><span>Продай весь собранный урожай</span><button id="sellAllButton" class="primary-button" type="button">Продать всё</button></div>
+        </div>
+      </section>
+      <footer class="farm-footer"><span>TTFBB FARM</span><span>Маленькие шаги — большой урожай.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="plantDialog" class="plant-dialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Закрыть">×</button></form>
+    <p class="eyebrow">CHOOSE YOUR SEEDS</p><h2>Что посадим?</h2><p class="dialog-copy" id="plantDialogCopy">Выбери культуру для грядки.</p>
+    <div id="plantChoices" class="plant-choices"></div>
+  </dialog>
+</body>
+</html>
