@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru_RU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Игры TTFBB COMPANY — играй, развивайся и соревнуйся.">
+  <title>Игры — TTFBB COMPANY</title>
+  <link rel="icon" href="/images/TTF.png" type="image/png">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/supabase-ui.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/games.css">
+</head>
+<body>
+  <div class="background"></div>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><img src="/images/TTF.png" alt="TTFBB"></a>
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="newswire.html">НОВОСТНАЯ ЛЕНТА</a></li>
+          <li><a href="videos.html">ВИДЕОРОЛИКИ</a></li>
+          <li><a href="music.html">МУЗЫКА</a></li>
+          <li><a href="schedule.html">РАСПИСАНИЕ</a></li>
+          <li><a href="games.html" aria-current="page">ИГРЫ</a></li>
+        </ul>
+      </nav>
+      <div id="authArea" class="auth-area"><a class="auth-link" href="character.html">Войти</a></div>
+      <button class="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="games-page">
+    <section class="games-hero">
+      <span class="games-kicker"><span class="kicker-dot"></span> TTFBB COMPANY • GAME ZONE</span>
+      <h1>Время <span>играть.</span></h1>
+      <p>Наши игры — твои правила. Выбирай, развивайся и возвращайся за новым рекордом.</p>
+      <a class="games-scroll" href="#gameLibrary">СМОТРЕТЬ ИГРЫ <span>↓</span></a>
+    </section>
+
+    <section class="games-library" id="gameLibrary">
+      <div class="games-section-heading">
+        <div><span class="games-overline">ИГРОВАЯ КОЛЛЕКЦИЯ</span><h2>Выбирай игру</h2></div>
+        <span class="games-count">02 ПРОЕКТА</span>
+      </div>
+
+      <div class="games-grid">
+        <article class="game-card clicker-card">
+          <div class="game-art clicker-art" aria-hidden="true">
+            <span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span>
+            <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+            <div class="clicker-coin">TTF<span>BB</span></div>
+            <span class="art-caption">TAP • EARN • UPGRADE</span>
+          </div>
+          <div class="game-card-content">
+            <div class="game-card-meta"><span class="game-tag">АРКАДА</span><span class="game-status live"><i></i> ДОСТУПНА</span></div>
+            <h3>TTFBB Clicker</h3>
+            <p>Нажимай на монету, зарабатывай игровые монеты, прокачивай навыки и поднимайся в рейтинге игроков.</p>
+            <div class="game-card-bottom"><span class="game-detail">🪙 Монеты · Улучшения · Рейтинг</span><a class="game-play-button" href="ttfboom.html">Играть <span>↗</span></a></div>
+          </div>
+        </article>
+
+        <article class="game-card farm-card">
+          <div class="game-art farm-art" aria-hidden="true">
+            <span class="farm-sun"></span><span class="farm-cloud cloud-one"></span><span class="farm-cloud cloud-two"></span>
+            <div class="farm-land"><span>🌻</span><span>🥕</span><span>🌾</span><span>🍓</span><span>🌱</span></div>
+            <span class="art-caption">PLANT • GROW • HARVEST</span>
+          </div>
+          <div class="game-card-content">
+            <div class="game-card-meta"><span class="game-tag">СИМУЛЯТОР</span><span class="game-status pending"><i></i> ГОТОВИТСЯ К ЗАПУСКУ</span></div>
+            <h3>Моя ферма</h3>
+            <p>Сажай семена, выращивай урожай, торгуй и постепенно расширяй собственную ферму.</p>
+            <div class="game-card-bottom"><span class="game-detail">🌱 Посев · Урожай · Развитие</span><a class="game-play-button farm-play" href="farm.html">Открыть <span>↗</span></a></div>
+          </div>
+        </article>
+      </div>
+      <p class="games-note">Коллекция будет пополняться — впереди новые игровые проекты TTFBB.</p>
+    </section>
+  </main>
+
+  <footer class="games-footer">
+    <a href="index.html">← Вернуться на главную</a>
+    <span>© 2025–2026 TTFBB COMPANY</span>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
