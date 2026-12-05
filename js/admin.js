@@ -753,6 +753,23 @@ export async function createTransportDeparture({routeCode,tripNumber,departureTi
   if (error) throw error;
   return data;
 }
+export async function updateTransportDeparture(id, {routeCode,tripNumber,departureTime,arrivalTime,vehicle,note}) {
+  const { client } = await assertEditor();
+  if (!id) throw new Error("Не выбран рейс для редактирования.");
+  if (!["bus235","bus253","minibus114"].includes(routeCode)) throw new Error("Выбран неизвестный маршрут.");
+  if (!Number.isInteger(tripNumber) || tripNumber < 1) throw new Error("Номер рейса должен быть положительным целым числом.");
+  const timePattern=/^([01]\\d|2[0-3]):[0-5]\\d$/;
+  if (!timePattern.test(departureTime) || !timePattern.test(arrivalTime)) throw new Error("Укажи корректное время отправления и прибытия.");
+  const { data, error } = await client.from("transport_departures").update({
+    route_code:routeCode,trip_number:tripNumber,departure_time:departureTime,arrival_time:arrivalTime,
+    vehicle:String(vehicle||"").trim()||null,note:String(note||"").trim()||null
+  }).eq("id",id).select("id, route_code, trip_number, departure_time, arrival_time, vehicle, note").single();
+  if (error) {
+    if (error.code === "23505") throw new Error("Такой номер рейса уже существует на выбранном маршруте.");
+    throw error;
+  }
+  return data;
+}
 export async function deleteTransportDeparture(id) {
   const { client } = await assertEditor();
   if (!id) throw new Error("Не выбран рейс.");
