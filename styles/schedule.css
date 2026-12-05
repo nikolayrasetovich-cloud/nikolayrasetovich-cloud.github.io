@@ -1,489 +1,335 @@
-        /* =============================
-           СТИЛИ ДЛЯ СТРАНИЦЫ АВТОБУСА
-           ============================= */
-        
-        .bus-schedule-page {
-            padding: 120px 0 80px;
-            min-height: 100vh;
-        }
-        
-        /* Hero Section */
-        .bus-hero {
-            text-align: center;
-            margin-bottom: 60px;
-            padding: 40px 0;
-        }
-        
-        .bus-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        .bus-hero .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #8a4baf 0%, #6d28d9 100%);
-            color: white;
-            padding: 10px 24px;
-            border-radius: 30px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin-bottom: 24px;
-        }
-        
-        .bus-hero .hero-title {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            color: white;
-        }
-        
-        .bus-hero .hero-description {
-            font-size: 1.125rem;
-            color: var(--text-secondary);
-            margin-bottom: 40px;
-            line-height: 1.6;
-        }
-        
-        .current-time-card {
-            background: rgba(138, 75, 175, 0.1);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            border: 1px solid rgba(138, 75, 175, 0.2);
-            max-width: 300px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .time-icon {
-            font-size: 2rem;
-            color: var(--accent);
-        }
-        
-        .time-info {
-            text-align: left;
-        }
-        
-        .time-label {
-            display: block;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            margin-bottom: 4px;
-        }
-        
-        .current-time {
-            font-family: 'Courier New', monospace;
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: white;
-        }
-        
-        /* Transport Filter */
-        .transport-filter {
-            margin-bottom: 40px;
-        }
-        
-        .filter-buttons {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .filter-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text);
-            padding: 12px 24px;
-            border-radius: var(--radius);
-            cursor: pointer;
-            transition: var(--transition);
-            font-weight: 500;
-        }
-        
-        .filter-btn.active {
-            background: linear-gradient(135deg, #8a4baf 0%, #6d28d9 100%);
-            border-color: transparent;
-            color: white;
-        }
-        
-        .filter-btn:hover:not(.active) {
-            background: rgba(138, 75, 175, 0.1);
-            border-color: rgba(138, 75, 175, 0.3);
-        }
-        
-        /* Bus Schedule Sections */
-        .bus-schedule, .minibus-schedule {
-            margin-bottom: 80px;
-        }
-        
-        .section-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        
-        .section-header h2 {
-            font-size: 2.5rem;
-            margin-bottom: 8px;
-            color: white;
-        }
-        
-        .section-subtitle {
-            color: var(--accent);
-            font-size: 1.125rem;
-            font-weight: 500;
-        }
-        
-        /* Route Info Card */
-        .route-info-card {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: var(--radius-lg);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 30px;
-            margin-bottom: 40px;
-        }
-        
-        .route-info-card.minibus {
-            border-color: rgba(255, 193, 7, 0.3);
-        }
-        
-        .route-stops {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            position: relative;
-        }
-        
-        .stop {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex: 1;
-        }
-        
-        .stop.start {
-            justify-content: flex-start;
-        }
-        
-        .stop.end {
-            justify-content: flex-end;
-        }
-        
-        .stop-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(138, 75, 175, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            color: var(--accent);
-        }
-        
-        .stop-info h4 {
-            font-size: 1.25rem;
-            color: white;
-            margin-bottom: 4px;
-        }
-        
-        .stop-address {
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-        }
-        
-        .route-line {
-            flex: 2;
-            position: relative;
-            height: 2px;
-            background: rgba(138, 75, 175, 0.3);
-            margin: 0 20px;
-        }
-        
-        .line-dots {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            transform: translateY(-50%);
-            display: flex;
-            justify-content: space-between;
-        }
-        
-        .line-dots .dot {
-            width: 8px;
-            height: 8px;
-            background: var(--accent);
-            border-radius: 50%;
-        }
-        
-        .route-stats {
-            display: flex;
-            justify-content: space-around;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        
-        .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        
-        .stat-item i {
-            font-size: 1.5rem;
-            color: var(--accent);
-        }
-        
-        .stat-value {
-            display: block;
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: white;
-        }
-        
-        .stat-label {
-            display: block;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-        }
-        
-        /* Schedule Table - ГИБКАЯ СИСТЕМА */
-        .schedule-table-container {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: var(--radius-lg);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            overflow: hidden;
-        }
-        
-        .table-header {
-            padding: 20px 30px;
-            background: rgba(0, 0, 0, 0.3);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        
-        .table-header h3 {
-            font-size: 1.375rem;
-            color: white;
-        }
-        
-        .day-selector {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .day-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text);
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 0.875rem;
-        }
-        
-        .day-btn.active {
-            background: var(--accent);
-            border-color: transparent;
-            color: white;
-        }
-        
-        .day-btn:hover:not(.active) {
-            background: rgba(138, 75, 175, 0.1);
-            border-color: rgba(138, 75, 175, 0.3);
-        }
-        
-        .schedule-table {
-            display: none;
-        }
-        
-        .schedule-table.active {
-            display: block;
-        }
-        
-        /* Гибкая система колонок - будет меняться через JS */
-        .table-row {
-            display: grid;
-            /* Будет задано через JS: grid-template-columns: repeat(3, 1fr); */
-            padding: 15px 30px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            transition: var(--transition);
-        }
-        
-        .table-row:hover {
-            background: rgba(255, 255, 255, 0.02);
-        }
-        
-        .table-row.header {
-            background: rgba(0, 0, 0, 0.2);
-            font-weight: 600;
-            color: var(--text-light);
-        }
-        
-        .cell {
-            display: flex;
-            align-items: center;
-            color: var(--text);
-            font-weight: 500;
-        }
-        
-        /* Дополнительные классы для будущих столбцов */
-        .cell.status {
-            justify-content: center;
-        }
-        
-        .cell.intermediate {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-        
-        /* Important Notes */
-        .important-notes {
-            margin-top: 60px;
-        }
-        
-        .notes-card {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: var(--radius-lg);
-            border: 1px solid rgba(255, 193, 7, 0.3);
-            padding: 30px;
-        }
-        
-        .notes-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 25px;
-        }
-        
-        .notes-header i {
-            font-size: 2rem;
-            color: #ffc107;
-        }
-        
-        .notes-header h3 {
-            font-size: 1.5rem;
-            color: white;
-        }
-        
-        .notes-content ul {
-            list-style: none;
-            padding: 0;
-        }
-        
-        .notes-content li {
-            color: var(--text-secondary);
-            margin-bottom: 12px;
-            padding-left: 24px;
-            position: relative;
-            line-height: 1.6;
-        }
-        
-        .notes-content li:before {
-            content: '•';
-            color: #ffc107;
-            position: absolute;
-            left: 0;
-        }
-        
-        /* Адаптивность */
-        @media (max-width: 1024px) {
-            .bus-hero .hero-title {
-                font-size: 2.5rem;
-            }
-            
-            .section-header h2 {
-                font-size: 2rem;
-            }
-        }
-        
-        @media (max-width: 768px) {
-            .bus-schedule-page {
-                padding: 100px 0 60px;
-            }
-            
-            .bus-hero .hero-title {
-                font-size: 2rem;
-            }
-            
-            .route-stops {
-                flex-direction: column;
-                gap: 20px;
-            }
-            
-            .route-line {
-                width: 2px;
-                height: 40px;
-                margin: 10px 0;
-            }
-            
-            .line-dots {
-                top: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                flex-direction: column;
-                height: 100%;
-                width: auto;
-            }
-            
-            .route-stats {
-                flex-direction: column;
-                gap: 20px;
-            }
-            
-            .table-header {
-                flex-direction: column;
-                align-items: stretch;
-                text-align: center;
-            }
-            
-            .day-selector {
-                justify-content: center;
-            }
-            
-            .table-row {
-                padding: 15px 20px;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            .bus-hero .hero-title {
-                font-size: 1.75rem;
-            }
-            
-            .section-header h2 {
-                font-size: 1.5rem;
-            }
-            
-            .filter-buttons {
-                flex-direction: column;
-            }
-            
-            .filter-btn {
-                justify-content: center;
-            }
-            
-            .table-row {
-                padding: 12px 15px;
-                font-size: 0.9rem;
-            }
-            
-            /* На мобильных скрываем лишние колонки если их много */
-            .cell:nth-child(n+4) {
-                display: none;
-            }
-        }
-/* Modern timetable refresh */
-.bus-schedule-page{padding-top:112px}.bus-hero{margin-bottom:30px;padding:46px 28px;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:linear-gradient(125deg,rgba(18,38,62,.94),rgba(22,76,84,.82));box-shadow:0 24px 70px rgba(0,0,0,.2)}.bus-hero-content{max-width:900px}.hero-title{letter-spacing:-.04em}.hero-description{max-width:680px;margin-inline:auto;line-height:1.7}.current-time-card{display:inline-flex;gap:14px;align-items:center;margin-top:18px;padding:13px 20px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.09)}.transport-filter{position:sticky;top:82px;z-index:5;margin:20px 0 34px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(13,22,34,.88);backdrop-filter:blur(16px)}.filter-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.filter-btn{border-radius:12px;padding:12px 18px;transition:transform .2s,background .2s}.filter-btn:hover{transform:translateY(-2px)}.bus-schedule,.minibus-schedule{margin:0 0 34px;padding:clamp(18px,3vw,30px);border:1px solid rgba(255,255,255,.1);border-radius:24px;background:rgba(16,26,40,.72);box-shadow:0 18px 50px rgba(0,0,0,.14)}.section-header{margin-bottom:20px}.section-header h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.03em}.route-info-card{border-radius:18px;overflow:hidden}.schedule-table-container{margin-top:20px;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.035)}.table-header{padding:18px 20px}.table-row{min-height:54px;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.table-row .cell{min-width:0;overflow-wrap:anywhere}.table-row.header{font-weight:700}.table-body .table-row:nth-child(even){background:rgba(255,255,255,.035)}.table-body .table-row:hover{background:rgba(79,180,167,.09)}.schedule-data-status{margin:0 auto 18px;padding:12px 16px;max-width:900px;border-radius:12px;color:#b9d8e5;background:rgba(50,130,150,.12);text-align:center}.schedule-data-status:empty{display:none}.schedule-data-status.is-error{color:#ffd0d0;background:rgba(190,55,55,.15)}.schedule-empty{padding:24px;text-align:center;opacity:.72}@media(max-width:768px){.bus-schedule-page{padding-top:90px}.bus-hero{padding:30px 18px;border-radius:20px}.transport-filter{top:70px}.bus-schedule,.minibus-schedule{padding:16px;border-radius:18px}.filter-btn{flex:1 1 130px}.table-header{padding:14px}}
+/* TTFBB — Schedule page
+   Clean replacement for the previous timetable stylesheet.
+   Shared site header/footer remain provided by styles/style.css. */
+
+:root {
+  --schedule-bg: #0b1118;
+  --schedule-panel: #121d28;
+  --schedule-panel-soft: #172534;
+  --schedule-line: rgba(190, 213, 230, .12);
+  --schedule-text: #f1f6fa;
+  --schedule-muted: #9aabba;
+  --schedule-accent: #65d6c3;
+  --schedule-accent-strong: #31b9a7;
+  --schedule-radius: 24px;
+  --schedule-shadow: 0 22px 65px rgba(0, 0, 0, .24);
+}
+
+.bus-schedule-page {
+  min-height: 100vh;
+  padding: 118px 0 88px;
+  color: var(--schedule-text);
+}
+
+.bus-schedule-page .container {
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.bus-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 0 28px;
+  padding: clamp(32px, 6vw, 68px);
+  border: 1px solid var(--schedule-line);
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(101, 214, 195, .2), transparent 36%),
+    linear-gradient(130deg, #14283a 0%, #142f3b 52%, #183b43 100%);
+  box-shadow: var(--schedule-shadow);
+  text-align: left;
+}
+
+.bus-hero::after {
+  position: absolute;
+  z-index: -1;
+  right: -72px;
+  bottom: -180px;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px rgba(255,255,255,.025), 0 0 0 70px rgba(255,255,255,.02);
+  content: "";
+}
+
+.bus-hero-content { max-width: 760px; }
+.bus-hero .hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 20px;
+  padding: 9px 14px;
+  border: 1px solid rgba(101,214,195,.28);
+  border-radius: 999px;
+  background: rgba(101,214,195,.1);
+  color: #a7f3e7;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.bus-hero .hero-title {
+  max-width: 760px;
+  margin: 0 0 16px;
+  color: #fff;
+  font-size: clamp(2.15rem, 5vw, 4.1rem);
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+.bus-hero .hero-description {
+  max-width: 620px;
+  margin: 0;
+  color: #bdcbd5;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.75;
+}
+.current-time-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 28px;
+  padding: 14px 19px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 17px;
+  background: rgba(7, 18, 27, .3);
+  backdrop-filter: blur(12px);
+}
+.time-icon { color: var(--schedule-accent); font-size: 1.5rem; }
+.time-info { display: grid; gap: 3px; }
+.time-label { color: #b6c7d1; font-size: .78rem; }
+.current-time {
+  color: white;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.3rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-data-status {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  padding: 11px 16px;
+  border: 1px solid rgba(101,214,195,.2);
+  border-radius: 999px;
+  background: rgba(101,214,195,.08);
+  color: #b8eee5;
+  font-size: .88rem;
+  text-align: center;
+}
+.schedule-data-status:empty { display: none; }
+.schedule-data-status.is-error {
+  border-color: rgba(255,117,117,.25);
+  background: rgba(255,90,90,.09);
+  color: #ffc0c0;
+}
+
+.transport-filter {
+  position: sticky;
+  z-index: 8;
+  top: 82px;
+  margin: 0 0 34px;
+  padding: 10px;
+  border: 1px solid var(--schedule-line);
+  border-radius: 18px;
+  background: rgba(12, 22, 32, .88);
+  box-shadow: 0 12px 35px rgba(0,0,0,.18);
+  backdrop-filter: blur(18px);
+}
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 19px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #b9c7d2;
+  cursor: pointer;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 650;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.filter-btn:hover { border-color: var(--schedule-line); color: white; transform: translateY(-1px); }
+.filter-btn.active {
+  border-color: rgba(101,214,195,.24);
+  background: rgba(101,214,195,.13);
+  color: #aaf2e6;
+}
+
+.bus-schedule, .minibus-schedule {
+  margin: 0 0 28px;
+  padding: clamp(19px, 3vw, 32px);
+  border: 1px solid var(--schedule-line);
+  border-radius: var(--schedule-radius);
+  background: linear-gradient(145deg, rgba(20,33,46,.97), rgba(15,27,39,.97));
+  box-shadow: var(--schedule-shadow);
+}
+.section-header { margin: 0 0 22px; text-align: left; }
+.section-header h2 {
+  margin: 0 0 7px;
+  color: #f5f8fb;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+.section-subtitle {
+  margin: 0;
+  color: var(--schedule-accent);
+  font-size: .82rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+}
+
+.route-info-card {
+  margin-bottom: 20px;
+  padding: clamp(17px, 3vw, 26px);
+  border: 1px solid var(--schedule-line);
+  border-radius: 19px;
+  background: rgba(255,255,255,.025);
+}
+.route-info-card.minibus { border-color: rgba(255,196,92,.2); }
+.route-stops {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.stop { display: flex; flex: 1 1 0; align-items: center; gap: 12px; min-width: 0; }
+.stop.start { justify-content: flex-start; }
+.stop.end { justify-content: flex-end; text-align: right; }
+.stop-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(101,214,195,.22);
+  border-radius: 14px;
+  background: rgba(101,214,195,.1);
+  color: var(--schedule-accent);
+}
+.stop-info h4 { margin: 0 0 4px; color: #eef5f8; font-size: .98rem; }
+.stop-address { margin: 0; color: var(--schedule-muted); font-size: .8rem; }
+.route-line {
+  position: relative;
+  flex: 1 1 90px;
+  min-width: 42px;
+  height: 2px;
+  margin: 0 3px;
+  background: linear-gradient(90deg, var(--schedule-accent-strong), rgba(101,214,195,.18));
+}
+.line-dots { position: absolute; inset: 50% 0 auto; display: flex; justify-content: space-between; transform: translateY(-50%); }
+.line-dots .dot { width: 7px; height: 7px; border: 1px solid #163b3b; border-radius: 50%; background: var(--schedule-accent); }
+.route-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--schedule-line);
+}
+.stat-item { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.stat-item > i { color: var(--schedule-accent); font-size: 1.15rem; }
+.stat-value { display: block; color: #f3f7fa; font-size: 1rem; font-weight: 750; }
+.stat-label { display: block; margin-top: 2px; color: var(--schedule-muted); font-size: .75rem; }
+
+.schedule-table-container {
+  overflow: hidden;
+  border: 1px solid var(--schedule-line);
+  border-radius: 18px;
+  background: rgba(5,13,20,.2);
+}
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--schedule-line);
+  background: rgba(255,255,255,.025);
+}
+.table-header h3 { margin: 0; color: #eaf1f5; font-size: 1rem; font-weight: 700; }
+.day-selector { display: flex; gap: 7px; }
+.day-btn {
+  padding: 7px 12px;
+  border: 1px solid var(--schedule-line);
+  border-radius: 9px;
+  background: rgba(255,255,255,.04);
+  color: #d3dfe6;
+  font: inherit;
+  font-size: .78rem;
+}
+.schedule-table { display: block; }
+.table-row {
+  display: grid;
+  grid-template-columns: .65fr 1fr 1fr 1.4fr;
+  gap: 14px;
+  align-items: center;
+  min-height: 54px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(190,213,230,.07);
+}
+.table-row:last-child { border-bottom: 0; }
+.table-row.header {
+  min-height: 44px;
+  background: rgba(101,214,195,.07);
+}
+.table-row.header .cell {
+  color: #a9c2ca;
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.cell { min-width: 0; color: #dce6ec; font-size: .9rem; font-weight: 550; overflow-wrap: anywhere; }
+.table-body .table-row:hover { background: rgba(101,214,195,.055); }
+.table-body .table-row .cell:nth-child(2) { color: #aaf2e6; font-variant-numeric: tabular-nums; font-weight: 750; }
+.schedule-empty { padding: 25px 18px; color: var(--schedule-muted); text-align: center; }
+
+@media (max-width: 760px) {
+  .bus-schedule-page { padding-top: 94px; }
+  .bus-schedule-page .container { width: min(100% - 28px, 620px); }
+  .bus-hero { padding: 32px 23px; border-radius: 24px; }
+  .transport-filter { top: 68px; }
+  .bus-schedule, .minibus-schedule { padding: 18px; border-radius: 20px; }
+  .route-stops { gap: 9px; }
+  .stop { gap: 8px; }
+  .stop-icon { flex-basis: 36px; width: 36px; height: 36px; border-radius: 12px; }
+  .stop-info h4 { font-size: .85rem; }
+  .stop-address { font-size: .72rem; }
+  .route-line { min-width: 20px; }
+  .table-row { grid-template-columns: .55fr 1fr 1fr 1.2fr; gap: 8px; padding: 12px; }
+  .cell { font-size: .8rem; }
+  .table-row.header .cell { font-size: .62rem; letter-spacing: .025em; }
+}
+@media (max-width: 480px) {
+  .bus-hero .hero-title { font-size: 2.05rem; }
+  .bus-hero .hero-description { font-size: .94rem; }
+  .filter-btn { flex: 1 1 0; gap: 6px; padding-inline: 9px; font-size: .8rem; }
+  .route-stops { align-items: stretch; flex-direction: column; }
+  .stop.end { justify-content: flex-start; text-align: left; }
+  .route-line { flex: 0 0 20px; width: 2px; min-width: 0; height: 20px; margin: 0 17px; background: linear-gradient(180deg, var(--schedule-accent-strong), rgba(101,214,195,.18)); }
+  .line-dots { inset: 0 auto 0 50%; flex-direction: column; transform: translateX(-50%); }
+  .route-stats { grid-template-columns: 1fr; gap: 14px; }
+  .table-header { padding: 14px; }
+  .table-row { grid-template-columns: .45fr .9fr .9fr 1.1fr; gap: 5px; padding: 11px 9px; }
+  .cell { font-size: .7rem; }
+  .table-row.header .cell { font-size: .56rem; }
+  .schedule-data-status { border-radius: 13px; font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-btn { transition: none; }
+}
