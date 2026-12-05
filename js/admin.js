@@ -758,7 +758,7 @@ export async function updateTransportDeparture(id, {routeCode,tripNumber,departu
   if (!id) throw new Error("Не выбран рейс для редактирования.");
   if (!["bus235","bus253","minibus114"].includes(routeCode)) throw new Error("Выбран неизвестный маршрут.");
   if (!Number.isInteger(tripNumber) || tripNumber < 1) throw new Error("Номер рейса должен быть положительным целым числом.");
-  const timePattern=/^([01]\\d|2[0-3]):[0-5]\\d$/;
+  const timePattern=/^([01]\d|2[0-3]):[0-5]\d$/;
   if (!timePattern.test(departureTime) || !timePattern.test(arrivalTime)) throw new Error("Укажи корректное время отправления и прибытия.");
   const { data, error } = await client.from("transport_departures").update({
     route_code:routeCode,trip_number:tripNumber,departure_time:departureTime,arrival_time:arrivalTime,
