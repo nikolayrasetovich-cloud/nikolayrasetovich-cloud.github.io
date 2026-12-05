@@ -916,24 +916,59 @@ async function refreshTransportSchedule() {
     if (timeoutId) window.clearTimeout(timeoutId);
   }
 }
+const transportFeedback = document.createElement("p");
+transportFeedback.id = "transportFormFeedback";
+transportFeedback.setAttribute("role", "status");
+transportFeedback.setAttribute("aria-live", "polite");
+transportForm?.insertAdjacentElement("afterend", transportFeedback);
+
 transportForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form=event.currentTarget, button=form.querySelector('button[type="submit"]');
-  button.disabled=true;
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  if (!button) {
+    transportFeedback.textContent = "Не найдена кнопка сохранения формы.";
+    return;
+  }
+
+  const isEditing = Boolean(form.elements.departureId.value);
+  button.disabled = true;
+  button.textContent = "Сохраняем…";
+  transportFeedback.textContent = "Отправляем изменения в базу данных…";
+
   try {
-    const values=Object.fromEntries(new FormData(form).entries());
-    const payload={routeCode:values.routeCode,tripNumber:Number(values.tripNumber),departureTime:values.departureTime,arrivalTime:values.arrivalTime,vehicle:values.vehicle,note:values.note};
-    if(values.departureId) {
-      await updateTransportDeparture(values.departureId,payload);
-      showMessage("Изменения рейса сохранены.","success");
+    const values = Object.fromEntries(new FormData(form).entries());
+    const payload = {
+      routeCode: values.routeCode,
+      tripNumber: Number(values.tripNumber),
+      departureTime: values.departureTime,
+      arrivalTime: values.arrivalTime,
+      vehicle: values.vehicle,
+      note: values.note
+    };
+
+    if (values.departureId) {
+      await updateTransportDeparture(values.departureId, payload);
     } else {
       await createTransportDeparture(payload);
-      showMessage("Рейс добавлен в расписание.","success");
     }
-    resetTransportForm();
+
     await refreshTransportSchedule();
-  } catch(error) { console.error(error); showMessage(error.message || "Не удалось сохранить рейс.","error"); }
-  finally { button.disabled=false; }
+    resetTransportForm();
+    transportFeedback.textContent = isEditing
+      ? "Изменения рейса успешно сохранены."
+      : "Рейс успешно добавлен.";
+    showMessage(transportFeedback.textContent, "success");
+  } catch (error) {
+    console.error("Ошибка сохранения рейса:", error);
+    transportFeedback.textContent = `Не удалось сохранить рейс: ${error.message || "неизвестная ошибка"}`;
+    showMessage(transportFeedback.textContent, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = transportId?.value
+      ? "Сохранить изменения"
+      : "Добавить рейс";
+  }
 });
 transportCancel?.addEventListener("click",resetTransportForm);
 transportRows?.addEventListener("click", async (event) => {
