@@ -11,12 +11,41 @@ function renderRoute(code,trips){
  trips.forEach(trip=>{const row=document.createElement("div");row.className="table-row";[trip.trip_number,String(trip.departure_time).slice(0,5),String(trip.arrival_time).slice(0,5),trip.vehicle||"—"].forEach((value,i)=>{const cell=document.createElement("div");cell.className="cell";cell.dataset.column=columns[i][0];cell.textContent=String(value);row.appendChild(cell);});body.appendChild(row);});
 }
 async function loadSchedule(){
- if(!supabase){setStatus("Расписание не подключено: проверь настройки Supabase.",true);return;}
+ if(!supabase){
+  setStatus("Расписание не подключено: проверь настройки Supabase.",true);
+  return;
+ }
  setStatus("Загружаем актуальные рейсы из базы данных…");
- const {data,error}=await supabase.from("transport_departures").select("id,route_code,trip_number,departure_time,arrival_time,vehicle,note").eq("active",true).order("departure_time",{ascending:true});
- if(error){console.error("Ошибка загрузки расписания:",error);setStatus("Не удалось загрузить расписание. Проверь миграцию supabase/schedule.sql и политики доступа.",true);return;}
- Object.keys(routeTables).forEach(code=>renderRoute(code,(data||[]).filter(trip=>trip.route_code===code)));
- setStatus(data?.length?`Расписание загружено из базы данных · рейсов: ${data.length}`:"В базе пока нет рейсов. Добавь их через админ-панель.");
+ let timeoutId;
+ try{
+  const request=supabase
+   .from("transport_departures")
+   .select("id,route_code,trip_number,departure_time,arrival_time,vehicle,note")
+   .eq("active",true)
+   .order("departure_time",{ascending:true});
+  const timeout=new Promise((_,reject)=>{
+   timeoutId=window.setTimeout(()=>reject(new Error("Превышено время ожидания ответа Supabase (12 секунд).")),12000);
+  });
+  const {data,error}=await Promise.race([request,timeout]);
+  if(error) throw error;
+  Object.keys(routeTables).forEach(code=>{
+   renderRoute(code,(data||[]).filter(trip=>trip.route_code===code));
+  });
+  setStatus(data?.length
+   ? `Расписание загружено из базы данных · рейсов: ${data.length}`
+   : "В базе пока нет рейсов. Добавь их через админ-панель.");
+ }catch(error){
+  console.error("Ошибка загрузки расписания:",error);
+  const message=error?.message||"Неизвестная ошибка";
+  setStatus(
+   message.includes("12 секунд")
+    ? "Сервер расписания не ответил за 12 секунд. Проверь подключение к интернету и настройки Supabase."
+    : "Не удалось загрузить рейсы. Проверь настройки Supabase, миграцию schedule.sql и политики доступа.",
+   true
+  );
+ }finally{
+  if(timeoutId) window.clearTimeout(timeoutId);
+ }
 }
 function initFilters(){document.querySelectorAll(".filter-btn").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter-btn").forEach(item=>item.classList.toggle("active",item===button));const type=button.dataset.type;document.querySelectorAll(".bus-schedule,.minibus-schedule").forEach(section=>{section.style.display=type==="all"||(type==="bus"&&section.classList.contains("bus-schedule"))||(type==="minibus"&&section.classList.contains("minibus-schedule"))?"":"none";});}));}
 function initScrollAwareFilter(){
