@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+window.__markScheduleStarted?.();
 const routeTables={bus235:{body:"bus235-today",header:"bus235-today-header"},bus253:{body:"bus253-today",header:"bus253-today-header"},minibus114:{body:"minibus114-today",header:"minibus114-today-header"}};
 const columns=[["number","№ рейса"],["departure","Отправление"],["arrival","Прибытие"],["bus","Транспорт"]];
 const statusNode=document.getElementById("scheduleDataStatus");
