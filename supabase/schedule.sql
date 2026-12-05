@@ -3,6 +3,7 @@ create table if not exists public.transport_departures (
  id uuid primary key default gen_random_uuid(),
  route_code text not null check (route_code in ('bus235','bus253','minibus114')),
  trip_number integer not null check (trip_number > 0),
+ unique (route_code, trip_number),
  departure_time time not null,
  arrival_time time not null,
  vehicle text,
