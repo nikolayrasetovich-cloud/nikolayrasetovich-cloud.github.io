@@ -729,3 +729,34 @@ export async function createTrack({
 
   return item;
 }
+
+
+// Transport timetable administration
+export async function listTransportDepartures() {
+  const { client } = await assertEditor();
+  const { data, error } = await client.from("transport_departures")
+    .select("id, route_code, trip_number, departure_time, arrival_time, vehicle, note")
+    .order("route_code", { ascending: true }).order("trip_number", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+export async function createTransportDeparture({routeCode,tripNumber,departureTime,arrivalTime,vehicle,note}) {
+  const { client, user } = await assertEditor();
+  if (!["bus235","bus253","minibus114"].includes(routeCode)) throw new Error("Выбран неизвестный маршрут.");
+  if (!Number.isInteger(tripNumber) || tripNumber < 1) throw new Error("Номер рейса должен быть положительным целым числом.");
+  const timePattern=/^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!timePattern.test(departureTime) || !timePattern.test(arrivalTime)) throw new Error("Укажи корректное время отправления и прибытия.");
+  const { data, error } = await client.from("transport_departures").insert({
+    route_code:routeCode,trip_number:tripNumber,departure_time:departureTime,arrival_time:arrivalTime,
+    vehicle:String(vehicle||"").trim()||null,note:String(note||"").trim()||null,created_by:user.id
+  }).select("id, route_code, trip_number, departure_time, arrival_time, vehicle, note").single();
+  if (error) throw error;
+  return data;
+}
+export async function deleteTransportDeparture(id) {
+  const { client } = await assertEditor();
+  if (!id) throw new Error("Не выбран рейс.");
+  const { error } = await client.from("transport_departures").delete().eq("id",id);
+  if (error) throw error;
+  return true;
+}
