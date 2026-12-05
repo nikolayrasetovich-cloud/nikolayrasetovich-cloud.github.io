@@ -474,8 +474,6 @@ addCategoryForm?.addEventListener("submit", async (event) => {
     if (input) input.value = "";
 
     await refreshCategories();
-  await refreshTransportSchedule();
-  await refreshTransportSchedule();
 
     showMessage("Категория добавлена.", "success");
   } catch (error) {
@@ -891,19 +889,32 @@ function resetTransportForm() {
 }
 async function refreshTransportSchedule() {
   if (!transportRows) return;
-  transportDepartures = await listTransportDepartures();
-  transportRows.innerHTML = transportDepartures.map((trip) => `<tr>
-    <td>${escapeHTML(routeLabels[trip.route_code] || trip.route_code)}</td>
-    <td>${escapeHTML(trip.trip_number)}</td>
-    <td>${escapeHTML(String(trip.departure_time).slice(0,5))}</td>
-    <td>${escapeHTML(String(trip.arrival_time).slice(0,5))}</td>
-    <td>${escapeHTML(trip.vehicle || "—")}</td>
-    <td>${escapeHTML(trip.note || "—")}</td>
-    <td><div class="admin-actions">
-      <button type="button" class="secondary" data-transport-edit="${escapeHTML(trip.id)}">Изменить</button>
-      <button type="button" class="danger" data-transport-delete="${escapeHTML(trip.id)}">Удалить</button>
-    </div></td>
-  </tr>`).join("") || '<tr><td colspan="7">Рейсов пока нет.</td></tr>';
+  transportRows.innerHTML = '<tr><td colspan="7">Загружаем рейсы…</td></tr>';
+  let timeoutId;
+  try {
+    const timeout = new Promise((_, reject) => {
+      timeoutId = window.setTimeout(() => reject(new Error("Истекло время ожидания ответа Supabase (12 секунд).")), 12000);
+    });
+    transportDepartures = await Promise.race([listTransportDepartures(), timeout]);
+    transportRows.innerHTML = transportDepartures.map((trip) => `<tr>
+      <td>${escapeHTML(routeLabels[trip.route_code] || trip.route_code)}</td>
+      <td>${escapeHTML(trip.trip_number)}</td>
+      <td>${escapeHTML(String(trip.departure_time).slice(0,5))}</td>
+      <td>${escapeHTML(String(trip.arrival_time).slice(0,5))}</td>
+      <td>${escapeHTML(trip.vehicle || "—")}</td>
+      <td>${escapeHTML(trip.note || "—")}</td>
+      <td><div class="admin-actions">
+        <button type="button" class="secondary" data-transport-edit="${escapeHTML(trip.id)}">Изменить</button>
+        <button type="button" class="danger" data-transport-delete="${escapeHTML(trip.id)}">Удалить</button>
+      </div></td>
+    </tr>`).join("") || '<tr><td colspan="7">Рейсов пока нет.</td></tr>';
+  } catch (error) {
+    console.error("Не удалось загрузить рейсы в админ-панели:", error);
+    transportRows.innerHTML = `<tr><td colspan="7">Не удалось загрузить рейсы: ${escapeHTML(error.message || "ошибка Supabase")}</td></tr>`;
+    throw error;
+  } finally {
+    if (timeoutId) window.clearTimeout(timeoutId);
+  }
 }
 transportForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -961,6 +972,9 @@ try {
   watchAuthChanges();
 
   await requireAdminAccess();
+
+  // Load transport departures explicitly during admin startup.
+  await refreshTransportSchedule();
 
   await refreshList();
   await refreshCategories();
