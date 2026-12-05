@@ -20,12 +20,27 @@ drop policy if exists "Editors can insert transport departures" on public.transp
 create policy "Editors can insert transport departures" on public.transport_departures for insert to authenticated with check(
  created_by=auth.uid() and exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor'))
 );
+drop policy if exists "Editors can update transport departures" on public.transport_departures;
+create policy "Editors can update transport departures" on public.transport_departures
+for update to authenticated
+using (
+ exists(
+  select 1 from public.user_roles ur
+  where ur.user_id=auth.uid() and ur.role in ('admin','editor')
+ )
+)
+with check (
+ exists(
+  select 1 from public.user_roles ur
+  where ur.user_id=auth.uid() and ur.role in ('admin','editor')
+ )
+);
 drop policy if exists "Editors can delete transport departures" on public.transport_departures;
 create policy "Editors can delete transport departures" on public.transport_departures for delete to authenticated using(
  exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor'))
 );
 grant select on public.transport_departures to anon,authenticated;
-grant insert,delete on public.transport_departures to authenticated;
+grant insert,update,delete on public.transport_departures to authenticated;
 insert into public.transport_departures(route_code,trip_number,departure_time,arrival_time,vehicle) values
 ('bus235',1,'07:20','08:25','МАЗ 303/203/103'),('bus235',2,'11:15','12:20','МАЗ 303/203/103'),('bus235',3,'14:10','15:15','МАЗ 303/203/103'),('bus235',4,'17:20','18:25','МАЗ 303/203/103'),
 ('bus253',1,'06:25','07:50','МАЗ 303/203/103 (№252)'),('bus253',2,'13:00','14:30','МАЗ 303/203/103 (№253)'),('bus253',3,'17:10','18:55','МАЗ 303/203/103 (№252)'),
