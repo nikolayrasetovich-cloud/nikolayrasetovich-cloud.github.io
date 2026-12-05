@@ -19,4 +19,20 @@ async function loadSchedule(){
  setStatus(data?.length?`Расписание загружено из базы данных · рейсов: ${data.length}`:"В базе пока нет рейсов. Добавь их через админ-панель.");
 }
 function initFilters(){document.querySelectorAll(".filter-btn").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".filter-btn").forEach(item=>item.classList.toggle("active",item===button));const type=button.dataset.type;document.querySelectorAll(".bus-schedule,.minibus-schedule").forEach(section=>{section.style.display=type==="all"||(type==="bus"&&section.classList.contains("bus-schedule"))||(type==="minibus"&&section.classList.contains("minibus-schedule"))?"":"none";});}));}
-document.addEventListener("DOMContentLoaded",()=>{updateClock();window.setInterval(updateClock,1000);initFilters();loadSchedule();});
+function initScrollAwareFilter(){
+ const filter=document.querySelector(".transport-filter");
+ if(!filter)return;
+ let lastY=window.scrollY;
+ let ticking=false;
+ const update=()=>{
+  const currentY=window.scrollY;
+  const movingDown=currentY>lastY;
+  if(currentY<140){filter.classList.remove("filter-hidden");}
+  else if(movingDown && currentY-lastY>2){filter.classList.add("filter-hidden");}
+  else if(currentY<lastY){filter.classList.remove("filter-hidden");}
+  lastY=currentY;
+  ticking=false;
+ };
+ window.addEventListener("scroll",()=>{if(!ticking){window.requestAnimationFrame(update);ticking=true;}},{passive:true});
+}
+document.addEventListener("DOMContentLoaded",()=>{updateClock();window.setInterval(updateClock,1000);initFilters();initScrollAwareFilter();loadSchedule();});
