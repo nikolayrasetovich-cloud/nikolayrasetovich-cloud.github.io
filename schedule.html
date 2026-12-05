@@ -550,22 +550,21 @@
             const status = document.getElementById("scheduleDataStatus");
             if (!status) return;
             let scheduleStarted = false;
-            const initialText = status.textContent;
             window.__markScheduleStarted = () => { scheduleStarted = true; };
             window.addEventListener("error", (event) => {
-                if (!scheduleStarted && status.textContent === initialText) {
+                if (!scheduleStarted) {
                     status.textContent = "Не удалось запустить скрипт расписания. Проверь загрузку js/schedule-page.js и подключение к CDN.";
                     status.classList.add("is-error");
                 }
             });
             window.addEventListener("unhandledrejection", (event) => {
-                if (!scheduleStarted && status.textContent === initialText) {
+                if (!scheduleStarted) {
                     status.textContent = "Ошибка загрузки модуля расписания: " + (event.reason?.message || "проверь подключение к CDN.");
                     status.classList.add("is-error");
                 }
             });
             window.setTimeout(() => {
-                if (!scheduleStarted && status.textContent === initialText) {
+                if (!scheduleStarted) {
                     status.textContent = "Скрипт расписания не запустился за 15 секунд. Проверь загрузку JavaScript-модуля и CDN.";
                     status.classList.add("is-error");
                 }
