@@ -25,7 +25,8 @@ import {
   deleteNewsCategory,
   listTransportDepartures,
   createTransportDeparture,
-  deleteTransportDeparture
+  deleteTransportDeparture,
+  updateTransportDeparture
 } from "./admin.js";
 
 import {
@@ -474,6 +475,7 @@ addCategoryForm?.addEventListener("submit", async (event) => {
 
     await refreshCategories();
   await refreshTransportSchedule();
+  await refreshTransportSchedule();
 
     showMessage("Категория добавлена.", "success");
   } catch (error) {
@@ -876,11 +878,32 @@ rowsNode.addEventListener("click", async (event) => {
 
 const transportForm = getElement("transportScheduleForm");
 const transportRows = getElement("transportScheduleRows");
+const transportId = getElement("transportDepartureId");
+const transportSubmit = getElement("transportSubmitButton");
+const transportCancel = getElement("transportCancelEdit");
 const routeLabels = { bus235: "Автобус №235", bus253: "Автобус №253/252", minibus114: "Маршрутка №114" };
+let transportDepartures = [];
+function resetTransportForm() {
+  transportForm?.reset();
+  if (transportId) transportId.value = "";
+  if (transportSubmit) transportSubmit.textContent = "Добавить рейс";
+  if (transportCancel) transportCancel.hidden = true;
+}
 async function refreshTransportSchedule() {
   if (!transportRows) return;
-  const departures = await listTransportDepartures();
-  transportRows.innerHTML = departures.map((trip) => `<tr><td>${escapeHTML(routeLabels[trip.route_code] || trip.route_code)}</td><td>${escapeHTML(trip.trip_number)}</td><td>${escapeHTML(String(trip.departure_time).slice(0,5))}</td><td>${escapeHTML(String(trip.arrival_time).slice(0,5))}</td><td>${escapeHTML(trip.vehicle || "—")}</td><td><button type="button" class="danger" data-transport-delete="${escapeHTML(trip.id)}">Удалить</button></td></tr>`).join("") || '<tr><td colspan="6">Рейсов пока нет.</td></tr>';
+  transportDepartures = await listTransportDepartures();
+  transportRows.innerHTML = transportDepartures.map((trip) => `<tr>
+    <td>${escapeHTML(routeLabels[trip.route_code] || trip.route_code)}</td>
+    <td>${escapeHTML(trip.trip_number)}</td>
+    <td>${escapeHTML(String(trip.departure_time).slice(0,5))}</td>
+    <td>${escapeHTML(String(trip.arrival_time).slice(0,5))}</td>
+    <td>${escapeHTML(trip.vehicle || "—")}</td>
+    <td>${escapeHTML(trip.note || "—")}</td>
+    <td><div class="admin-actions">
+      <button type="button" class="secondary" data-transport-edit="${escapeHTML(trip.id)}">Изменить</button>
+      <button type="button" class="danger" data-transport-delete="${escapeHTML(trip.id)}">Удалить</button>
+    </div></td>
+  </tr>`).join("") || '<tr><td colspan="7">Рейсов пока нет.</td></tr>';
 }
 transportForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -888,17 +911,46 @@ transportForm?.addEventListener("submit", async (event) => {
   button.disabled=true;
   try {
     const values=Object.fromEntries(new FormData(form).entries());
-    await createTransportDeparture({routeCode:values.routeCode,tripNumber:Number(values.tripNumber),departureTime:values.departureTime,arrivalTime:values.arrivalTime,vehicle:values.vehicle,note:values.note});
-    form.reset(); await refreshTransportSchedule(); showMessage("Рейс добавлен в расписание.","success");
-  } catch(error) { console.error(error); showMessage(error.message || "Не удалось добавить рейс.","error"); }
+    const payload={routeCode:values.routeCode,tripNumber:Number(values.tripNumber),departureTime:values.departureTime,arrivalTime:values.arrivalTime,vehicle:values.vehicle,note:values.note};
+    if(values.departureId) {
+      await updateTransportDeparture(values.departureId,payload);
+      showMessage("Изменения рейса сохранены.","success");
+    } else {
+      await createTransportDeparture(payload);
+      showMessage("Рейс добавлен в расписание.","success");
+    }
+    resetTransportForm();
+    await refreshTransportSchedule();
+  } catch(error) { console.error(error); showMessage(error.message || "Не удалось сохранить рейс.","error"); }
   finally { button.disabled=false; }
 });
+transportCancel?.addEventListener("click",resetTransportForm);
 transportRows?.addEventListener("click", async (event) => {
-  const button=event.target.closest("[data-transport-delete]");
-  if(!button || !confirm("Удалить этот рейс из расписания?")) return;
-  button.disabled=true;
-  try { await deleteTransportDeparture(button.dataset.transportDelete); await refreshTransportSchedule(); showMessage("Рейс удалён.","success"); }
-  catch(error) { console.error(error); showMessage(error.message || "Не удалось удалить рейс.","error"); button.disabled=false; }
+  const editButton=event.target.closest("[data-transport-edit]");
+  if(editButton) {
+    const trip=transportDepartures.find(item=>String(item.id)===editButton.dataset.transportEdit);
+    if(!trip)return;
+    transportId.value=trip.id;
+    transportForm.elements.routeCode.value=trip.route_code;
+    transportForm.elements.tripNumber.value=trip.trip_number;
+    transportForm.elements.departureTime.value=String(trip.departure_time).slice(0,5);
+    transportForm.elements.arrivalTime.value=String(trip.arrival_time).slice(0,5);
+    transportForm.elements.vehicle.value=trip.vehicle||"";
+    transportForm.elements.note.value=trip.note||"";
+    transportSubmit.textContent="Сохранить изменения";
+    transportCancel.hidden=false;
+    transportForm.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  const deleteButton=event.target.closest("[data-transport-delete]");
+  if(!deleteButton || !confirm("Удалить этот рейс из расписания?")) return;
+  deleteButton.disabled=true;
+  try {
+    await deleteTransportDeparture(deleteButton.dataset.transportDelete);
+    if(transportId.value===deleteButton.dataset.transportDelete)resetTransportForm();
+    await refreshTransportSchedule();
+    showMessage("Рейс удалён.","success");
+  } catch(error) { console.error(error); showMessage(error.message || "Не удалось удалить рейс.","error"); deleteButton.disabled=false; }
 });
 // =====================================================
 // ЗАПУСК АДМИН-ПАНЕЛИ
