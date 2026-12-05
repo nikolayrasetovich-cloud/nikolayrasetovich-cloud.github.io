@@ -1,6 +1,4 @@
-/* TTFBB — Schedule page
-   Clean replacement for the previous timetable stylesheet.
-   Shared site header/footer remain provided by styles/style.css. */
+/* TTFBB — Standalone schedule page stylesheet. */
 
 :root {
   --schedule-bg: #0b1118;
@@ -332,4 +330,76 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .filter-btn { transition: none; }
+}
+
+
+/* Standalone page chrome (does not depend on styles/style.css). */
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--schedule-bg);
+  color: var(--schedule-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  padding: 18px 0;
+  background: rgba(8, 17, 26, .72);
+  border-bottom: 1px solid var(--schedule-line);
+  backdrop-filter: blur(16px);
+}
+#header .container, #footer .container { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+.header-content { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.logo-link { color:inherit; text-decoration:none; }
+.logo { display:flex; align-items:center; gap:12px; }
+.logo-icon-container { display:grid; place-items:center; width:42px; height:42px; border-radius:13px; background:rgba(101,214,195,.13); color:var(--schedule-accent); }
+.logo-text h1 { margin:0; color:#fff; font-size:1.15rem; }
+.logo-subtitle { margin:2px 0 0; color:var(--schedule-muted); font-size:.68rem; letter-spacing:.12em; }
+.nav-list { display:flex; align-items:center; gap:8px; margin:0; padding:0; list-style:none; }
+.nav-link { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; color:#c5d2dc; text-decoration:none; font-size:.86rem; }
+.nav-link:hover, .nav-link[href="schedule.html"] { background:rgba(101,214,195,.1); color:#aaf2e6; }
+.mobile-menu-btn, .mobile-menu-overlay { display:none; }
+.home-button {
+  display:inline-flex; align-items:center; gap:9px; margin-top:26px; padding:12px 18px;
+  border:1px solid rgba(101,214,195,.35); border-radius:12px;
+  background:rgba(101,214,195,.12); color:#b5f5e9; text-decoration:none; font-weight:700;
+  transition:background .2s ease, transform .2s ease;
+}
+.home-button:hover { background:rgba(101,214,195,.2); transform:translateY(-2px); }
+#footer { margin-top:60px; padding:42px 0 18px; border-top:1px solid var(--schedule-line); background:#080f16; color:var(--schedule-muted); }
+.footer-content { display:flex; justify-content:space-between; flex-wrap:wrap; gap:32px; }
+.footer-logo { display:flex; align-items:center; gap:14px; }
+.footer-logo h3 { margin:0 0 5px; color:#eef5f8; }
+.footer-logo p { margin:0; font-size:.85rem; }
+.footer-social, .footer-links-bottom { display:flex; gap:14px; }
+.social-link, #footer a { color:#b9c9d4; text-decoration:none; }
+.footer-links { display:flex; flex-wrap:wrap; gap:48px; }
+.footer-column h4 { margin:0 0 12px; color:#e8f0f5; }
+.footer-column ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; font-size:.85rem; }
+.footer-bottom { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:32px; padding-top:18px; border-top:1px solid var(--schedule-line); font-size:.78rem; }
+.footer-bottom p { margin:0; }
+.transport-filter { position:sticky; top:12px; transition:transform .24s ease, opacity .24s ease; will-change:transform; }
+.transport-filter.filter-hidden { transform:translateY(calc(-100% - 18px)); opacity:0; pointer-events:none; }
+@media (max-width:760px) {
+  #header { padding:12px 0; }
+  #header .container, #footer .container { width:min(100% - 28px, 620px); }
+  .nav-list { gap:2px; }
+  .nav-link { padding:8px; font-size:.75rem; }
+  .nav-text { display:none; }
+  .bus-schedule-page { padding-top:94px; }
+}
+@media (max-width:520px) {
+  .header-content { gap:10px; }
+  .logo-icon-container { width:36px; height:36px; }
+  .logo-text h1 { font-size:1rem; }
+  .nav-link { padding:7px; }
+  .footer-links { gap:24px; }
+  .footer-bottom { flex-direction:column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  .transport-filter, .home-button { transition:none; }
 }
