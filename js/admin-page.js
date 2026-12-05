@@ -22,7 +22,10 @@ import {
   listNewsCategories,
   createNewsCategory,
   renameNewsCategory,
-  deleteNewsCategory
+  deleteNewsCategory,
+  listTransportDepartures,
+  createTransportDeparture,
+  deleteTransportDeparture
 } from "./admin.js";
 
 import {
@@ -470,6 +473,7 @@ addCategoryForm?.addEventListener("submit", async (event) => {
     if (input) input.value = "";
 
     await refreshCategories();
+  await refreshTransportSchedule();
 
     showMessage("Категория добавлена.", "success");
   } catch (error) {
@@ -869,6 +873,33 @@ rowsNode.addEventListener("click", async (event) => {
   }
 });
 
+
+const transportForm = getElement("transportScheduleForm");
+const transportRows = getElement("transportScheduleRows");
+const routeLabels = { bus235: "Автобус №235", bus253: "Автобус №253/252", minibus114: "Маршрутка №114" };
+async function refreshTransportSchedule() {
+  if (!transportRows) return;
+  const departures = await listTransportDepartures();
+  transportRows.innerHTML = departures.map((trip) => `<tr><td>${escapeHTML(routeLabels[trip.route_code] || trip.route_code)}</td><td>${escapeHTML(trip.trip_number)}</td><td>${escapeHTML(String(trip.departure_time).slice(0,5))}</td><td>${escapeHTML(String(trip.arrival_time).slice(0,5))}</td><td>${escapeHTML(trip.vehicle || "—")}</td><td><button type="button" class="danger" data-transport-delete="${escapeHTML(trip.id)}">Удалить</button></td></tr>`).join("") || '<tr><td colspan="6">Рейсов пока нет.</td></tr>';
+}
+transportForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form=event.currentTarget, button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try {
+    const values=Object.fromEntries(new FormData(form).entries());
+    await createTransportDeparture({routeCode:values.routeCode,tripNumber:Number(values.tripNumber),departureTime:values.departureTime,arrivalTime:values.arrivalTime,vehicle:values.vehicle,note:values.note});
+    form.reset(); await refreshTransportSchedule(); showMessage("Рейс добавлен в расписание.","success");
+  } catch(error) { console.error(error); showMessage(error.message || "Не удалось добавить рейс.","error"); }
+  finally { button.disabled=false; }
+});
+transportRows?.addEventListener("click", async (event) => {
+  const button=event.target.closest("[data-transport-delete]");
+  if(!button || !confirm("Удалить этот рейс из расписания?")) return;
+  button.disabled=true;
+  try { await deleteTransportDeparture(button.dataset.transportDelete); await refreshTransportSchedule(); showMessage("Рейс удалён.","success"); }
+  catch(error) { console.error(error); showMessage(error.message || "Не удалось удалить рейс.","error"); button.disabled=false; }
+});
 // =====================================================
 // ЗАПУСК АДМИН-ПАНЕЛИ
 // =====================================================
