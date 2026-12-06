@@ -34,6 +34,7 @@ using(auth.uid()=requester_id or auth.uid()=target_id);
 grant select,insert,delete on public.bulbie_follow_requests to authenticated;
 
 drop policy if exists "Users follow as themselves" on public.bulbie_follows;
+drop policy if exists "Users follow as themselves or accept requests" on public.bulbie_follows;
 create policy "Users follow as themselves or accept requests" on public.bulbie_follows for insert to authenticated with check (
   auth.uid() = follower_id
   or exists(select 1 from public.bulbie_follow_requests r where r.requester_id=follower_id and r.target_id=auth.uid())
