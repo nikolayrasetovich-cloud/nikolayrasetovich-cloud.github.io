@@ -6,6 +6,7 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&"
 let currentUser = null;
 let currentProfile = null;
 let selectedImage = null;
+let activeMedia = null;
 let authMode = "login";
 let feedFilter = "all";
 let savedPostIds = new Set();
@@ -87,7 +88,7 @@ async function loadFeed() {
     container.innerHTML = '<div class="card post-card">Supabase не настроен. Проверь файл js/config.js.</div>';
     return;
   }
-  let postQuery = supabase.from("bulbie_posts").select("id,user_id,body,image_url,created_at");
+  let postQuery = supabase.from("bulbie_posts").select("id,user_id,body,image_url,media_type,created_at");
   if (feedFilter === "saved") {
     if (!currentUser) { container.innerHTML = '<div class="card post-card empty-feed">Войди, чтобы сохранять публикации.</div>'; return; }
     const { data: savedRows, error: savedError } = await supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id);
@@ -143,7 +144,7 @@ async function loadFeed() {
     card.innerHTML = `
       <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
-      ${post.image_url ? `<img class="post-uploaded-image" src="${escapeHTML(post.image_url)}" alt="Изображение публикации" loading="lazy">` : ""}
+      ${post.image_url ? renderPostMedia(post) : ""}
       <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${(commentMap.get(post.id) || []).length} комментариев</span></div>
       <div class="post-comments" id="comments-${post.id}" hidden>${(commentMap.get(post.id)||[]).map(comment=>{const author=profileMap.get(comment.user_id)||{display_name:"Пользователь"};return '<article class="post-comment"><span class="comment-avatar">'+avatarHTML(author)+'</span><div class="post-comment-copy"><strong>'+escapeHTML(author.display_name||"Пользователь")+'</strong><p>'+escapeHTML(comment.body).replace(/\n/g,"<br>")+'</p><time>'+new Date(comment.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</time></div></article>';}).join("")||'<p class="comments-empty">Пока нет комментариев. Будь первым!</p>'}</div>
       <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментарии (${(commentMap.get(post.id) || []).length})</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
@@ -151,6 +152,12 @@ async function loadFeed() {
   });
 }
 
+function renderPostMedia(post) {
+ const url=escapeHTML(post.image_url), type=post.media_type||(/\\.(mp4|webm|mov|m4v|avi|mkv)(?:$|\\?)/i.test(post.image_url)?"video":"image");
+ if(type==="video")return '<button class="post-media-open" type="button" data-media-url="'+url+'" data-media-type="video" aria-label="Открыть видео"><video class="post-uploaded-image" src="'+url+'" muted playsinline preload="metadata"></video><span class="media-play">▶</span></button>';
+ if(type==="image")return '<button class="post-media-open" type="button" data-media-url="'+url+'" data-media-type="image" aria-label="Открыть фотографию"><img class="post-uploaded-image" src="'+url+'" alt="Фотография публикации" loading="lazy"></button>';
+ return '<a class="post-file-link" href="'+url+'" target="_blank" rel="noopener">Открыть или скачать файл</a>';
+}
 function closeProfile() { $("profileModal").hidden = true; openedProfile = null; }
 function avatarHTML(profile) {
   return profile.avatar_url
@@ -177,6 +184,7 @@ async function openProfile(userId) {
   $("profileFollowersCount").textContent = followersCount || 0;
   $("profileFollowingCount").textContent = followingCount || 0;
   $("profileEditForm").hidden = !own;
+  $("profileEditForm").querySelectorAll("input,textarea,button").forEach(control=>control.disabled=!own);
   $("profileFollowButton").hidden = own || !currentUser;
   $("profileMessageButton").hidden = own || !currentUser;
   $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : "Подписаться";
@@ -275,7 +283,7 @@ function startNotificationRealtime() {
 }
 async function saveProfile(event) {
   event.preventDefault();
-  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id) return;
+  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id || $("profileEditForm").hidden) { toast("Можно редактировать только свой профиль."); return; }
   const button = $("saveProfileButton");
   button.disabled = true;
   $("profileEditMessage").textContent = "Сохраняю…";
@@ -283,8 +291,8 @@ async function saveProfile(event) {
     let avatarUrl = openedProfile.avatar_url;
     const file = $("profileAvatarInput").files?.[0];
     if (file) {
-      if (!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size > 5*1024*1024) throw new Error("Выбери JPG, PNG, WebP или GIF до 5 МБ.");
-      const ext = file.type.split("/")[1].replace("jpeg","jpg");
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!(file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext)) || file.size > 50*1024*1024) throw new Error("Выбери изображение до 50 МБ.");
       const path = currentUser.id + "/avatar-" + crypto.randomUUID() + "." + ext;
       const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type,upsert:false});
       if (uploadError) throw uploadError;
@@ -379,10 +387,10 @@ function chooseStoryFile() {
 }
 async function uploadStory(file) {
   if (!currentUser) return openAuth();
-  const isImage=file.type.startsWith("image/"), isVideo=["video/mp4","video/webm"].includes(file.type);
-  if ((!isImage && !isVideo) || file.size > (isVideo ? 30 : 5)*1024*1024) {
-    toast("Фото до 5 МБ или видео MP4/WebM до 30 МБ."); return;
-  }
+  const extGuess=(file.name.split(".").pop()||"").toLowerCase();
+  const isImage=file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(extGuess);
+  const isVideo=file.type.startsWith("video/") || /^(mp4|webm|mov|m4v|avi|mkv|mpeg|mpg|3gp|ogv|wmv|flv)$/.test(extGuess);
+  if ((!isImage && !isVideo) || file.size > (isVideo ? 200 : 50)*1024*1024) { toast("Фото — до 50 МБ, видео — до 200 МБ."); return; }
   try {
     const ext=(file.name.split(".").pop()|| (isVideo?"mp4":"jpg")).toLowerCase().replace(/[^a-z0-9]/g,"");
     const path=currentUser.id+"/stories/"+crypto.randomUUID()+"."+ext;
@@ -512,32 +520,38 @@ $("photoButton").addEventListener("click", () => {
 $("photoInput").addEventListener("change", () => {
   const file = $("photoInput").files?.[0];
   if (!file) { selectedImage = null; return; }
-  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-    toast("Нужно изображение до 5 МБ.");
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if (!(file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext)) || file.size > 50 * 1024 * 1024) {
+    toast("Нужно изображение до 50 МБ.");
     $("photoInput").value = "";
     return;
   }
   selectedImage = file;
-  $("composerHint").textContent = "Фото прикреплено: " + file.name;
+  $("composerHint").textContent = "Медиа прикреплено: " + file.name;
 });
 $("feelingButton").addEventListener("click", () => { $("postText").value += ($("postText").value ? " " : "") + "😊"; $("postText").focus(); });
 $("postForm").addEventListener("submit", async event => {
   event.preventDefault();
   if (!currentUser) return openAuth();
   const body = $("postText").value.trim();
-  if (!body && !selectedImage) return toast("Напиши текст или добавь фото.");
+  if (!body && !selectedImage) return toast("Напиши текст или добавь медиафайл.");
   const submit = $("postForm").querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
-    let imageUrl = null;
+    let imageUrl = null, mediaType = null;
     if (selectedImage) {
-      const ext = selectedImage.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
-      const path = `${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path, selectedImage, { contentType: selectedImage.type, upsert: false });
-      if (uploadError) throw uploadError;
-      imageUrl = supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
+      const ext=(selectedImage.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const isVideo=selectedImage.type.startsWith("video/")||/^(mp4|webm|mov|m4v|avi|mkv|mpeg|mpg|3gp|ogv|wmv|flv)$/.test(ext);
+      const isImage=selectedImage.type.startsWith("image/")||/^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext);
+      if(!isImage&&!isVideo)throw new Error("Выбери фото или видео.");
+      if(selectedImage.size>(isVideo?200:50)*1024*1024)throw new Error(isVideo?"Видео должно быть не больше 200 МБ.":"Фото должно быть не больше 50 МБ.");
+      mediaType=isVideo?"video":"image";
+      const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+      const {error:uploadError}=await supabase.storage.from("bulbie-media").upload(path,selectedImage,{contentType:selectedImage.type||"application/octet-stream",upsert:false});
+      if(uploadError)throw uploadError;
+      imageUrl=supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
     }
-    const { error } = await supabase.from("bulbie_posts").insert({ user_id: currentUser.id, body, image_url: imageUrl });
+    const {error}=await supabase.from("bulbie_posts").insert({user_id:currentUser.id,body,image_url:imageUrl,media_type:mediaType});
     if (error) throw error;
     $("postText").value = "";
     $("photoInput").value = "";
@@ -597,22 +611,35 @@ $("posts").addEventListener("click", async event => {
     if(result.error) toast(result.error.message); else { toast(exists?"Удалено из сохранённого":"Публикация сохранена"); await loadFeed(); }
   }
   if (event.target.closest(".comment-button")) {
-    const panel=$("comments-"+postId); if(panel) panel.hidden=!panel.hidden;
     if(!currentUser){openAuth();return;}
-    activeCommentPostId=postId; $("commentText").value=""; $("commentFormMessage").textContent=""; $("commentModal").hidden=false;
-    setTimeout(()=>$("commentText").focus(),50);
+    await openCommentModal(postId);
   }
+  const mediaButton=event.target.closest(".post-media-open");
+  if(mediaButton) openMediaViewer(mediaButton.dataset.mediaUrl,mediaButton.dataset.mediaType);
   if (event.target.closest(".share-button")) {
     const url = location.origin + "/bulbie.html#post-" + postId;
     try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); } catch { toast(url); }
   }
 });
+async function openCommentModal(postId) {
+ activeCommentPostId=postId;$("commentModalTitle").textContent="Комментарии";$("commentText").value="";$("commentFormMessage").textContent="";$("commentModal").hidden=false;
+ const list=$("commentModalList");list.innerHTML='<p class="comments-empty">Загружаем комментарии…</p>';
+ const {data:comments,error}=await supabase.from("bulbie_comments").select("id,user_id,body,created_at").eq("post_id",postId).order("created_at",{ascending:true});
+ if(error){list.innerHTML='<p class="comments-empty">Не удалось загрузить комментарии.</p>';return;}
+ const ids=[...new Set((comments||[]).map(x=>x.user_id))],pr=ids.length?await supabase.from("bulbie_profiles").select("id,display_name,avatar_url").in("id",ids):{data:[]},map=new Map((pr.data||[]).map(x=>[x.id,x]));
+ list.replaceChildren();if(!comments?.length){list.innerHTML='<p class="comments-empty">Пока нет комментариев. Начни обсуждение!</p>';return;}
+ comments.forEach(c=>{const p=map.get(c.user_id)||{display_name:"Пользователь"},row=document.createElement("article");row.className="comment-modal-item";const av=document.createElement("span");av.className="avatar";av.innerHTML=avatarHTML(p);const copy=document.createElement("div");copy.className="comment-modal-copy";const name=document.createElement("strong");name.textContent=p.display_name||"Пользователь";const body=document.createElement("p");body.textContent=c.body;const time=document.createElement("time");time.textContent=new Date(c.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});copy.append(name,body,time);row.append(av,copy);list.append(row);});
+ setTimeout(()=>$("commentText").focus(),60);
+}
 function closeCommentModal(){ $("commentModal").hidden=true; activeCommentPostId=null; }
+function openMediaViewer(url,type){const c=$("mediaViewerContent");c.innerHTML=type==="video"?'<video src="'+escapeHTML(url)+'" controls autoplay playsinline></video>':'<img src="'+escapeHTML(url)+'" alt="Просмотр фотографии">';$("mediaViewer").hidden=false;}
+function closeMediaViewer(){$("mediaViewer").hidden=true;$("mediaViewerContent").replaceChildren();}
 document.querySelectorAll("[data-close-comment]").forEach(el=>el.addEventListener("click",closeCommentModal));
-$("commentForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser)return openAuth();const body=$("commentText").value.trim();if(!body||!activeCommentPostId)return;const submit=$("commentForm").querySelector('button[type="submit"]');submit.disabled=true;$("commentFormMessage").textContent="Отправляем…";const {error}=await supabase.from("bulbie_comments").insert({post_id:activeCommentPostId,user_id:currentUser.id,body});if(error){$("commentFormMessage").textContent=error.message;submit.disabled=false;return;}const postId=activeCommentPostId;closeCommentModal();await loadFeed();const panel=$("comments-"+postId);if(panel)panel.hidden=false;toast("Комментарий опубликован");submit.disabled=false;});
+document.querySelectorAll("[data-close-media]").forEach(el=>el.addEventListener("click",closeMediaViewer));
+$("commentForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser)return openAuth();const body=$("commentText").value.trim(),postId=activeCommentPostId;if(!body||!postId)return;const submit=$("commentForm").querySelector('button[type="submit"]');submit.disabled=true;$("commentFormMessage").textContent="Отправляем…";const {error}=await supabase.from("bulbie_comments").insert({post_id:postId,user_id:currentUser.id,body});if(error){$("commentFormMessage").textContent=error.message;submit.disabled=false;return;}await loadFeed();$("commentText").value="";await openCommentModal(postId);$("commentFormMessage").textContent="Комментарий опубликован";submit.disabled=false;});
 $("storyInfo").addEventListener("click", () => toast("Фото и видео доступны 24 часа. Просмотр отмечается автоматически."));
 $("storyViewerBackdrop").addEventListener("click", () => { $("storyViewer").hidden = true; });
-document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); });
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); if(event.key==="Escape"&&!$("mediaViewer").hidden)closeMediaViewer(); });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
 $("savedPostsLink").addEventListener("click",event=>{event.preventDefault();feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
