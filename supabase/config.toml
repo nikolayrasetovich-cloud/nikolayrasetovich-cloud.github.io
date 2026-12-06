@@ -1,0 +1,2 @@
+[functions.bulbie-push]
+verify_jwt = false
