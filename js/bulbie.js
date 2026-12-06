@@ -166,7 +166,7 @@ function avatarHTML(profile) {
 }
 async function openProfile(userId) {
   if (!supabase) return;
-  const { data: profile, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,bio,avatar_url").eq("id", userId).maybeSingle();
+  const { data: profile, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,bio,avatar_url,cover_url").eq("id", userId).maybeSingle();
   if (error || !profile) return toast(error?.message || "Профиль не найден.");
   openedProfile = profile;
   const own = currentUser?.id === userId;
@@ -180,17 +180,16 @@ async function openProfile(userId) {
   $("profileModalUsername").textContent = "@" + (profile.username || "user");
   $("profileModalBio").textContent = profile.bio || "Пока ничего не рассказал о себе.";
   $("profileModalAvatar").innerHTML = avatarHTML(profile);
+  $("profileCover").style.backgroundImage = profile.cover_url ? `linear-gradient(0deg,rgba(24,18,48,.12),rgba(24,18,48,.12)),url("${String(profile.cover_url).replace(/["\\]/g, "")}")` : "";
   $("profilePostsCount").textContent = postsCount || 0;
   $("profileFollowersCount").textContent = followersCount || 0;
   $("profileFollowingCount").textContent = followingCount || 0;
   $("profileEditForm").hidden = !own;
-  $("profileEditForm").querySelectorAll("input,textarea,button").forEach(control=>control.disabled=!own);
+  $("profileEditForm").querySelectorAll("input,button").forEach(control=>control.disabled=!own);
   $("profileFollowButton").hidden = own || !currentUser;
   $("profileMessageButton").hidden = own || !currentUser;
   $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : "Подписаться";
-  $("profileDisplayName").value = profile.display_name || "";
-  $("profileUsername").value = profile.username || "";
-  $("profileBioInput").value = profile.bio || "";
+  $("profileCoverInput").value = "";
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
   await loadProfilePosts(userId);
@@ -325,36 +324,26 @@ function startNotificationRealtime() {
 }
 async function saveProfile(event) {
   event.preventDefault();
-  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id || $("profileEditForm").hidden) { toast("Можно редактировать только свой профиль."); return; }
+  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id || $("profileEditForm").hidden) { toast("Можно менять только свою обложку."); return; }
   const button = $("saveProfileButton");
+  const file = $("profileCoverInput").files?.[0];
+  if (!file) { $("profileEditMessage").textContent = "Сначала выбери изображение."; return; }
+  if (!file.type.startsWith("image/") || file.size > 10*1024*1024) { $("profileEditMessage").textContent = "Выбери изображение до 10 МБ."; return; }
   button.disabled = true;
-  $("profileEditMessage").textContent = "Сохраняю…";
+  $("profileEditMessage").textContent = "Загружаю обложку…";
   try {
-    let avatarUrl = openedProfile.avatar_url;
-    const file = $("profileAvatarInput").files?.[0];
-    if (file) {
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      if (!(file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext)) || file.size > 50*1024*1024) throw new Error("Выбери изображение до 50 МБ.");
-      const path = currentUser.id + "/avatar-" + crypto.randomUUID() + "." + ext;
-      const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type,upsert:false});
-      if (uploadError) throw uploadError;
-      avatarUrl = supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
-    }
-    const update = {
-      display_name: $("profileDisplayName").value.trim(),
-      username: $("profileUsername").value.trim().toLowerCase(),
-      bio: $("profileBioInput").value.trim(),
-      avatar_url: avatarUrl,
-      updated_at: new Date().toISOString()
-    };
-    const { error } = await supabase.from("bulbie_profiles").update(update).eq("id",currentUser.id);
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = currentUser.id + "/cover-" + crypto.randomUUID() + "." + ext;
+    const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type,upsert:false});
+    if (uploadError) throw uploadError;
+    const coverUrl = supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
+    const { error } = await supabase.from("bulbie_profiles").update({ cover_url: coverUrl, updated_at: new Date().toISOString() }).eq("id",currentUser.id);
     if (error) throw error;
-    $("profileAvatarInput").value = "";
-    toast("Профиль обновлён");
+    $("profileCoverInput").value = "";
+    toast("Обложка обновлена");
     await openProfile(currentUser.id);
-    await loadFeed();
   } catch (error) {
-    $("profileEditMessage").textContent = error.message || "Не удалось сохранить профиль.";
+    $("profileEditMessage").textContent = error.message || "Не удалось сохранить обложку.";
   } finally { button.disabled = false; }
 }
 async function toggleProfileFollow() {
