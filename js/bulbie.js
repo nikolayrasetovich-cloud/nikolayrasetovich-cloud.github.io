@@ -169,6 +169,13 @@ async function loadFeed() {
   }
   const ids = posts.map(post => post.user_id);
   const postIds = posts.map(post => post.id);
+  const postStats = new Map();
+  const ownPostIds = currentUser ? posts.filter(post => post.user_id === currentUser.id).map(post => post.id) : [];
+  if (ownPostIds.length) {
+    const statsResult = await supabase.rpc("bulbie_get_my_post_stats", {p_post_ids: ownPostIds});
+    if (statsResult.error) console.warn("Bulbie post stats:", statsResult.error.message);
+    else (statsResult.data || []).forEach(item => postStats.set(item.post_id, item));
+  }
   const [
     { data: profiles, error: profilesError },
     { data: likes, error: likesError },
@@ -213,13 +220,27 @@ async function loadFeed() {
       <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
       ${post.body ? `<p class="post-copy">${renderHashtags(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? renderPostMedia(post) : ""}
-      <div class="post-stats"><span>♡ ${(reactionMap.get(post.id) || []).length} реакций</span><span>${(commentMap.get(post.id) || []).length} комментариев</span></div>
+      <div class="post-stats"><span>♡ ${(reactionMap.get(post.id) || []).length} реакций</span><span>${(commentMap.get(post.id) || []).length} комментариев</span>${currentUser?.id===post.user_id?`<span class="post-owner-analytics">Просмотры: ${postStats.get(post.id)?.views ?? 0}</span>`:""}</div>
       <div class="post-comments" id="comments-${post.id}" hidden>${(commentMap.get(post.id)||[]).map(comment=>{const author=profileMap.get(comment.user_id)||{display_name:"Пользователь"};return '<article class="post-comment"><span class="comment-avatar">'+avatarHTML(author)+'</span><div class="post-comment-copy"><strong>'+escapeHTML(author.display_name||"Пользователь")+'</strong><p>'+escapeHTML(comment.body).replace(/\n/g,"<br>")+'</p><time>'+new Date(comment.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</time></div></article>';}).join("")||'<p class="comments-empty">Пока нет комментариев. Будь первым!</p>'}</div>
       <div class="post-reactions">${["❤️","😂","🔥","😮"].map(emoji=>{const list=(reactionMap.get(post.id)||[]).filter(x=>x.reaction===emoji);const mine=list.some(x=>x.user_id===currentUser?.id);return list.length?'<button class="post-reaction '+(mine?'active':'')+'" type="button" data-reaction="'+emoji+'"><span class="emoji">'+emoji+'</span><span>'+list.length+'</span></button>':'';}).join("")}
         <div class="post-reaction-picker" aria-label="Добавить реакцию">${["❤️","😂","🔥","😮"].map(emoji=>'<button type="button" data-reaction="'+emoji+'" aria-label="Реакция '+emoji+'">'+emoji+'</button>').join("")}</div></div>
       <div class="post-actions"><button class="comment-button" type="button">${icon("message-square")} <span>Комментарии (${(commentMap.get(post.id) || []).length})</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
     container.append(card);
   });
+  trackVisiblePostViews(container);
+}
+
+function trackVisiblePostViews(container) {
+  if (!currentUser || !("IntersectionObserver" in window)) return;
+  const cards = container.querySelectorAll("[data-post-id]");
+  if (!cards.length) return;
+  const observer = new IntersectionObserver(entries => {
+    const visibleIds = entries.filter(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)
+      .map(entry => { observer.unobserve(entry.target); return entry.target.dataset.postId; });
+    if (visibleIds.length) supabase.rpc("bulbie_record_post_views", {p_post_ids: visibleIds})
+      .then(({error}) => { if (error) console.warn("Bulbie post views:", error.message); });
+  }, {threshold: 0.5});
+  cards.forEach(card => observer.observe(card));
 }
 
 function renderPostMedia(post) {
@@ -480,7 +501,7 @@ function messageOtherId(m) { return m.sender_id === currentUser.id ? m.recipient
 async function loadConversations() {
   if (!currentUser || !supabase) return;
   const list = $("conversationList");
-  const r = await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(300);
+  const r = await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at,media_url,media_type,duration_seconds").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(300);
   if (r.error) { list.innerHTML = '<p class="messages-empty">Не удалось загрузить сообщения. Проверь supabase/bulbie.sql.</p>'; return; }
   const latest = new Map(), unread = new Map();
   (r.data||[]).forEach(m=>{const id=messageOtherId(m);if(!latest.has(id))latest.set(id,m);if(m.recipient_id===currentUser.id&&!m.read_at)unread.set(id,(unread.get(id)||0)+1);});
@@ -494,26 +515,70 @@ function renderConversationList() {
   const list=$("conversationList"),q=$("messageSearch").value.trim().toLowerCase();list.replaceChildren();
   const rows=conversationsCache.filter(x=>(x.profile.display_name+" "+(x.profile.username||"")).toLowerCase().includes(q));
   if(!rows.length){list.innerHTML='<p class="messages-empty">Диалогов пока нет. Найди человека и напиши первым!</p>';return;}
-  rows.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="conversation-item"+(activeChatUser===x.id?" active":"");const a=document.createElement("span");a.className="avatar";a.innerHTML=avatarHTML(x.profile);const c=document.createElement("span");c.className="conversation-copy";const n=document.createElement("strong");n.textContent=x.profile.display_name||"Пользователь";const p=document.createElement("small");p.textContent=x.message.body;c.append(n,p);const meta=document.createElement("span");meta.className="conversation-meta";meta.textContent=new Date(x.message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(x.unread?" · "+x.unread:"");b.append(a,c,meta);b.addEventListener("click",()=>openChat(x.id));list.append(b);});
+  rows.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="conversation-item"+(activeChatUser===x.id?" active":"");const a=document.createElement("span");a.className="avatar";a.innerHTML=avatarHTML(x.profile);const c=document.createElement("span");c.className="conversation-copy";const n=document.createElement("strong");n.textContent=x.profile.display_name||"Пользователь";const p=document.createElement("small");p.textContent=x.message.media_type==="audio"?"🎤 Голосовое сообщение":x.message.body;c.append(n,p);const meta=document.createElement("span");meta.className="conversation-meta";meta.textContent=new Date(x.message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(x.unread?" · "+x.unread:"");b.append(a,c,meta);b.addEventListener("click",()=>openChat(x.id));list.append(b);});
 }
 async function openChat(id) {
   if(!currentUser||id===currentUser.id)return;activeChatUser=id;
   const r=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").eq("id",id).maybeSingle();if(r.error||!r.data)return toast("Не удалось открыть профиль.");
   const p=r.data;$("messagesModal").querySelector(".messages-dialog").classList.add("chat-open");
-  $("chatPanel").innerHTML='<header class="chat-header"><button class="chat-back" type="button" aria-label="Назад">‹</button><span class="avatar">'+avatarHTML(p)+'</span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong></header><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…" required></textarea><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
-  await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);$("chatPanel").querySelector(".chat-back").addEventListener("click",()=> $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"));
+  $("chatPanel").innerHTML='<header class="chat-header"><button class="chat-back" type="button" aria-label="Назад">‹</button><span class="avatar">'+avatarHTML(p)+'</span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong></header><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…"></textarea><button class="voice-record-button" id="voiceRecordButton" type="button" aria-label="Записать голосовое сообщение" title="Записать голосовое сообщение">🎙</button><span class="voice-record-status" id="voiceRecordStatus" aria-live="polite"></span><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
+  await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);$("voiceRecordButton").addEventListener("click",toggleVoiceRecording);$("chatPanel").querySelector(".chat-back").addEventListener("click",()=> $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"));
 }
 async function loadChatMessages(id) {
   if(!id||!currentUser)return;
-  const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
+  const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at,media_url,media_type,duration_seconds").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
   const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
   if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
-  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(p,t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;actions.append(edit,del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
+  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
   const unread=(r.data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at).map(m=>m.id);if(unread.length){await supabase.from("bulbie_messages").update({read_at:new Date().toISOString()}).in("id",unread);await loadConversations();}
 }
 async function sendChatMessage(e) {
-  e.preventDefault();const body=$("chatText").value.trim(),recipient=activeChatUser;if(!body||!recipient)return;const b=$("chatForm").querySelector("button");b.disabled=true;
-  const r=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:recipient,body:body});if(r.error)toast(r.error.message);else{$("chatText").value="";await loadChatMessages(recipient);await loadConversations();}b.disabled=false;
+  e.preventDefault();const body=$("chatText").value.trim(),recipient=activeChatUser;if(!body||!recipient)return;
+  const b=$("chatForm").querySelector('button[type="submit"]');b.disabled=true;
+  const r=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:recipient,body:body});
+  if(r.error)toast(r.error.message);else{$("chatText").value="";await loadChatMessages(recipient);await loadConversations();}
+  b.disabled=false;
+}
+let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0;
+async function toggleVoiceRecording() {
+  const button=$("voiceRecordButton");
+  if(voiceRecorder?.state==="recording"){voiceRecorder.stop();button.disabled=true;return;}
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")return toast("Запись голоса не поддерживается этим браузером.");
+  try {
+    voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4"].find(type=>MediaRecorder.isTypeSupported(type));
+    voiceRecorder=new MediaRecorder(voiceStream,mime?{mimeType:mime}:{});
+    voiceChunks=[];voiceStartedAt=Date.now();
+    voiceRecorder.ondataavailable=event=>{if(event.data?.size)voiceChunks.push(event.data);};
+    voiceRecorder.onstop=async()=>{
+      const duration=Math.max(1,Math.round((Date.now()-voiceStartedAt)/1000));
+      const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||"audio/webm"});
+      voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;voiceRecorder=null;voiceChunks=[];
+      button.disabled=false;button.classList.remove("recording");button.textContent="🎙";
+      $("voiceRecordStatus").textContent="Отправляем голосовое…";
+      if(blob.size>20*1024*1024){$("voiceRecordStatus").textContent="";return toast("Голосовое сообщение не должно превышать 20 МБ.");}
+      await uploadVoiceMessage(blob,duration);
+      $("voiceRecordStatus").textContent="";
+    };
+    voiceRecorder.start();button.classList.add("recording");button.textContent="■";
+    $("voiceRecordStatus").textContent="Идёт запись… нажми ■ для отправки";
+  } catch(error) {
+    voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;
+    toast(error.name==="NotAllowedError"?"Разреши доступ к микрофону в браузере.":error.message||"Не удалось начать запись.");
+  }
+}
+async function uploadVoiceMessage(blob,duration) {
+  const recipient=activeChatUser;if(!currentUser||!recipient)return;
+  const ext=blob.type.includes("ogg")?"ogg":blob.type.includes("mp4")?"m4a":"webm";
+  const path=currentUser.id+"/voice/"+crypto.randomUUID()+"."+ext;
+  try {
+    const {error:uploadError}=await supabase.storage.from("bulbie-media").upload(path,blob,{contentType:blob.type||"audio/webm",upsert:false});
+    if(uploadError)throw uploadError;
+    const url=supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
+    const {error}=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:recipient,body:"Голосовое сообщение",media_url:url,media_type:"audio",duration_seconds:duration});
+    if(error){await supabase.storage.from("bulbie-media").remove([path]);throw error;}
+    await loadChatMessages(recipient);await loadConversations();toast("Голосовое сообщение отправлено.");
+  } catch(error){toast(error.message||"Не удалось отправить голосовое сообщение.");}
 }
 function startMessageRealtime() {
   if(!supabase||!currentUser)return;if(messageChannel)supabase.removeChannel(messageChannel);
