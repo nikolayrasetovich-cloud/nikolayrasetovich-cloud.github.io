@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=6">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=7">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -68,7 +68,7 @@
         <p class="composer-hint" id="composerHint" aria-live="polite"></p>
       </form>
 
-      <div class="feed-toolbar"><h2>Лента</h2><div class="feed-tabs"><button class="feed-tab active" data-filter="all">Для вас</button><button class="feed-tab" data-filter="following">Подписки</button></div></div>
+      <div class="feed-toolbar"><h2 id="feedHeading">Лента</h2><div class="feed-tabs"><button class="feed-tab active" data-filter="all">Для вас</button><button class="feed-tab" data-filter="following">Подписки</button></div></div>
       <div id="posts" class="posts-list">
         <article class="post-card card">
           <div class="post-head"><div class="avatar avatar-a">A</div><div class="post-author"><strong>Александр К.</strong><span>@alexk · 18 мин. назад</span></div><button class="more-button" aria-label="Ещё">•••</button></div>
@@ -143,6 +143,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=7"></script>
+  <script type="module" src="/js/bulbie.js?v=8"></script>
 </body>
 </html>
