@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=3">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=4">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -46,7 +46,7 @@
         <a class="nav-item active" href="#feed"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"></use></svg> Лента</a>
         <a class="nav-item" href="#discover"><svg class="ui-icon" aria-hidden="true"><use href="#i-compass"></use></svg> Интересное</a>
         <a class="nav-item" href="#friends"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"></use></svg> Друзья</a>
-        <a class="nav-item" href="#messages"><svg class="ui-icon" aria-hidden="true"><use href="#i-message"></use></svg> Сообщения <i class="nav-count">2</i></a>
+        <a class="nav-item" href="#messages" id="openMessages"><svg class="ui-icon" aria-hidden="true"><use href="#i-message"></use></svg> Сообщения <i class="nav-count" id="unreadCount" hidden>0</i></a>
         <a class="nav-item" href="#saved"><svg class="ui-icon" aria-hidden="true"><use href="#i-bookmark"></use></svg> Сохранённое</a>
       </nav>
       <div class="sidebar-note"><span class="note-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><strong>Твой мир — твои правила</strong><p>Делись моментами и оставайся на связи с теми, кто важен.</p></div>
@@ -133,11 +133,12 @@
         <button class="primary-button" type="submit" id="saveProfileButton">Сохранить профиль</button>
         <p class="auth-message" id="profileEditMessage" aria-live="polite"></p>
       </form>
-      <button class="primary-button profile-follow-button" id="profileFollowButton" type="button" hidden>Подписаться</button>
+      <button class="primary-button profile-follow-button" id="profileFollowButton" type="button" hidden>Подписаться</button><button class="primary-button profile-message-button" id="profileMessageButton" type="button" hidden>Написать сообщение</button>
     </div>
   </section>
+  <section class="messages-modal" id="messagesModal" hidden aria-modal="true" role="dialog" aria-labelledby="messagesTitle"><div class="messages-backdrop" data-close-messages></div><div class="messages-dialog"><aside class="messages-sidebar"><div class="messages-heading"><div><p class="eyebrow">BULBIE CHAT</p><h2 id="messagesTitle">Сообщения</h2></div><button class="auth-close" type="button" data-close-messages>×</button></div><label class="messages-search"><input id="messageSearch" type="search" placeholder="Найти диалог"></label><div class="conversation-list" id="conversationList"></div></aside><section class="chat-panel" id="chatPanel"><div class="chat-placeholder"><h3>Твои сообщения</h3><p>Выбери диалог или открой профиль человека, чтобы начать общение.</p></div></section></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=4"></script>
+  <script type="module" src="/js/bulbie.js?v=5"></script>
 </body>
 </html>
