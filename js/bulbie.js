@@ -6,6 +6,7 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&"
 let currentUser = null;
 let currentProfile = null;
 let selectedImage = null;
+let composerObjectUrl = null;
 let activeMedia = null;
 let authMode = "login";
 let feedFilter = "all";
@@ -32,7 +33,39 @@ function setComposerEnabled(enabled) {
   $("postText").disabled = !enabled;
   $("postForm").querySelector('button[type="submit"]').disabled = !enabled;
   $("photoButton").disabled = !enabled;
+  $("feelingButton").disabled = !enabled;
   $("composerHint").textContent = enabled ? "Публикации будут видны другим пользователям Bulbie." : "Войди в аккаунт, чтобы публиковать записи.";
+}
+function clearComposerMedia() {
+  if (composerObjectUrl) URL.revokeObjectURL(composerObjectUrl);
+  composerObjectUrl = null;
+  selectedImage = null;
+  $("photoInput").value = "";
+  $("composerPreview").hidden = true;
+  $("composerPreviewContent").replaceChildren();
+}
+function updateComposerPreview() {
+  const text = $("postText").value.trim();
+  $("postTextCounter").textContent = text.length + " / 500";
+  const preview = $("composerPreview");
+  const content = $("composerPreviewContent");
+  content.replaceChildren();
+  if (!text && !selectedImage) { preview.hidden = true; return; }
+  preview.hidden = false;
+  const copy = document.createElement("p");
+  copy.className = "composer-preview-copy";
+  copy.textContent = text || "Текст публикации появится здесь";
+  content.append(copy);
+  if (selectedImage) {
+    const isVideo = selectedImage.type.startsWith("video/");
+    composerObjectUrl = URL.createObjectURL(selectedImage);
+    const media = document.createElement(isVideo ? "video" : "img");
+    media.className = "composer-preview-media";
+    media.src = composerObjectUrl;
+    if (isVideo) { media.controls = true; media.preload = "metadata"; }
+    media.alt = isVideo ? "Предпросмотр видео" : "Предпросмотр изображения";
+    content.append(media);
+  }
 }
 function openAuth(mode = "login") {
   $("authModal").hidden = false;
@@ -763,7 +796,7 @@ $("photoButton").addEventListener("click", () => {
 });
 $("photoInput").addEventListener("change", () => {
   const file = $("photoInput").files?.[0];
-  if (!file) { selectedImage = null; return; }
+  if (!file) return;
   const ext=(file.name.split(".").pop()||"").toLowerCase();
   const isVideo=file.type.startsWith("video/") || /^(mp4|webm|mov|m4v|avi|mkv|mpeg|mpg|3gp|ogv|wmv|flv)$/.test(ext);
   const isImage=file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext);
@@ -772,8 +805,16 @@ $("photoInput").addEventListener("change", () => {
     $("photoInput").value = "";
     return;
   }
+  if (composerObjectUrl) URL.revokeObjectURL(composerObjectUrl);
   selectedImage = file;
-  $("composerHint").textContent = "Медиа прикреплено: " + file.name;
+  $("composerHint").textContent = "Прикреплено: " + file.name;
+  updateComposerPreview();
+});
+$("postText").addEventListener("input", updateComposerPreview);
+$("removeComposerMedia").addEventListener("click", () => {
+  clearComposerMedia();
+  updateComposerPreview();
+  $("composerHint").textContent = "Медиа удалено из черновика.";
 });
 $("feelingButton").addEventListener("click", () => { $("postText").value += ($("postText").value ? " " : "") + "😊"; $("postText").focus(); });
 $("postForm").addEventListener("submit", async event => {
@@ -800,8 +841,8 @@ $("postForm").addEventListener("submit", async event => {
     const {error}=await supabase.from("bulbie_posts").insert({user_id:currentUser.id,body,image_url:imageUrl,media_type:mediaType});
     if (error) throw error;
     $("postText").value = "";
-    $("photoInput").value = "";
-    selectedImage = null;
+    clearComposerMedia();
+    updateComposerPreview();
     $("composerHint").textContent = "Публикация сохранена.";
     await loadFeed();
     toast("Публикация опубликована!");
