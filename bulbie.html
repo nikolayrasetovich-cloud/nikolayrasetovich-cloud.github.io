@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=4">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=5">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -31,12 +31,13 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14 5 15.5 7H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4.5L10 5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 </svg>
   <header class="bulbie-topbar">
     <a class="bulbie-brand" href="/bulbie.html" aria-label="Bulbie — главная"><span class="brand-mark">b</span><span>bulbie<span class="brand-dot">.</span></span></a>
     <label class="top-search"><span class="search-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"></use></svg></span><input id="globalSearch" type="search" placeholder="Поиск в Bulbie" aria-label="Поиск"></label>
-    <div class="top-actions"><a class="site-link" href="/index.html">На сайт <svg class="ui-icon" aria-hidden="true"><use href="#i-external"></use></svg></a><button class="auth-trigger" id="authTrigger">Войти</button><button class="avatar avatar-top" id="profileAvatar" aria-label="Профиль">?</button></div>
+    <div class="top-actions"><button class="notification-trigger" id="openNotifications" type="button" aria-label="Уведомления"><svg class="ui-icon"><use href="#i-bell"></use></svg><i id="notificationCount" hidden>0</i></button><a class="site-link" href="/index.html">На сайт <svg class="ui-icon" aria-hidden="true"><use href="#i-external"></use></svg></a><button class="auth-trigger" id="authTrigger">Войти</button><button class="avatar avatar-top" id="profileAvatar" aria-label="Профиль">?</button></div>
   </header>
 
   <main class="bulbie-layout">
@@ -137,8 +138,15 @@
     </div>
   </section>
   <section class="messages-modal" id="messagesModal" hidden aria-modal="true" role="dialog" aria-labelledby="messagesTitle"><div class="messages-backdrop" data-close-messages></div><div class="messages-dialog"><aside class="messages-sidebar"><div class="messages-heading"><div><p class="eyebrow">BULBIE CHAT</p><h2 id="messagesTitle">Сообщения</h2></div><button class="auth-close" type="button" data-close-messages>×</button></div><label class="messages-search"><input id="messageSearch" type="search" placeholder="Найти диалог"></label><div class="conversation-list" id="conversationList"></div></aside><section class="chat-panel" id="chatPanel"><div class="chat-placeholder"><h3>Твои сообщения</h3><p>Выбери диалог или открой профиль человека, чтобы начать общение.</p></div></section></div></section>
+  <section class="notifications-modal" id="notificationsModal" hidden aria-modal="true" role="dialog" aria-labelledby="notificationsTitle">
+    <div class="notifications-backdrop" data-close-notifications></div>
+    <div class="notifications-dialog"><header class="notifications-heading"><div><p class="eyebrow">BULBIE UPDATES</p><h2 id="notificationsTitle">Уведомления</h2></div><button class="auth-close" type="button" data-close-notifications aria-label="Закрыть">×</button></header>
+      <div class="notifications-list" id="notificationsList"><p class="messages-empty">Загружаем уведомления…</p></div>
+      <footer class="notifications-footer"><button type="button" id="markAllNotifications">Отметить всё прочитанным</button></footer>
+    </div>
+  </section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=5"></script>
+  <script type="module" src="/js/bulbie.js?v=6"></script>
 </body>
 </html>
