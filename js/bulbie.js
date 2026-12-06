@@ -235,7 +235,7 @@ function trackVisiblePostViews(container) {
   const cards = container.querySelectorAll("[data-post-id]");
   if (!cards.length) return;
   const observer = new IntersectionObserver(entries => {
-    const visibleIds = entries.filter(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)
+    const visibleIds = entries.filter(entry => entry.isIntersecting)
       .map(entry => { observer.unobserve(entry.target); return entry.target.dataset.postId; });
     if (visibleIds.length) supabase.rpc("bulbie_record_post_views", {p_post_ids: visibleIds})
       .then(({error}) => { if (error) console.warn("Bulbie post views:", error.message); });
@@ -556,6 +556,7 @@ async function toggleVoiceRecording() {
       voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;voiceRecorder=null;voiceChunks=[];
       button.disabled=false;button.classList.remove("recording");button.textContent="🎙";
       $("voiceRecordStatus").textContent="Отправляем голосовое…";
+      if(duration>600){$("voiceRecordStatus").textContent="";return toast("Максимальная длительность голосового сообщения — 10 минут.");}
       if(blob.size>20*1024*1024){$("voiceRecordStatus").textContent="";return toast("Голосовое сообщение не должно превышать 20 МБ.");}
       await uploadVoiceMessage(blob,duration);
       $("voiceRecordStatus").textContent="";
