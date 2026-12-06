@@ -91,3 +91,27 @@ body.bulbie-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
 .search-result strong{font-size:13px}.search-result small{font-size:11px;color:var(--muted);margin-top:2px}
 .search-empty{padding:10px;font-size:13px;color:var(--muted)}
 @media(max-width:700px){.profile-dialog{padding:20px;border-radius:22px}.profile-cover{margin:-20px -20px 0}.profile-counts{gap:14px;font-size:11px}.profile-counts strong{font-size:14px}.search-results{top:60px}}
+
+/* Consistent crisp outline icon system */
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ui-icon{display:inline-block;width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.nav-item>.ui-icon{width:20px;height:20px;flex-basis:20px}
+.top-search .ui-icon{width:19px;height:19px}
+.tool-button{display:inline-flex;align-items:center;gap:8px}
+.tool-button .ui-icon{width:17px;height:17px}
+.primary-button .ui-icon{width:16px;height:16px;margin-left:6px}
+.post-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.post-actions .ui-icon{width:18px;height:18px}
+.post-actions .liked .ui-icon{fill:#df4f83;stroke:#df4f83}
+.more-button .ui-icon{width:21px;height:21px}
+.story-ring .ui-icon{width:22px;height:22px}
+.auth-close .ui-icon{width:17px;height:17px}
+.nav-item{gap:12px}
+.note-icon .ui-icon{width:21px;height:21px}
+.trend>span .ui-icon,.spark .ui-icon{width:19px;height:19px}
+.follow-button .ui-icon{width:17px;height:17px}
+.search-icon{display:flex;align-items:center;justify-content:center}
+.site-link{display:inline-flex;align-items:center;gap:7px}
+.see-more{display:inline-flex;align-items:center;gap:6px}
+.ui-icon{pointer-events:none}
+@media(max-width:700px){.nav-item{gap:8px}.nav-item>.ui-icon{width:18px;height:18px;flex-basis:18px}}
