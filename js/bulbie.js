@@ -29,7 +29,7 @@ let toastTimer;
 
 
 /* BULBIE CLIPS */
-let clipsSort="latest", clipsFile=null, clipsObjectUrl=null, clipsObserver=null;
+let clipsSort="latest", clipsFile=null, clipsObjectUrl=null, clipsObserver=null, clipViewIds=new Set();
 function showClipsSection(show){
   const layout=document.querySelector(".bulbie-layout");
   const section=$("clips"),feed=$("feed");
@@ -59,13 +59,14 @@ async function loadClipPreview(file){
   const problem=validateClipFile(file);if(problem){toast(problem);return;}
   clearClipDraft();clipsFile=file;clipsObjectUrl=URL.createObjectURL(file);
   const video=$("clipUploadPreview");video.src=clipsObjectUrl;video.hidden=false;
-  $("publishClipButton").disabled=false;$("clipUploadStatus").textContent=(file.size/1024/1024).toFixed(1)+" МБ · проверяем длительность";
+  $("publishClipButton").disabled=true;$("clipUploadStatus").textContent=(file.size/1024/1024).toFixed(1)+" МБ · проверяем длительность";
+  video.onerror=()=>{$("clipUploadStatus").textContent="Не удалось прочитать видео. Попробуй MP4 или WebM.";$("publishClipButton").disabled=true;};
   video.onloadedmetadata=()=>{
     if(!Number.isFinite(video.duration)||video.duration<3||video.duration>180){
       clearClipDraft();$("clipUploadStatus").textContent="Длительность должна быть от 3 секунд до 3 минут.";
       toast("Clip должен длиться от 3 секунд до 3 минут.");return;
     }
-    $("clipUploadStatus").textContent=Math.round(video.duration)+" сек. · готово к публикации";
+    $("clipUploadStatus").textContent=Math.round(video.duration)+" сек. · готово к публикации";$("publishClipButton").disabled=false;
   };
 }
 async function publishClip(){
@@ -100,6 +101,7 @@ async function loadClips(){
   }
   const {data:clips,error}=await query.order("created_at",{ascending:false}).limit(40);
   if(error){feed.innerHTML='<div class="clips-empty card">Не удалось загрузить Clips. Проверь миграцию supabase/bulbie-clips.sql.</div>';console.error("Bulbie Clips:",error);return;}
+  clipViewIds=new Set();
   if(!clips?.length){feed.innerHTML='<div class="clips-empty card"><strong>Пока нет Clips</strong><p>Стань первым автором короткого видео.</p><button type="button" class="primary-button" data-create-first-clip>Создать первый Clip</button></div>';return;}
   const ids=[...new Set(clips.map(x=>x.user_id))];
   const {data:profiles,error:profileError}=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",ids);
@@ -108,15 +110,15 @@ async function loadClips(){
   feed.replaceChildren();
   clips.forEach(clip=>{
     const profile=map.get(clip.user_id)||{display_name:"Пользователь"};
-    const card=document.createElement("article");card.className="clip-card";card.dataset.clipId=clip.id;
-    card.innerHTML='<video class="clip-video" src="'+escapeHTML(clip.video_url)+'" playsinline muted loop preload="metadata"></video><div class="clip-video-shade"></div><button class="clip-play-toggle" type="button" aria-label="Пауза">Ⅱ</button><button class="clip-mute-toggle" type="button" aria-label="Включить звук">🔇</button><div class="clip-overlay"><div class="clip-author" data-profile-id="'+clip.user_id+'"><span class="avatar">'+avatarHTML(profile)+'</span><strong>'+escapeHTML(profile.display_name||"Пользователь")+'</strong><span>@'+escapeHTML(profile.username||"user")+'</span></div><p class="clip-caption">'+renderHashtags(clip.caption||"").replace(/\n/g,"<br>")+'</p><div class="clip-meta"><span>▶ '+Number(clip.views_count||0).toLocaleString("ru-RU")+' просмотров</span><span>'+new Date(clip.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</span></div></div><button class="clip-share" type="button" aria-label="Скопировать ссылку" data-share-clip="'+clip.id+'">↗</button>';
+    const card=document.createElement("article");card.className="clip-card";card.dataset.clipId=clip.id;card.dataset.ownerId=clip.user_id;
+    card.innerHTML='<video class="clip-video" src="'+escapeHTML(clip.video_url)+'" playsinline muted loop preload="metadata"></video><div class="clip-video-shade"></div><button class="clip-play-toggle" type="button" aria-label="Пауза">Ⅱ</button><button class="clip-mute-toggle" type="button" aria-label="Включить звук">🔇</button><div class="clip-overlay"><div class="clip-author" data-profile-id="'+clip.user_id+'"><span class="avatar">'+avatarHTML(profile)+'</span><strong>'+escapeHTML(profile.display_name||"Пользователь")+'</strong><span>@'+escapeHTML(profile.username||"user")+'</span></div><p class="clip-caption">'+renderHashtags(clip.caption||"").replace(/\n/g,"<br>")+'</p><div class="clip-meta"><span>▶ <b class="clip-view-count">'+Number(clip.views_count||0).toLocaleString("ru-RU")+'</b> просмотров</span><span>'+new Date(clip.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</span></div></div><button class="clip-share" type="button" aria-label="Скопировать ссылку" data-share-clip="'+clip.id+'">↗</button>';
     feed.append(card);
   });
   if(clipsObserver)clipsObserver.disconnect();
   clipsObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
       const video=entry.target.querySelector("video");
-      if(entry.isIntersecting&&entry.intersectionRatio>=0.65){video.play().catch(()=>{});}
+      if(entry.isIntersecting&&entry.intersectionRatio>=0.65){video.play().catch(()=>{});const card=entry.target,id=card.dataset.clipId;if(currentUser&&card.dataset.ownerId!==currentUser.id&&!clipViewIds.has(id)){clipViewIds.add(id);supabase.rpc("bulbie_record_clip_view",{p_clip_id:id}).then(({error})=>{if(error){console.warn("Clip view:",error.message);return;}const count=card.querySelector(".clip-view-count");if(count)count.textContent=(Number(count.textContent.replace(/\\D/g,""))+1).toLocaleString("ru-RU");});}}
       else video.pause();
     });
   },{root:feed,threshold:[0,0.65,0.9]});
