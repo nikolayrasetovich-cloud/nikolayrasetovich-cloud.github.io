@@ -10,6 +10,8 @@ let feedFilter = "all";
 let openedProfile = null;
 let activeChatUser = null;
 let messageChannel = null;
+let notificationChannel = null;
+let notificationsCache = [];
 let conversationsCache = [];
 let toastTimer;
 
@@ -192,6 +194,43 @@ function startMessageRealtime() {
   if(!supabase||!currentUser)return;if(messageChannel)supabase.removeChannel(messageChannel);
   messageChannel=supabase.channel("bulbie-messages-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"bulbie_messages"},payload=>{const m=payload.new||payload.old;if(!m||(m.sender_id!==currentUser.id&&m.recipient_id!==currentUser.id))return;loadConversations();if(activeChatUser&&(m.sender_id===activeChatUser||m.recipient_id===activeChatUser))loadChatMessages(activeChatUser);}).subscribe();
 }
+async function loadNotifications() {
+  if(!currentUser||!supabase)return;
+  const box=$("notificationsList");
+  const r=await supabase.from("bulbie_notifications").select("id,actor_id,notification_type,source_id,created_at,read_at").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(80);
+  if(r.error){box.innerHTML='<p class="messages-empty">Не удалось загрузить уведомления. Проверь обновлённый supabase/bulbie.sql.</p>';return;}
+  const ids=[...new Set((r.data||[]).map(x=>x.actor_id))];
+  const pr=ids.length?await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};
+  const profiles=new Map((pr.data||[]).map(x=>[x.id,x]));
+  notificationsCache=(r.data||[]).map(x=>({...x,actor:profiles.get(x.actor_id)||{display_name:"Пользователь",username:"user"}}));
+  const unread=notificationsCache.filter(x=>!x.read_at).length;
+  $("notificationCount").textContent=unread>99?"99+":String(unread);$("notificationCount").hidden=!unread;
+  renderNotifications();
+}
+function renderNotifications() {
+  const box=$("notificationsList");box.replaceChildren();
+  if(!notificationsCache.length){box.innerHTML='<p class="messages-empty">Пока тихо. Здесь появятся лайки, комментарии, подписки и новые сообщения.</p>';return;}
+  const labels={like:"оценил(а) твою публикацию",comment:"оставил(а) комментарий",follow:"подписался(ась) на тебя",message:"отправил(а) тебе сообщение"};
+  notificationsCache.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="notification-item"+(n.read_at?"":" unread");b.dataset.notification=n.id;b.dataset.actor=n.actor_id;b.dataset.kind=n.notification_type;b.dataset.source=n.source_id||"";
+    const av=document.createElement("span");av.className="avatar";av.innerHTML=avatarHTML(n.actor);
+    const copy=document.createElement("span");copy.className="notification-copy";const title=document.createElement("strong");title.textContent=n.actor.display_name||"Пользователь";const desc=document.createElement("span");desc.textContent=labels[n.notification_type]||"взаимодействовал(а) с тобой";const time=document.createElement("time");time.textContent=new Date(n.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});copy.append(title,desc,time);
+    const dot=document.createElement("i");dot.className="notification-dot";b.append(av,copy,dot);b.addEventListener("click",()=>openNotification(n));box.append(b);
+  });
+}
+async function openNotification(n) {
+  if(!n.read_at){await supabase.from("bulbie_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);n.read_at=new Date().toISOString();renderNotifications();const count=notificationsCache.filter(x=>!x.read_at).length;$("notificationCount").textContent=count>99?"99+":String(count);$("notificationCount").hidden=!count;}
+  $("notificationsModal").hidden=true;
+  if(n.notification_type==="message"){openMessages(n.actor_id);return;}
+  if(n.notification_type==="like"||n.notification_type==="comment"){feedFilter="all";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.toggle("active",x.dataset.filter==="all"));await loadFeed();const post=document.querySelector(`[data-post-id="${n.source_id}"]`);if(post)post.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  openProfile(n.actor_id);
+}
+async function markAllNotificationsRead() {
+  if(!currentUser)return;const now=new Date().toISOString();const r=await supabase.from("bulbie_notifications").update({read_at:now}).eq("recipient_id",currentUser.id).is("read_at",null);if(r.error)return toast(r.error.message);notificationsCache.forEach(x=>{if(!x.read_at)x.read_at=now;});renderNotifications();$("notificationCount").hidden=true;toast("Все уведомления прочитаны");
+}
+function startNotificationRealtime() {
+  if(!supabase||!currentUser)return;if(notificationChannel)supabase.removeChannel(notificationChannel);
+  notificationChannel=supabase.channel("bulbie-notifications-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"bulbie_notifications",filter:"recipient_id=eq."+currentUser.id},()=>loadNotifications()).subscribe();
+}
 async function saveProfile(event) {
   event.preventDefault();
   if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id) return;
@@ -294,6 +333,9 @@ $("posts").addEventListener("click", event => {
 $("profileEditForm").addEventListener("submit", saveProfile);
 $("profileFollowButton").addEventListener("click", toggleProfileFollow);
 $("profileMessageButton").addEventListener("click",()=>{const id=openedProfile?.id;if(id){closeProfile();openMessages(id);}});
+$("openNotifications").addEventListener("click",async()=>{if(!currentUser)return openAuth();$("notificationsModal").hidden=false;await loadNotifications();});
+document.querySelectorAll("[data-close-notifications]").forEach(x=>x.addEventListener("click",()=> $("notificationsModal").hidden=true));
+$("markAllNotifications").addEventListener("click",markAllNotificationsRead);
 $("openMessages").addEventListener("click",e=>{e.preventDefault();openMessages();});
 document.querySelectorAll("[data-close-messages]").forEach(el=>el.addEventListener("click",closeMessages));
 $("messageSearch").addEventListener("input",renderConversationList);
@@ -429,6 +471,7 @@ if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthUI();
   startMessageRealtime();
-  setTimeout(()=>{loadFeed();if(currentUser)loadConversations();else{$("unreadCount").hidden=true;closeMessages();}},0);
+  startNotificationRealtime();
+  setTimeout(()=>{loadFeed();if(currentUser){loadConversations();loadNotifications();}else{$("unreadCount").hidden=true;$("notificationCount").hidden=true;closeMessages();$("notificationsModal").hidden=true;}},0);
 });
 refreshSession();
