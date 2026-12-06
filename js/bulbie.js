@@ -960,6 +960,7 @@ $("storyInfo").addEventListener("click", () => toast("Фото и видео д�
 $("storyViewerBackdrop").addEventListener("click", closeStoryViewer);
 document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) closeStoryViewer(); if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); if(event.key==="Escape"&&!$("mediaViewer").hidden)closeMediaViewer(); });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
+$("openDiscover").addEventListener("click",event=>{event.preventDefault();$("globalSearch").focus();$("globalSearch").scrollIntoView({behavior:"smooth",block:"center"});toast("Введи имя или username, чтобы найти людей.");});
 $("savedPostsLink").addEventListener("click",event=>{event.preventDefault();feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".feed-tab").forEach(item => item.classList.toggle("active", item === tab));
