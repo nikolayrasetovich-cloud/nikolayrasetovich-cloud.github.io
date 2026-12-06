@@ -220,10 +220,16 @@ function updateAvatarCropPreview() {
   const img = $("avatarCropImage");
   if (!img || !avatarCropSource) return;
   const zoom = Number($("avatarCropZoom").value || 1);
-  img.style.width = (zoom * 100) + "%";
-  img.style.height = (zoom * 100) + "%";
-  img.style.left = $("avatarCropX").value + "%";
-  img.style.top = $("avatarCropY").value + "%";
+  const x = Number($("avatarCropX").value || 50) / 100;
+  const y = Number($("avatarCropY").value || 50) / 100;
+  const side = Math.min(avatarCropSource.naturalWidth, avatarCropSource.naturalHeight);
+  const cropSide = side / zoom;
+  const frame = $("avatarCropFrame");
+  const frameSize = frame.clientWidth || 220;
+  img.style.width = (avatarCropSource.naturalWidth / cropSide * frameSize) + "px";
+  img.style.height = (avatarCropSource.naturalHeight / cropSide * frameSize) + "px";
+  img.style.left = (-((avatarCropSource.naturalWidth - cropSide) * x) / cropSide * frameSize) + "px";
+  img.style.top = (-((avatarCropSource.naturalHeight - cropSide) * y) / cropSide * frameSize) + "px";
 }
 function resetAvatarCrop() {
   $("avatarCropZoom").value = "1";
