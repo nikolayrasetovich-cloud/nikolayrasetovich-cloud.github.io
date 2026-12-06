@@ -291,3 +291,21 @@ grant select,insert on public.bulbie_story_views to authenticated;
 update storage.buckets set file_size_limit=31457280,
   allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm']
 where id='bulbie-media';
+
+
+-- BULBIE SAVED POSTS
+create table if not exists public.bulbie_saved_posts (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  post_id uuid not null references public.bulbie_posts(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_id,post_id)
+);
+create index if not exists bulbie_saved_posts_created_idx on public.bulbie_saved_posts(user_id,created_at desc);
+alter table public.bulbie_saved_posts enable row level security;
+drop policy if exists "Users read own saved Bulbie posts" on public.bulbie_saved_posts;
+create policy "Users read own saved Bulbie posts" on public.bulbie_saved_posts for select to authenticated using (auth.uid()=user_id);
+drop policy if exists "Users save posts as themselves" on public.bulbie_saved_posts;
+create policy "Users save posts as themselves" on public.bulbie_saved_posts for insert to authenticated with check (auth.uid()=user_id);
+drop policy if exists "Users unsave own Bulbie posts" on public.bulbie_saved_posts;
+create policy "Users unsave own Bulbie posts" on public.bulbie_saved_posts for delete to authenticated using (auth.uid()=user_id);
+grant select,insert,delete on public.bulbie_saved_posts to authenticated;
