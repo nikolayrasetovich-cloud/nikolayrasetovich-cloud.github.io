@@ -173,8 +173,8 @@ async function openChat(id) {
   if(!currentUser||id===currentUser.id)return;activeChatUser=id;
   const r=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").eq("id",id).maybeSingle();if(r.error||!r.data)return toast("Не удалось открыть профиль.");
   const p=r.data;$("messagesModal").querySelector(".messages-dialog").classList.add("chat-open");
-  $("chatPanel").innerHTML='<header class="chat-header"><span class="avatar">'+avatarHTML(p)+'</span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong></header><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…" required></textarea><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
-  await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);
+  $("chatPanel").innerHTML='<header class="chat-header"><button class="chat-back" type="button" aria-label="Назад">‹</button><span class="avatar">'+avatarHTML(p)+'</span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong></header><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…" required></textarea><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
+  await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);$("chatPanel").querySelector(".chat-back").addEventListener("click",()=> $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"));
 }
 async function loadChatMessages(id) {
   if(!id||!currentUser)return;
