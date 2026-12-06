@@ -184,7 +184,7 @@ async function openProfile(userId) {
   $("profilePostsCount").textContent = postsCount || 0;
   $("profileFollowersCount").textContent = followersCount || 0;
   $("profileFollowingCount").textContent = followingCount || 0;
-  $("profileEditForm").hidden = !own;
+  $("profileEditForm").hidden = !(own && currentUser);
   $("profileEditForm").querySelectorAll("input,button").forEach(control=>control.disabled=!own);
   $("profileFollowButton").hidden = own || !currentUser;
   $("profileMessageButton").hidden = own || !currentUser;
