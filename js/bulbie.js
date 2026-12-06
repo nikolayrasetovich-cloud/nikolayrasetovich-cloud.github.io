@@ -143,6 +143,7 @@ async function loadFeed() {
     const card = document.createElement("article");
     card.className = "post-card card";
     card.dataset.postId = post.id;
+    card.dataset.userId = post.user_id;
     card.innerHTML = `
       <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
@@ -673,7 +674,24 @@ $("posts").addEventListener("click", async event => {
       menu.remove();
     });
     menu.append(copy);
-    if (currentUser?.id === card.querySelector("[data-profile-id]")?.dataset.profileId) {
+    if (currentUser?.id === card.dataset.userId) {
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.textContent = "Изменить текст";
+      edit.addEventListener("click", async () => {
+        const currentText = card.querySelector(".post-copy")?.innerText || "";
+        const nextText = prompt("Измени текст публикации (до 500 символов):", currentText);
+        if (nextText === null) { menu.remove(); return; }
+        const body = nextText.trim();
+        if (!body && !card.querySelector(".post-media-open, .post-file-link")) {
+          toast("Добавь текст или медиа, чтобы публикация не была пустой.");
+          return;
+        }
+        if (body.length > 500) { toast("Максимум 500 символов."); return; }
+        const { error } = await supabase.from("bulbie_posts").update({ body }).eq("id", postId).eq("user_id", currentUser.id);
+        if (error) toast(error.message);
+        else { toast("Публикация обновлена"); await loadFeed(); }
+        menu.remove();
+      });
       const del = document.createElement("button");
       del.type = "button"; del.className = "delete-post"; del.textContent = "Удалить публикацию";
       del.addEventListener("click", async () => {
@@ -682,7 +700,7 @@ $("posts").addEventListener("click", async event => {
         if (error) toast(error.message); else { toast("Публикация удалена"); await loadFeed(); }
         menu.remove();
       });
-      menu.append(del);
+      menu.append(edit, del);
     }
     card.querySelector(".post-head").append(menu);
     return;
