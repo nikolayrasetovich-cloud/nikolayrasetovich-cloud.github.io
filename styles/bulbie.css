@@ -756,3 +756,27 @@ body[data-theme="dark"] #clipCaption{background:#171421;border-color:#39334d}
 @media(max-width:900px){.bulbie-layout.clips-mode{display:block}.bulbie-layout.clips-mode .clips-column{padding:0 0 90px;max-width:100%}.clips-heading{margin:8px 10px 16px;border-radius:18px}}
 @media(max-width:700px){.clips-heading{padding:18px}.clips-heading h2{font-size:28px}.clips-heading p:last-child{font-size:11px}.clips-upload-trigger{padding:10px 11px;font-size:11px}.clips-feed-toolbar{margin:14px 12px 10px}.clips-feed{max-height:calc(100dvh - 230px);min-height:400px;padding:4px 8px 90px;gap:12px}.clip-card{width:min(100%,430px);height:min(72dvh,680px);min-height:420px;border-radius:20px}.clips-upload-panel{margin:0 10px 14px;padding:14px}.clips-upload-footer{align-items:flex-start;flex-direction:column}.clips-upload-footer .primary-button{width:100%}}
 @media(max-width:390px){.clips-heading{gap:8px;padding:14px}.clips-heading h2{font-size:25px}.clips-upload-trigger{font-size:10px}.clip-card{min-height:390px}}
+
+
+/* Clips social controls */
+.clip-follow-button{margin:-5px 0 10px 44px;padding:7px 12px;border:1px solid #ffffff88;border-radius:20px;background:#ffffff20;color:#fff;font-size:11px;font-weight:750;cursor:pointer;pointer-events:auto}
+.clip-actions{position:absolute;z-index:3;right:12px;bottom:100px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.clip-action-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:48px;min-height:48px;padding:5px;border:0;background:transparent;color:#fff;text-shadow:0 2px 6px #000;cursor:pointer}
+.clip-action-button span{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff66;border-radius:50%;background:#09080d66;backdrop-filter:blur(8px);font-size:21px}
+.clip-action-button b{font-size:10px;font-weight:700}
+.clip-action-button.is-active span{background:#e94b83;color:#fff;border-color:#ff8eb6}
+.clip-comments-panel{position:absolute;z-index:5;inset:auto 0 0;height:min(62%,460px);display:flex;flex-direction:column;padding:14px 14px 12px;border-radius:20px 20px 0 0;background:#171421f5;color:#fff;backdrop-filter:blur(18px);box-shadow:0 -12px 40px #0005}
+.clip-comments-panel[hidden]{display:none!important}
+.clip-comments-panel header{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #ffffff20}
+.clip-comments-panel header button{width:30px;height:30px;border:0;border-radius:50%;background:#ffffff18;color:#fff;font-size:20px}
+.clip-comments-list{flex:1;overflow:auto;padding:10px 2px}
+.clip-comment{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px}
+.clip-comment .avatar{width:32px;height:32px;flex:none}
+.clip-comment strong{font-size:11px}
+.clip-comment p{margin:3px 0;color:#f4f0fa;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.clip-comment small{color:#aaa2ba;font-size:9px}
+.clip-comment-empty,.clip-comment-error{padding:18px 4px;color:#c6bed2;text-align:center;font-size:12px}
+.clip-comment-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid #ffffff20}
+.clip-comment-form input{flex:1;min-width:0;padding:11px 12px;border:1px solid #ffffff30;border-radius:20px;background:#ffffff12;color:#fff;font:inherit;font-size:12px}
+.clip-comment-form button{padding:0 13px;border:0;border-radius:18px;background:#8b65db;color:#fff;font-size:11px;font-weight:750}
+@media(max-width:700px){.clip-actions{right:7px;bottom:95px;gap:9px}.clip-action-button{min-width:44px}.clip-action-button span{width:39px;height:39px}.clip-follow-button{margin-left:42px}.clip-comments-panel{height:min(68%,520px);padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
