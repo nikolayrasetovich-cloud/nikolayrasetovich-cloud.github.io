@@ -20,6 +20,7 @@ function renderRows(target,tracks){
   $(target).innerHTML=tracks.length?tracks.map((t,i)=>'<div class="track-row"><span class="row-index">'+(i+1)+'</span><img src="'+escapeHtml(cover(t))+'" alt=""><div><strong>'+escapeHtml(t.title)+'</strong><span>'+escapeHtml(t.artist)+'</span></div><span class="row-duration">'+duration(t.duration_seconds)+'</span><button class="row-like '+(state.likes.has(t.id)?"liked":"")+'" data-like="'+t.id+'" aria-label="Мне нравится"><i class="'+(state.likes.has(t.id)?"fa-solid":"fa-regular")+' fa-heart"></i></button></div>').join(""):'<div class="empty-state">Здесь пока нет треков.</div>';
 }
 function switchView(view){
+  const changed=state.view!==view;
   state.view=view;
   document.querySelectorAll(".music-view").forEach(el=>el.hidden=true);
   const target=$(view+"View")||$("emptyView"); target.hidden=false;
@@ -29,7 +30,7 @@ function switchView(view){
   if(view==="daily") renderCards("dailyTracks",state.daily,"В каталоге пока недостаточно музыки для подборки.");
   if(view==="search") renderSearch($("musicSearch").value);
   if(view==="playlist") renderPlaylist();
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(changed)window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderSearch(query){
   const q=String(query||"").trim().toLocaleLowerCase("ru");
@@ -99,7 +100,11 @@ async function createPlaylist(event){
 async function addToPlaylist(id){
   if(!requireLogin())return;
   if(!state.playlists.length){notify("Сначала создай плейлист.",true);$("playlistDialog").showModal();return;}
-  const chosen=state.playlists[0];
+  const labels=state.playlists.map((p,i)=>(i+1)+". "+p.title).join("\\n");
+  const answer=prompt("В какой плейлист добавить трек? Введи номер:\\n"+labels,"1");
+  const index=Number(answer)-1;
+  if(answer===null||!Number.isInteger(index)||index<0||index>=state.playlists.length)return;
+  const chosen=state.playlists[index];
   const {data,error}=await state.client.from("music_playlist_tracks").insert({playlist_id:chosen.id,track_id:id,position:0});
   if(error&&error.code!=="23505")throw error;
   notify("Трек добавлен в «"+chosen.title+"».");
@@ -160,7 +165,7 @@ function bindEvents(){
   $("goHome").addEventListener("click",()=>switchView("home"));
   $("createPlaylist").addEventListener("click",()=>{if(requireLogin())$("playlistDialog").showModal();});
   $("playlistForm").addEventListener("submit",e=>createPlaylist(e).catch(err=>notify(err.message,true)));
-  $("authButton").addEventListener("click",async()=>{if(state.user){notify("Аккаунт: "+(state.user.email||"выполнен вход"));return;}const email=prompt("Введи email для входа или регистрации:");if(!email)return;const password=prompt("Введи пароль (не менее 6 символов):");if(!password)return;try{const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;state.user=data.user;await loadUserData();makeWave();notify("Вход выполнен.");}catch(err){if(err.message.includes("Invalid login credentials"))notify("Не удалось войти. Если аккаунта ещё нет, зарегистрируйся через страницу профиля.",true);else notify(err.message,true);}});
+  $("authButton").addEventListener("click",async()=>{if(state.user){notify("Аккаунт: "+(state.user.email||"выполнен вход"));return;}const email=prompt("Введи email для входа или регистрации:");if(!email)return;const password=prompt("Введи пароль (не менее 6 символов):");if(!password)return;try{const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;state.user=data.user;await loadUserData();makeWave();notify("Вход выполнен.");}catch(err){if(err.message.includes("Invalid login credentials")){if(confirm("Аккаунт не найден или пароль неверный. Создать новый аккаунт с этим email?")){const {data:created,error:signupError}=await state.client.auth.signUp({email,password});if(signupError)throw signupError;if(created.user){state.user=created.user;await loadUserData();makeWave();notify(created.session?"Аккаунт создан.":"Проверь почту и подтверди регистрацию.");}}}else notify(err.message,true);}});
   $("refreshWave").addEventListener("click",()=>{makeWave();renderCards("waveTracks",state.wave);});
   $("playDaily").addEventListener("click",()=>playList(state.daily));$("playDailyPage").addEventListener("click",()=>playList(state.daily));
   $("playPlaylist").addEventListener("click",()=>playList(state.activePlaylist?.tracks||[]));
