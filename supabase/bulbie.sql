@@ -1,0 +1,126 @@
+-- BULBIE: профили, публикации, реакции, комментарии и подписки.
+-- Выполнить целиком в Supabase SQL Editor. Используется существующий Supabase Auth.
+
+create table if not exists public.bulbie_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text unique,
+  display_name text not null default 'Пользователь' check (char_length(display_name) between 1 and 60),
+  bio text not null default '' check (char_length(bio) <= 240),
+  avatar_url text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.bulbie_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  body text not null default '' check (char_length(body) <= 2000),
+  image_url text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint bulbie_posts_nonempty check (char_length(trim(body)) > 0 or image_url is not null)
+);
+
+create table if not exists public.bulbie_likes (
+  post_id uuid not null references public.bulbie_posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(post_id,user_id)
+);
+
+create table if not exists public.bulbie_comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.bulbie_posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(trim(body)) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.bulbie_follows (
+  follower_id uuid not null references auth.users(id) on delete cascade,
+  following_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(follower_id,following_id),
+  constraint bulbie_no_self_follow check (follower_id <> following_id)
+);
+
+create index if not exists bulbie_posts_created_idx on public.bulbie_posts(created_at desc);
+create index if not exists bulbie_posts_user_idx on public.bulbie_posts(user_id,created_at desc);
+create index if not exists bulbie_comments_post_idx on public.bulbie_comments(post_id,created_at);
+create index if not exists bulbie_follows_following_idx on public.bulbie_follows(following_id);
+
+create or replace function public.bulbie_handle_new_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare
+  chosen_name text;
+begin
+  chosen_name := coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'display_name'),''),
+    nullif(split_part(coalesce(new.email,''),'@',1),''),
+    'Пользователь'
+  );
+  insert into public.bulbie_profiles(id,username,display_name)
+  values (
+    new.id,
+    lower(regexp_replace(coalesce(split_part(coalesce(new.email,''),'@',1),'user') || '_' || substr(new.id::text,1,6),'[^a-zA-Z0-9_]+','','g')),
+    left(chosen_name,60)
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists bulbie_auth_user_created on auth.users;
+create trigger bulbie_auth_user_created
+after insert on auth.users
+for each row execute procedure public.bulbie_handle_new_user();
+
+alter table public.bulbie_profiles enable row level security;
+alter table public.bulbie_posts enable row level security;
+alter table public.bulbie_likes enable row level security;
+alter table public.bulbie_comments enable row level security;
+alter table public.bulbie_follows enable row level security;
+
+drop policy if exists "Bulbie profiles are public" on public.bulbie_profiles;
+create policy "Bulbie profiles are public" on public.bulbie_profiles for select using (true);
+drop policy if exists "Users create own Bulbie profile" on public.bulbie_profiles;
+create policy "Users create own Bulbie profile" on public.bulbie_profiles for insert to authenticated with check (auth.uid() = id);
+drop policy if exists "Users update own Bulbie profile" on public.bulbie_profiles;
+create policy "Users update own Bulbie profile" on public.bulbie_profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+drop policy if exists "Bulbie posts are public" on public.bulbie_posts;
+create policy "Bulbie posts are public" on public.bulbie_posts for select using (true);
+drop policy if exists "Users create own Bulbie posts" on public.bulbie_posts;
+create policy "Users create own Bulbie posts" on public.bulbie_posts for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Users update own Bulbie posts" on public.bulbie_posts;
+create policy "Users update own Bulbie posts" on public.bulbie_posts for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "Users delete own Bulbie posts" on public.bulbie_posts;
+create policy "Users delete own Bulbie posts" on public.bulbie_posts for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "Bulbie likes are public" on public.bulbie_likes;
+create policy "Bulbie likes are public" on public.bulbie_likes for select using (true);
+drop policy if exists "Users like as themselves" on public.bulbie_likes;
+create policy "Users like as themselves" on public.bulbie_likes for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Users remove own likes" on public.bulbie_likes;
+create policy "Users remove own likes" on public.bulbie_likes for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "Bulbie comments are public" on public.bulbie_comments;
+create policy "Bulbie comments are public" on public.bulbie_comments for select using (true);
+drop policy if exists "Users create own comments" on public.bulbie_comments;
+create policy "Users create own comments" on public.bulbie_comments for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Users delete own comments" on public.bulbie_comments;
+create policy "Users delete own comments" on public.bulbie_comments for delete to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "Bulbie follows are public" on public.bulbie_follows;
+create policy "Bulbie follows are public" on public.bulbie_follows for select using (true);
+drop policy if exists "Users follow as themselves" on public.bulbie_follows;
+create policy "Users follow as themselves" on public.bulbie_follows for insert to authenticated with check (auth.uid() = follower_id);
+drop policy if exists "Users unfollow as themselves" on public.bulbie_follows;
+create policy "Users unfollow as themselves" on public.bulbie_follows for delete to authenticated using (auth.uid() = follower_id);
+
+grant select on public.bulbie_profiles,public.bulbie_posts,public.bulbie_likes,public.bulbie_comments,public.bulbie_follows to anon,authenticated;
+grant insert,update on public.bulbie_profiles to authenticated;
+grant insert,update,delete on public.bulbie_posts to authenticated;
+grant insert,delete on public.bulbie_likes,public.bulbie_follows to authenticated;
+grant insert,delete on public.bulbie_comments to authenticated;
