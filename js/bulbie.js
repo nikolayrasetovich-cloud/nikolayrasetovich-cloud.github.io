@@ -552,7 +552,7 @@ async function startBulbieCall(kind,profile){
  if(!currentUser||!profile?.id)return;
  const room="bulbie-"+crypto.randomUUID().replace(/-/g,"");
  const url="https://meet.jit.si/"+room+(kind==="audio"?"#config.startWithVideoMuted=true":"");
- const win=window.open(url,"_blank","noopener,noreferrer");
+ const win=window.open(url,"_blank");
  const label=kind==="audio"?"Аудиозвонок":"Видеозвонок";
  const {error}=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:profile.id,body:"📞 "+label+": "+url});
  if(error)toast("Не удалось отправить приглашение: "+error.message);
