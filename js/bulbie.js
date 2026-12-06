@@ -179,13 +179,14 @@ async function openProfile(userId, fromTopActions = false) {
   if (error || !profile) return toast(error?.message || "Профиль не найден.");
   openedProfile = profile;
   const own = currentUser?.id === userId;
-  const [{ count: postsCount }, { count: followersCount }, { count: followingCount }, { data: followRow }, { data: requestRow }, { data: blockRow }] = await Promise.all([
+  const [{ count: postsCount }, { count: followersCount }, { count: followingCount }, { data: followRow }, { data: requestRow }, { data: blockRow }, { data: blockedByRow }] = await Promise.all([
     supabase.from("bulbie_posts").select("id", { count:"exact", head:true }).eq("user_id", userId),
     supabase.from("bulbie_follows").select("follower_id", { count:"exact", head:true }).eq("following_id", userId),
     supabase.from("bulbie_follows").select("following_id", { count:"exact", head:true }).eq("follower_id", userId),
     currentUser && !own ? supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle() : Promise.resolve({data:null}),
     currentUser && !own ? supabase.from("bulbie_follow_requests").select("requester_id").eq("requester_id",currentUser.id).eq("target_id",userId).maybeSingle() : Promise.resolve({data:null}),
-    currentUser && !own ? supabase.from("bulbie_blocks").select("blocked_id").eq("blocker_id",currentUser.id).eq("blocked_id",userId).maybeSingle() : Promise.resolve({data:null})
+    currentUser && !own ? supabase.from("bulbie_blocks").select("blocked_id").eq("blocker_id",currentUser.id).eq("blocked_id",userId).maybeSingle() : Promise.resolve({data:null}),
+    currentUser && !own ? supabase.from("bulbie_blocks").select("blocker_id").eq("blocker_id",userId).eq("blocked_id",currentUser.id).maybeSingle() : Promise.resolve({data:null})
   ]);
   $("profileModalTitle").textContent = profile.display_name || "Пользователь";
   $("profileModalUsername").textContent = "@" + (profile.username || "user");
@@ -197,7 +198,7 @@ async function openProfile(userId, fromTopActions = false) {
   $("profileFollowingCount").textContent = followingCount || 0;
   $("profileEditForm").hidden = !(own && currentUser && fromTopActions);
   $("profileEditForm").querySelectorAll("input,button").forEach(control=>control.disabled=!own);
-  const blocked = !!blockRow;
+  const blocked = !!blockRow || !!blockedByRow;
   $("profileFollowButton").hidden = own || !currentUser || blocked;
   $("profileMessageButton").hidden = own || !currentUser || blocked;
   $("profileBlockButton").hidden = own || !currentUser;
@@ -452,7 +453,7 @@ async function loadFollowRequests(){
  box.replaceChildren();data.forEach(row=>{const p=map.get(row.requester_id);if(!p)return;const line=document.createElement("div");line.className="privacy-request-row";const label=document.createElement("span");label.textContent=(p.display_name||"Пользователь")+" · @"+p.username;const yes=document.createElement("button");yes.textContent="Принять";yes.onclick=()=>resolveFollowRequest(row.requester_id,true);const no=document.createElement("button");no.textContent="Отклонить";no.onclick=()=>resolveFollowRequest(row.requester_id,false);line.append(label,yes,no);box.append(line);});
 }
 async function resolveFollowRequest(id,accept){
- if(accept){const {error}=await supabase.from("bulbie_follows").upsert({follower_id:id,following_id:currentUser.id});if(error)return toast(error.message);}
+ if(accept){const {error}=await supabase.from("bulbie_follows").insert({follower_id:id,following_id:currentUser.id});if(error)return toast(error.message);}
  const {error}=await supabase.from("bulbie_follow_requests").delete().eq("requester_id",id).eq("target_id",currentUser.id);if(error)return toast(error.message);loadFollowRequests();
 }
 async function toggleProfileBlock(){
