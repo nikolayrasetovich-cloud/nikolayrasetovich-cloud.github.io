@@ -202,7 +202,8 @@ async function openProfile(userId, fromTopActions = false) {
   $("profileFollowButton").hidden = own || !currentUser || blocked;
   $("profileMessageButton").hidden = own || !currentUser || blocked;
   $("profileBlockButton").hidden = own || !currentUser;
-  $("profileBlockButton").textContent = blocked ? "Разблокировать" : "Заблокировать";
+  $("profileBlockButton").textContent = blockRow ? "Разблокировать" : "Заблокировать";
+  $("profileBlockButton").disabled = !!blockedByRow;
   $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : requestRow ? "Отменить запрос" : profile.is_private ? "Запросить подписку" : "Подписаться";
   $("profilePrivate").checked = !!profile.is_private;
   $("profileCoverInput").value = "";
@@ -213,8 +214,13 @@ async function openProfile(userId, fromTopActions = false) {
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
   if (own && currentUser) await loadFollowRequests();
-  await loadProfilePosts(userId);
-  await loadProfileHighlights(userId, own);
+  if(profile.is_private && !own && !followRow){
+    $("profilePostsList").innerHTML='<p class="messages-empty">Это закрытый профиль. Отправь запрос на подписку, чтобы увидеть публикации.</p>';
+    $("profileHighlightsList").innerHTML='<p class="highlight-empty">Подборки доступны подписчикам.</p>';
+  } else {
+    await loadProfilePosts(userId);
+    await loadProfileHighlights(userId, own);
+  }
   $("highlightCreator").hidden = true;
 }
 async function loadProfilePosts(userId) {
