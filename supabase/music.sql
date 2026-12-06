@@ -123,3 +123,57 @@ with check(bucket_id='tmusic' and exists(select 1 from public.user_roles ur wher
 drop policy if exists "T-MUSIC editors delete files" on storage.objects;
 create policy "T-MUSIC editors delete files" on storage.objects for delete to authenticated
 using(bucket_id='tmusic' and exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor')));
+
+-- External catalog records stay with their provider. T-MUSIC stores only references and user activity.
+create table if not exists public.music_external_likes (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  source text not null check(source in ('audius')),
+  external_track_id text not null,
+  created_at timestamptz not null default now(),
+  primary key(user_id,source,external_track_id)
+);
+create table if not exists public.music_external_playlist_tracks (
+  playlist_id uuid not null references public.music_playlists(id) on delete cascade,
+  source text not null check(source in ('audius')),
+  external_track_id text not null,
+  track_data jsonb not null,
+  position integer not null default 0,
+  added_at timestamptz not null default now(),
+  primary key(playlist_id,source,external_track_id)
+);
+create table if not exists public.music_external_play_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  source text not null check(source in ('audius')),
+  external_track_id text not null,
+  played_at timestamptz not null default now()
+);
+create index if not exists music_external_history_user_date_idx on public.music_external_play_events(user_id,played_at desc);
+
+alter table public.music_external_likes enable row level security;
+alter table public.music_external_playlist_tracks enable row level security;
+alter table public.music_external_play_events enable row level security;
+
+drop policy if exists "Users read own external music likes" on public.music_external_likes;
+create policy "Users read own external music likes" on public.music_external_likes for select to authenticated using(user_id=auth.uid());
+drop policy if exists "Users add own external music likes" on public.music_external_likes;
+create policy "Users add own external music likes" on public.music_external_likes for insert to authenticated with check(user_id=auth.uid());
+drop policy if exists "Users remove own external music likes" on public.music_external_likes;
+create policy "Users remove own external music likes" on public.music_external_likes for delete to authenticated using(user_id=auth.uid());
+
+drop policy if exists "Owners read external playlist tracks" on public.music_external_playlist_tracks;
+create policy "Owners read external playlist tracks" on public.music_external_playlist_tracks for select to authenticated
+using(exists(select 1 from public.music_playlists p where p.id=playlist_id and (p.owner_id=auth.uid() or p.is_public=true)));
+drop policy if exists "Owners manage external playlist tracks" on public.music_external_playlist_tracks;
+create policy "Owners manage external playlist tracks" on public.music_external_playlist_tracks for all to authenticated
+using(exists(select 1 from public.music_playlists p where p.id=playlist_id and p.owner_id=auth.uid()))
+with check(exists(select 1 from public.music_playlists p where p.id=playlist_id and p.owner_id=auth.uid()));
+
+drop policy if exists "Users read own external music history" on public.music_external_play_events;
+create policy "Users read own external music history" on public.music_external_play_events for select to authenticated using(user_id=auth.uid());
+drop policy if exists "Users add own external music history" on public.music_external_play_events;
+create policy "Users add own external music history" on public.music_external_play_events for insert to authenticated with check(user_id=auth.uid());
+
+grant select,insert,delete on public.music_external_likes to authenticated;
+grant select,insert,delete on public.music_external_playlist_tracks to authenticated;
+grant select,insert on public.music_external_play_events to authenticated;
