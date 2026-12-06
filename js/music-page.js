@@ -3,7 +3,8 @@ import { requireSupabase } from "./supabase.js";
 const $ = id => document.getElementById(id);
 const audio = $("tmusicAudio");
 const fallbackCover = "/images/RADIO-TTFBB.png";
-const AUDIUS_API="https://discoveryprovider.audius.co/v1";
+let youtubePlayer=null, youtubeReady=null, youtubeLoggedId=null;
+const YOUTUBE_SEARCH="/.netlify/functions/youtube-search";
 const state = { client:null,user:null,tracks:[],likes:new Set(),playlists:[],current:null,queue:[],queueIndex:0,shuffle:false,repeat:0,view:"home",activePlaylist:null,history:[],wave:[],daily:[],searchToken:0 };
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -33,25 +34,25 @@ function switchView(view){
   if(view==="playlist") renderPlaylist();
   if(changed)window.scrollTo({top:0,behavior:"smooth"});
 }
-async function audiusRequest(path){
-  const response=await fetch(AUDIUS_API+path,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Каталог Audius временно недоступен ("+response.status+").");
-  const payload=await response.json();
-  return payload.data||[];
+function normalizeYouTube(item){
+  const videoId=String(item.id?.videoId||item.videoId||"");
+  const snippet=item.snippet||{},thumbs=snippet.thumbnails||{};
+  return {id:"youtube:"+videoId,external_id:videoId,source:"youtube",title:snippet.title||"Без названия",artist:snippet.channelTitle||"YouTube",album:"",genre:"Музыка",cover_url:thumbs.high?.url||thumbs.medium?.url||thumbs.default?.url||null,audio_url:null,duration_seconds:0};
 }
-function normalizeAudius(item){
-  const art=item.artwork||{};
-  return {id:"audius:"+item.id,external_id:String(item.id),source:"audius",title:item.title||"Без названия",artist:item.user?.name||"Неизвестный исполнитель",album:item.album_title||"",genre:item.genre||"",cover_url:art["480x480"]||art["150x150"]||art["1000x1000"]||null,audio_url:AUDIUS_API+"/tracks/"+encodeURIComponent(item.id)+"/stream",duration_seconds:Number(item.duration)||0};
+async function youtubeRequest(query){
+  const response=await fetch(YOUTUBE_SEARCH+"?q="+encodeURIComponent(query||"music"),{headers:{Accept:"application/json"}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||"Поиск YouTube временно недоступен ("+response.status+").");
+  return (payload.items||[]).map(normalizeYouTube).filter(t=>t.external_id);
 }
 async function renderSearch(query){
   const q=String(query||"").trim(),token=++state.searchToken;
   if(!q){document.__tmusicSearchTracks=state.tracks;renderCards("searchResults",state.tracks,"Каталог пока пуст.");return;}
-  $("searchResults").innerHTML='<div class="empty-state">Ищем в музыкальном каталоге…</div>';
+  $("searchResults").innerHTML='<div class="empty-state">Ищем на YouTube…</div>';
   try{
-    const found=await audiusRequest("/tracks/search?query="+encodeURIComponent(q)+"&limit=30&sort_method=relevant");
+    const external=await youtubeRequest(q);
     if(token!==state.searchToken)return;
-    const external=found.map(normalizeAudius);
-    const local=state.tracks.filter(t=>t.source!=="audius"&&[t.title,t.artist,t.album,t.genre].some(v=>String(v||"").toLowerCase().includes(q.toLowerCase())));
+    const local=state.tracks.filter(t=>t.source==="local"&&[t.title,t.artist,t.album,t.genre].some(v=>String(v||"").toLowerCase().includes(q.toLowerCase())));
     const merged=[...external,...local];
     state.tracks=[...state.tracks,...external.filter(x=>!state.tracks.some(t=>t.id===x.id))];
     document.__tmusicSearchTracks=merged;
@@ -59,7 +60,7 @@ async function renderSearch(query){
   }catch(error){
     if(token!==state.searchToken)return;
     const local=state.tracks.filter(t=>[t.title,t.artist,t.album,t.genre].some(v=>String(v||"").toLowerCase().includes(q.toLowerCase())));
-    document.__tmusicSearchTracks=local;renderCards("searchResults",local,"Поиск сейчас недоступен. Попробуй позже.");notify(error.message,true);
+    document.__tmusicSearchTracks=local;renderCards("searchResults",local,"Поиск YouTube сейчас недоступен. Проверь API-ключ и настройки Netlify.");notify(error.message,true);
   }
 }
 
@@ -108,8 +109,8 @@ async function loadTracks(){
   const localResult=await state.client.from("music_tracks").select("id,title,artist,album,genre,cover_url,audio_url,duration_seconds").eq("is_published",true).order("created_at",{ascending:false});
   if(localResult.error)console.warn("Локальная библиотека недоступна:",localResult.error.message);
   let external=[];
-  try{external=(await audiusRequest("/tracks/trending?limit=40")).map(normalizeAudius);}
-  catch(error){console.warn("Audius catalog unavailable:",error);if(!localResult.data?.length)throw error;}
+  try{external=await youtubeRequest("music");}
+  catch(error){console.warn("YouTube catalog unavailable:",error);if(!localResult.data?.length)throw error;notify("Каталог YouTube недоступен. Проверь API-ключ и Netlify Deploy.",true);}
   const local=(localResult.data||[]).map(t=>({...t,source:"local"}));
   state.tracks=[...external,...local];
   makeWave();makeDaily();renderCards("homeTracks",state.wave.slice(0,8),"В каталоге пока нет треков.");
@@ -120,11 +121,11 @@ async function toggleLike(id){
   if(!requireLogin())return;
   const track=state.tracks.find(t=>t.id===id)||document.__tmusicSearchTracks?.find(t=>t.id===id);
   if(!track)throw new Error("Трек больше не найден в каталоге.");
-  const liked=state.likes.has(id),external=track.source==="audius";
+  const liked=state.likes.has(id),external=track.source!=="local";
   const table=external?"music_external_likes":"music_likes";
   const result=liked
     ?await state.client.from(table).delete().eq("user_id",state.user.id).eq(external?"external_track_id":"track_id",external?track.external_id:id)
-    :await state.client.from(table).insert(external?{user_id:state.user.id,source:"audius",external_track_id:track.external_id}:{user_id:state.user.id,track_id:id});
+    :await state.client.from(table).insert(external?{user_id:state.user.id,source:track.source,external_track_id:track.external_id}:{user_id:state.user.id,track_id:id});
   if(result.error)throw result.error;
   if(liked)state.likes.delete(id);else state.likes.add(id);
   makeWave();renderCards("homeTracks",state.wave.slice(0,8));
@@ -149,8 +150,8 @@ async function addToPlaylist(id){
   const index=Number(answer)-1;
   if(answer===null||!Number.isInteger(index)||index<0||index>=state.playlists.length)return;
   const chosen=state.playlists[index];
-  const result=track.source==="audius"
-    ?await state.client.from("music_external_playlist_tracks").insert({playlist_id:chosen.id,source:"audius",external_track_id:track.external_id,track_data:track,position:0})
+  const result=track.source!=="local"
+    ?await state.client.from("music_external_playlist_tracks").insert({playlist_id:chosen.id,source:track.source,external_track_id:track.external_id,track_data:track,position:0})
     :await state.client.from("music_playlist_tracks").insert({playlist_id:chosen.id,track_id:id,position:0});
   if(result.error&&result.error.code!=="23505")throw result.error;
   notify("Трек добавлен в «"+chosen.title+"».");
@@ -177,8 +178,8 @@ async function deletePlaylist(){
 }
 async function logPlay(track){
   if(!state.user)return;
-  const result=track.source==="audius"
-    ?await state.client.from("music_external_play_events").insert({user_id:state.user.id,source:"audius",external_track_id:track.external_id})
+  const result=track.source!=="local"
+    ?await state.client.from("music_external_play_events").insert({user_id:state.user.id,source:track.source,external_track_id:track.external_id})
     :await state.client.from("music_play_events").insert({user_id:state.user.id,track_id:track.id,progress_seconds:0});
   if(result.error)console.warn("Не удалось сохранить историю:",result.error.message);
   state.history.unshift(track.id);state.history=state.history.slice(0,40);makeWave();
@@ -188,25 +189,58 @@ function setCurrent(track,autoplay=true,queue=null){
   state.current=track;if(queue)state.queue=queue;
   $("playerCover").src=cover(track);$("playerTitle").textContent=track.title;$("playerArtist").textContent=track.artist;
   $("playerLike").disabled=!state.user;$("playerLike").classList.toggle("liked",state.likes.has(track.id));$("playerLike").innerHTML='<i class="'+(state.likes.has(track.id)?"fa-solid":"fa-regular")+' fa-heart"></i>';
-  audio.src=track.audio_url;audio.load();
-  if(autoplay){audio.play().then(()=>logPlay(track)).catch(()=>notify("Не удалось воспроизвести файл. Проверь audio_url и доступ к аудио.",true));}
-  renderQueue(); 
+  if(track.source==="youtube"){
+    audio.pause();audio.removeAttribute("src");audio.load();$("youtubePlayerStage").hidden=false;
+    if(autoplay)playYouTube(track.external_id,track);else if(youtubePlayer)youtubePlayer.cueVideoById(track.external_id);
+  }else{
+    $("youtubePlayerStage").hidden=true;if(youtubePlayer)youtubePlayer.stopVideo();
+    audio.src=track.audio_url;audio.load();
+    if(autoplay)audio.play().then(()=>logPlay(track)).catch(()=>notify("Не удалось воспроизвести аудиофайл. Проверь audio_url.",true));
+  }
+  renderQueue();
+}
+async function playYouTube(videoId,track){
+  try{await youtubeReady;if(!youtubePlayer)throw new Error("YouTube-плеер не инициализирован.");youtubePlayer.loadVideoById(videoId);if(track)state.current=track;}
+  catch(error){notify(error.message||"Не удалось запустить YouTube-плеер.",true);}
+}
+function loadYouTubeApi(){
+  if(window.YT?.Player)return Promise.resolve();
+  if(youtubeReady)return youtubeReady;
+  youtubeReady=new Promise((resolve,reject)=>{
+    window.onYouTubeIframeAPIReady=()=>resolve();
+    const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.onerror=()=>reject(new Error("Не удалось загрузить YouTube-плеер."));document.head.appendChild(script);
+  }).then(()=>new Promise(resolve=>{
+    youtubePlayer=new YT.Player("youtubePlayerHost",{width:"640",height:"360",videoId:"",playerVars:{playsinline:1,rel:0},events:{
+      onReady:()=>resolve(),
+      onStateChange:event=>{
+        if(event.data===YT.PlayerState.PLAYING){
+          $("togglePlayback").innerHTML='<i class="fa-solid fa-pause"></i>';
+          if(state.current&&youtubeLoggedId!==state.current.id){youtubeLoggedId=state.current.id;logPlay(state.current);}
+        }else if(event.data===YT.PlayerState.PAUSED||event.data===YT.PlayerState.ENDED){
+          $("togglePlayback").innerHTML='<i class="fa-solid fa-play"></i>';
+          if(event.data===YT.PlayerState.ENDED)next();
+        }
+      },
+      onError:()=>notify("YouTube не разрешил воспроизведение этого видео. Выбери другой результат.",true)
+    }});
+  }));
+  return youtubeReady;
 }
 function playList(list,index=0){if(!list.length)return;state.queue=[...list];state.queueIndex=index;setCurrent(state.queue[index],true);}
 function next(){
   if(!state.queue.length)return;
   if(state.shuffle&&state.queue.length>1){let i;do{i=Math.floor(Math.random()*state.queue.length);}while(i===state.queueIndex);state.queueIndex=i;}
   else if(state.queueIndex<state.queue.length-1)state.queueIndex++;
-  else if(state.repeat===1)state.queueIndex=0;else{audio.pause();return;}
+  else if(state.repeat===1)state.queueIndex=0;else{if(state.current?.source==="youtube")youtubePlayer?.pauseVideo();else audio.pause();return;}
   setCurrent(state.queue[state.queueIndex],true);
 }
-function previous(){if(audio.currentTime>3){audio.currentTime=0;return;}state.queueIndex=Math.max(0,state.queueIndex-1);if(state.queue[state.queueIndex])setCurrent(state.queue[state.queueIndex],true);}
+function previous(){const position=state.current?.source==="youtube"?(youtubePlayer?.getCurrentTime()||0):audio.currentTime;if(position>3){if(state.current?.source==="youtube")youtubePlayer.seekTo(0,true);else audio.currentTime=0;return;}state.queueIndex=Math.max(0,state.queueIndex-1);if(state.queue[state.queueIndex])setCurrent(state.queue[state.queueIndex],true);}
 function renderQueue(){$("queueItems").innerHTML=state.queue.map((t,i)=>'<div class="queue-row" data-queue="'+i+'"><img src="'+escapeHtml(cover(t))+'" alt=""><div>'+escapeHtml(t.title)+'<span>'+escapeHtml(t.artist)+'</span></div></div>').join("")||'<p class="muted small">Очередь пуста.</p>';}
 function bindEvents(){
   document.addEventListener("click",async e=>{
     const play=e.target.closest("[data-play]"),like=e.target.closest("[data-like]"),add=e.target.closest("[data-add]"),view=e.target.closest("[data-view]"),go=e.target.closest("[data-go]"),pl=e.target.closest("[data-playlist]"),queue=e.target.closest("[data-queue]");
     try{
-      if(play){const track=state.tracks.find(t=>t.id===play.dataset.play)||document.__tmusicSearchTracks?.find(t=>t.id===play.dataset.play);if(track){const list=state.tracks.some(t=>t.id===track.id)?state.tracks:[track,...state.tracks];playList(list,list.indexOf(track));}}
+      if(play){const track=state.tracks.find(t=>t.id===play.dataset.play)||document.__tmusicSearchTracks?.find(t=>t.id===play.dataset.play)||state.activePlaylist?.tracks?.find(t=>t.id===play.dataset.play);if(track){const list=state.tracks.some(t=>t.id===track.id)?state.tracks:(state.activePlaylist?.tracks?.some(t=>t.id===track.id)?state.activePlaylist.tracks:[track,...state.tracks]);playList(list,list.indexOf(track));}}
       if(like)await toggleLike(like.dataset.like);
       if(add)await addToPlaylist(add.dataset.add);
       if(view)switchView(view.dataset.view);
@@ -215,7 +249,8 @@ function bindEvents(){
       if(queue){state.queueIndex=Number(queue.dataset.queue);setCurrent(state.queue[state.queueIndex],true);}
     }catch(err){console.error(err);notify(err.message||"Не удалось выполнить действие.",true);}
   });
-  $("musicSearch").addEventListener("input",e=>{switchView("search");renderSearch(e.target.value).catch(err=>console.warn(err));});
+  let searchTimer=null;
+  $("musicSearch").addEventListener("input",e=>{switchView("search");window.clearTimeout(searchTimer);const value=e.target.value;searchTimer=window.setTimeout(()=>renderSearch(value).catch(err=>console.warn(err)),450);});
   $("goHome").addEventListener("click",()=>switchView("home"));
   $("createPlaylist").addEventListener("click",()=>{if(requireLogin())$("playlistDialog").showModal();});
   $("playlistForm").addEventListener("submit",e=>createPlaylist(e).catch(err=>notify(err.message,true)));
@@ -225,12 +260,13 @@ function bindEvents(){
   $("playPlaylist").addEventListener("click",()=>playList(state.activePlaylist?.tracks||[]));
   $("deletePlaylist").addEventListener("click",()=>deletePlaylist().catch(e=>notify(e.message,true)));
   $("playerLike").addEventListener("click",()=>state.current&&toggleLike(state.current.id).catch(e=>notify(e.message,true)));
-  $("togglePlayback").addEventListener("click",()=>{if(!state.current){playList(state.tracks);return;}if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
+  $("togglePlayback").addEventListener("click",()=>{if(!state.current){playList(state.tracks);return;}if(state.current.source==="youtube"){const status=youtubePlayer?.getPlayerState();if(status===YT?.PlayerState.PLAYING)youtubePlayer.pauseVideo();else youtubePlayer?.playVideo();}else if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
   $("nextTrack").addEventListener("click",next);$("previousTrack").addEventListener("click",previous);
   $("shuffleTrack").addEventListener("click",()=>{state.shuffle=!state.shuffle;$("shuffleTrack").classList.toggle("active",state.shuffle);});
   $("repeatTrack").addEventListener("click",()=>{state.repeat=(state.repeat+1)%2;$("repeatTrack").classList.toggle("active",state.repeat===1);});
-  $("volume").addEventListener("input",e=>audio.volume=Number(e.target.value));
-  $("progress").addEventListener("input",e=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(e.target.value)/1000*audio.duration;});
+  $("volume").addEventListener("input",e=>{const value=Number(e.target.value);audio.volume=value;if(state.current?.source==="youtube")youtubePlayer?.setVolume(value*100);});
+  $("progress").addEventListener("input",e=>{const fraction=Number(e.target.value)/1000;if(state.current?.source==="youtube"){const total=youtubePlayer?.getDuration()||0;if(total)youtubePlayer.seekTo(fraction*total,true);}else if(Number.isFinite(audio.duration))audio.currentTime=fraction*audio.duration;});
+  window.setInterval(()=>{if(state.current?.source!=="youtube"||!youtubePlayer)return;const total=youtubePlayer.getDuration()||0,current=youtubePlayer.getCurrentTime()||0;$("progress").value=total?current/total*1000:0;$("elapsed").textContent=duration(current);$("total").textContent=duration(total);},500);
   audio.addEventListener("timeupdate",()=>{const p=audio.duration?audio.currentTime/audio.duration*1000:0;$("progress").value=p;$("elapsed").textContent=duration(audio.currentTime);});
   audio.addEventListener("loadedmetadata",()=>$("total").textContent=duration(audio.duration));
   audio.addEventListener("play",()=>$("togglePlayback").innerHTML='<i class="fa-solid fa-pause"></i>');
@@ -243,6 +279,7 @@ function bindEvents(){
 async function init(){
   try{
     state.client=requireSupabase();audio.volume=.8;
+    loadYouTubeApi().catch(error=>{console.warn("YouTube player API:",error);notify(error.message,true);});
     const {data:{user},error}=await state.client.auth.getUser();if(error)throw error;state.user=user||null;
     renderSidebar();await loadTracks();await loadUserData();makeWave();makeDaily();bindEvents();
     if(state.tracks.length)switchView("home");
