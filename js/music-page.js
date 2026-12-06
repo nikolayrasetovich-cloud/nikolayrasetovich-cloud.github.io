@@ -260,7 +260,7 @@ function bindEvents(){
   $("playPlaylist").addEventListener("click",()=>playList(state.activePlaylist?.tracks||[]));
   $("deletePlaylist").addEventListener("click",()=>deletePlaylist().catch(e=>notify(e.message,true)));
   $("playerLike").addEventListener("click",()=>state.current&&toggleLike(state.current.id).catch(e=>notify(e.message,true)));
-  $("togglePlayback").addEventListener("click",()=>{if(!state.current){playList(state.tracks);return;}if(state.current.source==="youtube"){const status=youtubePlayer?.getPlayerState();if(status===YT?.PlayerState.PLAYING)youtubePlayer.pauseVideo();else youtubePlayer?.playVideo();}else if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
+  $("togglePlayback").addEventListener("click",()=>{if(!state.current){playList(state.tracks);return;}if(state.current.source==="youtube"){const status=youtubePlayer?.getPlayerState();if(status===window.YT?.PlayerState.PLAYING)youtubePlayer.pauseVideo();else youtubePlayer?.playVideo();}else if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
   $("nextTrack").addEventListener("click",next);$("previousTrack").addEventListener("click",previous);
   $("shuffleTrack").addEventListener("click",()=>{state.shuffle=!state.shuffle;$("shuffleTrack").classList.toggle("active",state.shuffle);});
   $("repeatTrack").addEventListener("click",()=>{state.repeat=(state.repeat+1)%2;$("repeatTrack").classList.toggle("active",state.repeat===1);});
