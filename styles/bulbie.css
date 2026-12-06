@@ -223,3 +223,49 @@ body.bulbie-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
 .story-viewer-controls button:disabled{opacity:.35;cursor:not-allowed}
 .story-viewer-controls .story-delete-button{margin-left:auto;background:#a8324b;border-color:#a8324b;color:#fff}
 .stories-error{padding:10px 14px;color:#a33;font-size:12px}
+
+
+/* Polished story viewer */
+.story-viewer{padding:24px}
+.story-viewer-backdrop{background:radial-gradient(ellipse at 50% 30%,#34245dcc 0%,#100d1cf2 68%);backdrop-filter:blur(14px)}
+.story-viewer-dialog{
+  width:min(460px,calc(100vw - 40px));
+  height:min(820px,calc(100dvh - 48px));
+  border:1px solid #ffffff20;border-radius:26px;
+  background:linear-gradient(160deg,#211c31 0%,#100e19 100%);
+  box-shadow:0 32px 100px #0009,0 0 0 1px #ffffff08;
+}
+.story-viewer-top{padding:17px 18px 13px;gap:14px}
+.story-viewer-author{min-width:0;gap:11px}
+.story-author-avatar{
+  display:grid;place-items:center;flex:none;width:40px;height:40px;
+  overflow:hidden;border:2px solid #ffffffaa;border-radius:50%;
+  background:linear-gradient(135deg,#9b75ff,#ed77b1);color:white;
+  font-size:15px;font-weight:800;
+}
+.story-author-avatar img,.story-author-avatar .avatar-image{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:cover;border-radius:50%;
+}
+.story-viewer-author>span{min-width:0}
+.story-viewer-author strong{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;letter-spacing:.1px}
+.story-viewer-author small{font-size:11px;color:#c7c0d7}
+.story-viewer-close{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff12;color:white;font-size:24px;line-height:1;transition:background .2s,transform .2s}
+.story-viewer-close:hover{background:#ffffff25;transform:rotate(90deg)}
+.story-progress{height:3px;margin:0 18px;background:#ffffff30;overflow:hidden}
+.story-progress i{background:linear-gradient(90deg,#a88aff,#f3a5d0);box-shadow:0 0 10px #b69aff88}
+.story-media-wrap{padding:12px 14px 16px}
+.story-viewer-media{max-width:100%;max-height:100%;border-radius:16px;box-shadow:0 14px 40px #0005;background:#090810}
+.story-caption{bottom:22px;left:22px;right:22px;padding:13px 16px;border:1px solid #ffffff24;border-radius:14px;background:#171421bb;backdrop-filter:blur(12px);font-size:13px;line-height:1.5;box-shadow:0 8px 25px #0004}
+.story-viewer-controls{align-items:center;padding:13px 17px 17px;border-top:1px solid #ffffff12;background:#ffffff05}
+.story-viewer-controls button{min-height:38px;border:1px solid #ffffff25;border-radius:12px;padding:9px 15px;background:#ffffff12;color:#fff;font-size:12px;transition:background .2s,border-color .2s,transform .2s}
+.story-viewer-controls button:hover:not(:disabled){background:#ffffff22;border-color:#ffffff55;transform:translateY(-1px)}
+.story-viewer-controls button span{font-size:17px;vertical-align:-1px}
+.story-viewer-controls .story-delete-button{margin-left:auto;background:#a8324b20;border-color:#e66a8066;color:#ffb5c1}
+.story-viewer-controls .story-delete-button:hover{background:#a8324b55!important}
+@media(max-width:600px){
+ .story-viewer{padding:0}
+ .story-viewer-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ .story-viewer-top{padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+ .story-viewer-controls{padding:12px 15px calc(14px + env(safe-area-inset-bottom))}
+}
