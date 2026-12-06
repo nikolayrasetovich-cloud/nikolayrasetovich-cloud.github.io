@@ -356,7 +356,7 @@ async function loadStories() {
   const { data: stories, error } = await supabase.from("bulbie_stories")
     .select("id,user_id,media_url,media_type,caption,created_at,expires_at")
     .gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
-  if (error) { console.warn("Bulbie stories:", error.message); return; }
+  if (error) { console.warn("Bulbie stories:", error.message); row.innerHTML = '<p class="stories-error">Истории временно недоступны. Проверь миграцию Supabase.</p>'; return; }
   const userIds = [...new Set((stories || []).map(x => x.user_id))];
   let profiles = [];
   if (userIds.length) {
@@ -394,7 +394,7 @@ async function uploadStory(file) {
   try {
     const ext=(file.name.split(".").pop()|| (isVideo?"mp4":"jpg")).toLowerCase().replace(/[^a-z0-9]/g,"");
     const path=currentUser.id+"/stories/"+crypto.randomUUID()+"."+ext;
-    const {error:uploadError}=await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type,upsert:false});
+    const {error:uploadError}=await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
     if(uploadError) throw uploadError;
     const mediaUrl=supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
     const caption=(prompt("Подпись к истории (необязательно):")||"").trim().slice(0,180);
@@ -410,21 +410,39 @@ async function openStoryGroup(userId) {
   storyViewerIndex=0;
   await showStory(group,0);
 }
+function closeStoryViewer() {
+  const video=$("storyViewerContent").querySelector("video");
+  if(video){video.pause();video.removeAttribute("src");video.load();}
+  $("storyViewer").hidden=true;
+}
+async function deleteStory(story) {
+  if(!currentUser || story.user_id!==currentUser.id) return toast("Удалить можно только свою историю.");
+  if(!confirm("Удалить эту историю?")) return;
+  const {error}=await supabase.from("bulbie_stories").delete().eq("id",story.id).eq("user_id",currentUser.id);
+  if(error) return toast(error.message||"Не удалось удалить историю.");
+  const marker="/storage/v1/object/public/bulbie-media/",at=story.media_url.indexOf(marker);
+  if(at>=0) {
+    const objectPath=decodeURIComponent(story.media_url.slice(at+marker.length).split("?")[0]);
+    const {error:storageError}=await supabase.storage.from("bulbie-media").remove([objectPath]);
+    if(storageError) console.warn("Story media cleanup:",storageError.message);
+  }
+  toast("История удалена");
+  closeStoryViewer();
+  await loadStories();
+}
 async function showStory(group,index) {
-  if(index<0) { $("storyViewer").hidden=true; return; }
-  if(index>=group.length) { $("storyViewer").hidden=true; return; }
-  const story=group[index], p=story.profile;
+  if(index<0 || index>=group.length) { closeStoryViewer(); return; }
+  const story=group[index],p=story.profile||{display_name:"Пользователь"};
   const media=story.media_type==="video"
-    ? '<video class="story-viewer-media" src="'+escapeHTML(story.media_url)+'" controls autoplay playsinline></video>'
+    ? '<video class="story-viewer-media" src="'+escapeHTML(story.media_url)+'" controls autoplay playsinline preload="metadata"></video>'
     : '<img class="story-viewer-media" src="'+escapeHTML(story.media_url)+'" alt="История пользователя">';
   const time=new Date(story.created_at).toLocaleString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-  $("storyViewerContent").innerHTML='<div class="story-viewer-top"><div class="story-viewer-author">'+avatarHTML(p)+'<span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong><small>'+time+'</small></span></div><button type="button" class="story-viewer-close" id="closeStoryViewer" aria-label="Закрыть">×</button></div><div class="story-progress"><i style="width:'+((index+1)/group.length*100)+'%"></i></div><div class="story-media-wrap">'+media+(story.caption?'<p class="story-caption">'+escapeHTML(story.caption)+'</p>':'')+'</div><div class="story-viewer-controls"><button type="button" id="prevStory">Назад</button><button type="button" id="nextStory">Далее</button>'+(currentUser?.id===story.user_id?'<button type="button" id="deleteStory">Удалить</button>':'')+'</div>';
+  $("storyViewerContent").innerHTML='<div class="story-viewer-top"><div class="story-viewer-author">'+avatarHTML(p)+'<span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong><small>'+time+'</small></span></div><button type="button" class="story-viewer-close" id="closeStoryViewer" aria-label="Закрыть">×</button></div><div class="story-progress"><i style="width:'+((index+1)/group.length*100)+'%"></i></div><div class="story-media-wrap">'+media+(story.caption?'<p class="story-caption">'+escapeHTML(story.caption)+'</p>':'')+'</div><div class="story-viewer-controls"><button type="button" id="prevStory" '+(index===0?'disabled':'')+'>Назад</button><button type="button" id="nextStory">'+(index===group.length-1?'Закрыть':'Далее')+'</button>'+(currentUser?.id===story.user_id?'<button type="button" class="story-delete-button" id="deleteStory">Удалить историю</button>':'')+'</div>';
   $("storyViewer").hidden=false;
-  $("closeStoryViewer").onclick=()=>$("storyViewer").hidden=true;
+  $("closeStoryViewer").onclick=closeStoryViewer;
   $("prevStory").onclick=()=>showStory(group,index-1);
-  $("nextStory").onclick=()=>showStory(group,index+1);
-  const del=$("deleteStory");
-  if(del) del.onclick=async()=>{if(!confirm("Удалить эту историю?"))return;const {error}=await supabase.from("bulbie_stories").delete().eq("id",story.id).eq("user_id",currentUser.id);if(error)toast(error.message);else{toast("История удалена");$("storyViewer").hidden=true;await loadStories();}};
+  $("nextStory").onclick=()=>index===group.length-1?closeStoryViewer():showStory(group,index+1);
+  const del=$("deleteStory");if(del)del.onclick=()=>deleteStory(story);
   if(currentUser && currentUser.id!==story.user_id) {
     const {error}=await supabase.from("bulbie_story_views").upsert({story_id:story.id,viewer_id:currentUser.id},{onConflict:"story_id,viewer_id",ignoreDuplicates:true});
     if(error) console.warn("Story view:",error.message);
@@ -640,8 +658,8 @@ document.querySelectorAll("[data-close-comment]").forEach(el=>el.addEventListene
 document.querySelectorAll("[data-close-media]").forEach(el=>el.addEventListener("click",closeMediaViewer));
 $("commentForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser)return openAuth();const body=$("commentText").value.trim(),postId=activeCommentPostId;if(!body||!postId)return;const submit=$("commentForm").querySelector('button[type="submit"]');submit.disabled=true;$("commentFormMessage").textContent="Отправляем…";const {error}=await supabase.from("bulbie_comments").insert({post_id:postId,user_id:currentUser.id,body});if(error){$("commentFormMessage").textContent=error.message;submit.disabled=false;return;}await loadFeed();$("commentText").value="";await openCommentModal(postId);$("commentFormMessage").textContent="Комментарий опубликован";submit.disabled=false;});
 $("storyInfo").addEventListener("click", () => toast("Фото и видео доступны 24 часа. Просмотр отмечается автоматически."));
-$("storyViewerBackdrop").addEventListener("click", () => { $("storyViewer").hidden = true; });
-document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); if(event.key==="Escape"&&!$("mediaViewer").hidden)closeMediaViewer(); });
+$("storyViewerBackdrop").addEventListener("click", closeStoryViewer);
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) closeStoryViewer(); if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); if(event.key==="Escape"&&!$("mediaViewer").hidden)closeMediaViewer(); });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
 $("savedPostsLink").addEventListener("click",event=>{event.preventDefault();feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
