@@ -1,4 +1,5 @@
 import { supabase } from "/js/supabase.js";
+import { BULBIE_VAPID_PUBLIC_KEY } from "/js/config.js";
 
 const $ = id => document.getElementById(id);
 const icon = name => `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
@@ -19,6 +20,65 @@ let notificationsCache = [];
 let conversationsCache = [];
 let toastTimer;
 
+function urlBase64ToUint8Array(value) {
+  const padding = "=".repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+async function registerBulbieServiceWorker() {
+  if (!("serviceWorker" in navigator)) return null;
+  try { return await navigator.serviceWorker.register("/sw.js", {scope:"/"}); }
+  catch (error) { console.warn("Bulbie service worker:", error); return null; }
+}
+async function updatePushButton() {
+  const button = $("pushNotificationsButton");
+  if (!button) return;
+  if (!currentUser) { button.textContent = "♧ Push"; button.disabled = true; button.title = "Войди, чтобы включить push"; return; }
+  button.disabled = false;
+  if (!("PushManager" in window) || !("Notification" in window) || !BULBIE_VAPID_PUBLIC_KEY) {
+    button.textContent = "♧ Push"; button.title = "Push пока не настроен на сервере"; return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    const sub = reg && await reg.pushManager.getSubscription();
+    button.textContent = sub ? "✓ Push включён" : "♧ Включить push";
+    button.classList.toggle("push-enabled", !!sub);
+    button.title = sub ? "Нажми, чтобы отключить push на этом устройстве" : "Включить уведомления на этом устройстве";
+  } catch { button.textContent = "♧ Включить push"; }
+}
+async function enablePushNotifications() {
+  if (!currentUser) return openAuth();
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    toast("Этот браузер не поддерживает push-уведомления."); return;
+  }
+  if (!BULBIE_VAPID_PUBLIC_KEY) {
+    toast("Push почти готов: сначала добавь VAPID-ключ в js/config.js."); return;
+  }
+  const button = $("pushNotificationsButton");
+  button.disabled = true;
+  try {
+    const reg = await registerBulbieServiceWorker();
+    if (!reg) throw new Error("Не удалось запустить сервис уведомлений.");
+    let subscription = await reg.pushManager.getSubscription();
+    if (subscription) {
+      await subscription.unsubscribe();
+      const {error} = await supabase.from("bulbie_push_subscriptions").delete().eq("endpoint", subscription.endpoint);
+      if (error) throw error;
+      toast("Push отключён на этом устройстве.");
+    } else {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("Разреши уведомления в настройках браузера.");
+      subscription = await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(BULBIE_VAPID_PUBLIC_KEY)});
+      const {error} = await supabase.from("bulbie_push_subscriptions").upsert({
+        user_id:currentUser.id, endpoint:subscription.endpoint, subscription:subscription.toJSON(), updated_at:new Date().toISOString()
+      },{onConflict:"endpoint"});
+      if (error) { await subscription.unsubscribe(); throw error; }
+      toast("Готово! Push-уведомления включены на этом устройстве.");
+    }
+  } catch (error) { console.error("Bulbie push:",error); toast(error.message || "Не удалось настроить push."); }
+  finally { button.disabled = false; await updatePushButton(); }
+}
 function toast(message) {
   const el = $("toast");
   if (!el) return;
@@ -72,6 +132,7 @@ function updateAuthUI() {
   $("currentWelcomeName").textContent = name;
   $("composerAvatar").innerHTML = avatarHTML(profile);
   setComposerEnabled(!!currentUser);
+  updatePushButton();
 }
 async function loadCurrentProfile() {
   currentProfile = null;
@@ -451,6 +512,7 @@ async function showStory(group,index) {
 }
 
 async function refreshSession() {
+  registerBulbieServiceWorker();
   if (!supabase) { updateAuthUI(); return; }
   const { data, error } = await supabase.auth.getSession();
   if (error) console.error(error);
@@ -475,6 +537,8 @@ async function ensureProfile(user, displayName) {
   if (error) console.warn("Bulbie profile will be created by database trigger:", error.message);
 }
 
+$("pushNotificationsButton").addEventListener("click", enablePushNotifications);
+registerBulbieServiceWorker();
 $("authTrigger").addEventListener("click", async () => {
   if (!currentUser) return openAuth();
   const { error } = await supabase.auth.signOut();
