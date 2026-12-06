@@ -89,6 +89,7 @@ async function publishClip(){
 }
 async function loadClips(){
   const feed=$("clipsFeed");if(!feed||!supabase)return;
+  if(clipsObserver){clipsObserver.disconnect();clipsObserver=null;}clipViewIds=new Set();
   feed.innerHTML='<div class="clips-empty card">Загружаем видео…</div>';
   let query=supabase.from("bulbie_clips").select("id,user_id,video_url,caption,duration_seconds,views_count,created_at");
   if(clipsSort==="following"){
@@ -101,7 +102,6 @@ async function loadClips(){
   }
   const {data:clips,error}=await query.order("created_at",{ascending:false}).limit(40);
   if(error){feed.innerHTML='<div class="clips-empty card">Не удалось загрузить Clips. Проверь миграцию supabase/bulbie-clips.sql.</div>';console.error("Bulbie Clips:",error);return;}
-  clipViewIds=new Set();
   if(!clips?.length){feed.innerHTML='<div class="clips-empty card"><strong>Пока нет Clips</strong><p>Стань первым автором короткого видео.</p><button type="button" class="primary-button" data-create-first-clip>Создать первый Clip</button></div>';return;}
   const ids=[...new Set(clips.map(x=>x.user_id))];
   const {data:profiles,error:profileError}=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",ids);
