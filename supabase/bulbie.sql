@@ -138,3 +138,35 @@ drop policy if exists "Users update own Bulbie images" on storage.objects;
 create policy "Users update own Bulbie images" on storage.objects for update to authenticated using (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text) with check (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text);
 drop policy if exists "Users delete own Bulbie images" on storage.objects;
 create policy "Users delete own Bulbie images" on storage.objects for delete to authenticated using (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text);
+
+
+-- BULBIE DIRECT MESSAGES
+create table if not exists public.bulbie_messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(trim(body)) between 1 and 2000),
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  constraint bulbie_messages_no_self check (sender_id <> recipient_id)
+);
+create index if not exists bulbie_messages_sender_created_idx on public.bulbie_messages(sender_id,created_at desc);
+create index if not exists bulbie_messages_recipient_created_idx on public.bulbie_messages(recipient_id,created_at desc);
+alter table public.bulbie_messages enable row level security;
+drop policy if exists "Participants read Bulbie messages" on public.bulbie_messages;
+create policy "Participants read Bulbie messages" on public.bulbie_messages for select to authenticated
+using (auth.uid() = sender_id or auth.uid() = recipient_id);
+drop policy if exists "Users send Bulbie messages" on public.bulbie_messages;
+create policy "Users send Bulbie messages" on public.bulbie_messages for insert to authenticated
+with check (auth.uid() = sender_id and sender_id <> recipient_id);
+drop policy if exists "Recipients mark Bulbie messages read" on public.bulbie_messages;
+create policy "Recipients mark Bulbie messages read" on public.bulbie_messages for update to authenticated
+using (auth.uid() = recipient_id)
+with check (auth.uid() = recipient_id);
+grant select,insert,update on public.bulbie_messages to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='bulbie_messages') then
+    alter publication supabase_realtime add table public.bulbie_messages;
+  end if;
+end $$;
