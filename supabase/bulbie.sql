@@ -199,34 +199,35 @@ as $$
 declare
   target_user uuid;
   source_uuid uuid;
+  actor_uuid uuid;
   kind text;
 begin
   if tg_table_name = 'bulbie_likes' then
     select user_id into target_user from public.bulbie_posts where id = new.post_id;
     source_uuid := new.post_id;
+    actor_uuid := new.user_id;
     kind := 'like';
   elsif tg_table_name = 'bulbie_comments' then
     select user_id into target_user from public.bulbie_posts where id = new.post_id;
     source_uuid := new.post_id;
+    actor_uuid := new.user_id;
     kind := 'comment';
   elsif tg_table_name = 'bulbie_follows' then
     target_user := new.following_id;
     source_uuid := new.follower_id;
+    actor_uuid := new.follower_id;
     kind := 'follow';
   elsif tg_table_name = 'bulbie_messages' then
     target_user := new.recipient_id;
     source_uuid := new.id;
+    actor_uuid := new.sender_id;
     kind := 'message';
   else
     return new;
   end if;
-  if target_user is not null and target_user <> new.user_id then
+  if target_user is not null and actor_uuid is not null and target_user <> actor_uuid then
     insert into public.bulbie_notifications(recipient_id,actor_id,notification_type,source_id)
-    values (target_user,
-      case when tg_table_name='bulbie_follows' then new.follower_id
-           when tg_table_name='bulbie_messages' then new.sender_id
-           else new.user_id end,
-      kind,source_uuid);
+    values (target_user,actor_uuid,kind,source_uuid);
   end if;
   return new;
 end;
