@@ -598,3 +598,16 @@ body.bulbie-body[data-theme="dark"] .main-nav{background:var(--surface);border-c
 
 /* Keep the messaging overlay truly hidden until opened. */
 .messages-modal[hidden]{display:none!important}
+
+/* Circular avatar system across the whole interface. */
+.avatar{border-radius:50%!important;overflow:hidden;aspect-ratio:1/1}
+.avatar-image{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%!important}
+.avatar-top,.avatar-large,.profile-modal-avatar,.search-result .avatar,.conversation-item .avatar,.story-avatar,.story-author-avatar{border-radius:50%!important;overflow:hidden}
+.avatar-crop-panel{display:grid;gap:10px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+.avatar-crop-panel[hidden]{display:none}
+.avatar-crop-panel>p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.avatar-crop-panel>p strong{display:block;color:var(--ink);font-size:13px}
+.avatar-crop-frame{position:relative;width:min(220px,70vw);aspect-ratio:1/1;margin:4px auto;overflow:hidden;border-radius:50%;background:#211c32;border:3px solid var(--purple);box-shadow:0 0 0 5px var(--soft)}
+.avatar-crop-frame img{position:absolute;max-width:none;object-fit:fill;transform:translate(-50%,-50%);user-select:none;pointer-events:none}
+.avatar-crop-panel label{display:grid;gap:5px;font-size:12px;font-weight:650;color:var(--ink)}
+.avatar-crop-panel input[type=range]{width:100%;accent-color:var(--purple)}
