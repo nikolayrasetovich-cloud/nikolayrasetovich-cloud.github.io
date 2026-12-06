@@ -16,6 +16,7 @@ let activeChatUser = null;
 let messageChannel = null;
 let notificationChannel = null;
 let notificationsCache = [];
+let notificationFilter = "all";
 let conversationsCache = [];
 let toastTimer;
 
@@ -404,9 +405,18 @@ async function loadNotifications() {
 }
 function renderNotifications() {
   const box=$("notificationsList");box.replaceChildren();
-  if(!notificationsCache.length){box.innerHTML='<p class="messages-empty">Пока тихо. Здесь появятся лайки, комментарии, подписки и новые сообщения.</p>';return;}
-  const labels={like:"оценил(а) твою публикацию",comment:"оставил(а) комментарий",follow:"подписался(ась) на тебя",message:"отправил(а) тебе сообщение"};
-  notificationsCache.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="notification-item"+(n.read_at?"":" unread");b.dataset.notification=n.id;b.dataset.actor=n.actor_id;b.dataset.kind=n.notification_type;b.dataset.source=n.source_id||"";
+  const unreadCount=notificationsCache.filter(x=>!x.read_at).length;
+  document.querySelectorAll("[data-notification-filter]").forEach(button=>{
+    const active=button.dataset.notificationFilter===notificationFilter;
+    button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+  });
+  const visible=notificationFilter==="unread"?notificationsCache.filter(x=>!x.read_at):notificationsCache;
+  if(!visible.length){
+    const message=notificationsCache.length?"Непрочитанных уведомлений нет.":"Пока тихо. Здесь появятся реакции, комментарии, подписки и новые сообщения.";
+    box.innerHTML='<p class="messages-empty">'+message+'</p>';return;
+  }
+  const labels={like:"поставил(а) реакцию на твою публикацию",comment:"оставил(а) комментарий",follow:"подписался(ась) на тебя",message:"отправил(а) тебе сообщение"};
+  visible.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="notification-item"+(n.read_at?"":" unread");b.dataset.notification=n.id;b.dataset.actor=n.actor_id;b.dataset.kind=n.notification_type;b.dataset.source=n.source_id||"";
     const av=document.createElement("span");av.className="avatar";av.innerHTML=avatarHTML(n.actor);
     const copy=document.createElement("span");copy.className="notification-copy";const title=document.createElement("strong");title.textContent=n.actor.display_name||"Пользователь";const desc=document.createElement("span");desc.textContent=labels[n.notification_type]||"взаимодействовал(а) с тобой";const time=document.createElement("time");time.textContent=new Date(n.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});copy.append(title,desc,time);
     const dot=document.createElement("i");dot.className="notification-dot";b.append(av,copy,dot);b.addEventListener("click",()=>openNotification(n));box.append(b);
@@ -666,6 +676,9 @@ document.querySelectorAll("[data-close-friends]").forEach(el => el.addEventListe
 $("openNotifications").addEventListener("click",async()=>{if(!currentUser)return openAuth();$("notificationsModal").hidden=false;await loadNotifications();});
 document.querySelectorAll("[data-close-notifications]").forEach(x=>x.addEventListener("click",()=> $("notificationsModal").hidden=true));
 $("markAllNotifications").addEventListener("click",markAllNotificationsRead);
+document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{
+  notificationFilter=button.dataset.notificationFilter;renderNotifications();
+}));
 $("openMessages").addEventListener("click",e=>{e.preventDefault();openMessages();});
 document.querySelectorAll("[data-close-messages]").forEach(el=>el.addEventListener("click",closeMessages));
 $("messageSearch").addEventListener("input",renderConversationList);
