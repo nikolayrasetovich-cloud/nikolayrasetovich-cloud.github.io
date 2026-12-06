@@ -686,3 +686,16 @@ body[data-theme="dark"] .chat-call-button{background:#2b2540;border-color:#49405
 .call-join-button{margin-left:8px;padding:5px 10px;border:0;border-radius:8px;background:var(--purple);color:white;cursor:pointer;font:inherit}
 body.call-open{overflow:hidden}
 @media(max-width:680px){.bulbie-call-modal{padding:0}.bulbie-call-window{width:100%;height:100dvh;border:0;border-radius:0}.bulbie-call-toolbar{padding-top:env(safe-area-inset-top);height:calc(52px + env(safe-area-inset-top));flex-basis:calc(52px + env(safe-area-inset-top))}}
+
+
+/* Native Bulbie WebRTC call stage */
+.bulbie-call-window{min-height:0}
+#bulbieCallStatus{margin-left:auto;margin-right:14px;color:#c9c1d9;font-size:12px;font-weight:500}
+.bulbie-call-stage{position:relative;display:grid;place-items:center;flex:1;min-height:0;background:#09080d;overflow:hidden}
+#bulbieRemoteVideo{width:100%;height:100%;object-fit:contain;background:#09080d}
+#bulbieLocalVideo{position:absolute;right:18px;bottom:18px;width:min(24%,220px);max-height:30%;aspect-ratio:4/3;object-fit:cover;border:2px solid rgba(255,255,255,.7);border-radius:14px;background:#201c2b}
+.bulbie-call-controls{display:flex;justify-content:center;gap:12px;padding:14px;background:#1c1926}
+.bulbie-call-controls button{border:0;border-radius:12px;padding:11px 18px;background:#393346;color:#fff;font:inherit;cursor:pointer}
+.bulbie-call-controls #endBulbieCall{background:#c93650}
+#bulbieCallModal[hidden]{display:none!important}
+@media(max-width:680px){#bulbieCallStatus{font-size:10px;margin-right:8px}.bulbie-call-controls{padding:12px 8px calc(12px + env(safe-area-inset-bottom));gap:7px}.bulbie-call-controls button{padding:11px 12px;font-size:12px}#bulbieLocalVideo{right:10px;bottom:10px;width:32%}}
