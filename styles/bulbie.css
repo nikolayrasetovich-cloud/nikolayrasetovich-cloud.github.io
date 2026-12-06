@@ -674,3 +674,15 @@ body.bulbie-body[data-theme="dark"] .voice-record-button{background:#302b43;bord
 @media(max-width:680px){.chat-call-button{width:34px;height:34px}.chat-header{padding:12px}.chat-typing-status{padding:0 14px}}
 body[data-theme="dark"] .presence-avatar::after{border-color:#211d32}
 body[data-theme="dark"] .chat-call-button{background:#2b2540;border-color:#49405f;color:#c5b6ff}
+
+/* In-app call window */
+.bulbie-call-modal{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px}
+.bulbie-call-modal[hidden]{display:none!important}
+.bulbie-call-backdrop{position:absolute;inset:0;background:rgba(12,9,24,.82);backdrop-filter:blur(7px)}
+.bulbie-call-window{position:relative;display:flex;flex-direction:column;width:min(1100px,96vw);height:min(760px,92dvh);background:#100e18;border:1px solid rgba(255,255,255,.16);border-radius:20px;overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.4)}
+.bulbie-call-toolbar{height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#fff;background:#1c1926}
+.bulbie-call-toolbar button{width:34px;height:34px;border:0;border-radius:10px;background:#3a3447;color:#fff;font-size:17px;cursor:pointer}
+#bulbieCallFrame{display:block;width:100%;height:100%;flex:1;border:0;background:#100e18}
+.call-join-button{margin-left:8px;padding:5px 10px;border:0;border-radius:8px;background:var(--purple);color:white;cursor:pointer;font:inherit}
+body.call-open{overflow:hidden}
+@media(max-width:680px){.bulbie-call-modal{padding:0}.bulbie-call-window{width:100%;height:100dvh;border:0;border-radius:0}.bulbie-call-toolbar{padding-top:env(safe-area-inset-top);height:calc(52px + env(safe-area-inset-top));flex-basis:calc(52px + env(safe-area-inset-top))}}
