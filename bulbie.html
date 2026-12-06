@@ -154,11 +154,12 @@
   <section class="bulbie-call-modal" id="bulbieCallModal" hidden role="dialog" aria-modal="true" aria-label="Звонок">
     <div class="bulbie-call-backdrop" data-close-call></div>
     <div class="bulbie-call-window">
-      <header class="bulbie-call-toolbar"><strong id="bulbieCallTitle">Звонок</strong><button type="button" id="closeBulbieCall" aria-label="Завершить звонок">✕</button></header>
-      <iframe id="bulbieCallFrame" title="Аудио- и видеозвонок" allow="camera; microphone; autoplay; fullscreen; display-capture; speaker-selection" referrerpolicy="no-referrer" allowfullscreen></iframe>
+      <header class="bulbie-call-toolbar"><strong id="bulbieCallTitle">Звонок</strong><span id="bulbieCallStatus" role="status">Подготовка звонка…</span><button type="button" id="closeBulbieCall" aria-label="Завершить звонок">✕</button></header>
+      <div class="bulbie-call-stage"><video id="bulbieRemoteVideo" autoplay playsinline></video><video id="bulbieLocalVideo" autoplay muted playsinline></video></div>
+      <footer class="bulbie-call-controls"><button type="button" id="toggleCallMic">Микрофон</button><button type="button" id="toggleCallCamera">Камера</button><button type="button" id="endBulbieCall">Завершить</button></footer>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=41"></script>
+  <script type="module" src="/js/bulbie.js?v=42"></script>
 </body>
 </html>
