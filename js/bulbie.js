@@ -376,9 +376,10 @@ async function loadStories() {
     const p=g.profile, label=escapeHTML(p.display_name || p.username || "Пользователь");
     return '<button class="story live-story" type="button" data-story-user="'+id+'"><span class="story-ring story-live-ring"><b class="story-avatar">'+avatarHTML(p)+'</b></span><span>'+label+'</span></button>';
   }).join("");
-  const mine = own ? '<button class="story live-story" type="button" data-story-user="'+currentUser.id+'"><span class="story-ring story-live-ring"><b class="story-avatar">'+avatarHTML(own.profile)+'</b></span><span>Ваша история</span></button>' : ownButton;
-  row.innerHTML = mine + others;
-  $("addStory").addEventListener("click", chooseStoryFile);
+  const ownStoryButton = own ? '<button class="story live-story" type="button" data-story-user="'+currentUser.id+'"><span class="story-ring story-live-ring"><b class="story-avatar">'+avatarHTML(own.profile)+'</b></span><span>Ваша история</span></button>' : "";
+  row.innerHTML = ownStoryButton + ownButton + others;
+  const addStoryButton = $("addStory");
+  if (addStoryButton) addStoryButton.addEventListener("click", chooseStoryFile);
   row.querySelectorAll("[data-story-user]").forEach(btn=>btn.addEventListener("click",()=>openStoryGroup(btn.dataset.storyUser)));
 }
 function chooseStoryFile() {
