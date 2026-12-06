@@ -155,13 +155,23 @@ async function loadFeed() {
   }
   const ids = posts.map(post => post.user_id);
   const postIds = posts.map(post => post.id);
-  const [{ data: profiles }, { data: likes }, { data: comments }, { data: saved }, { data: reactions }] = await Promise.all([
+  const [
+    { data: profiles, error: profilesError },
+    { data: reactions, error: reactionsError },
+    { data: comments, error: commentsError },
+    { data: saved, error: savedError }
+  ] = await Promise.all([
     supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id", ids),
-    supabase.from("bulbie_likes").select("post_id,user_id").in("post_id", postIds),
     supabase.from("bulbie_reactions").select("post_id,user_id,reaction").in("post_id", postIds),
     supabase.from("bulbie_comments").select("id,post_id,user_id,body,created_at").in("post_id", postIds),
-    currentUser ? supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id).in("post_id",postIds) : Promise.resolve({data:[]})
+    currentUser ? supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id).in("post_id",postIds) : Promise.resolve({data:[],error:null})
   ]);
+  const feedDataError = profilesError || reactionsError || commentsError || savedError;
+  if (feedDataError) {
+    console.error("Bulbie post details:", feedDataError);
+    toast("Не удалось загрузить реакции или комментарии: " + feedDataError.message);
+    return;
+  }
   const commenterIds=[...new Set((comments||[]).map(x=>x.user_id))];
   const commenterResult=commenterIds.length?await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",commenterIds):{data:[]};
   savedPostIds=new Set((saved||[]).map(x=>x.post_id));
