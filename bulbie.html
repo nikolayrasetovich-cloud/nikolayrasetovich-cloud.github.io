@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=37">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=38">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -50,7 +50,8 @@
     <aside class="left-sidebar">
       <div class="profile-mini"><div class="avatar avatar-large" id="currentMiniAvatar">?</div><div class="mini-identity"><strong id="currentMiniName">Гость</strong><span id="currentMiniUsername">@guest</span></div><span class="online-dot"></span></div>
       <nav class="main-nav" aria-label="Основная навигация">
-        <a class="nav-item active" href="#feed"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"></use></svg> Лента</a>
+        <a class="nav-item active" href="#feed" id="openFeed"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"></use></svg> Лента</a>
+        <a class="nav-item" href="#clips" id="openClips"><span class="clips-nav-icon">▶</span> Clips</a>
         <a class="nav-item" href="#discover" id="openDiscover"><svg class="ui-icon" aria-hidden="true"><use href="#i-compass"></use></svg> Интересное</a>
         <a class="nav-item" href="#friends" id="openFriends"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"></use></svg> Друзья</a>
         <a class="nav-item" href="#messages" id="openMessages"><svg class="ui-icon" aria-hidden="true"><use href="#i-message"></use></svg> Сообщения <i class="nav-count" id="unreadCount" hidden>0</i></a>
@@ -78,7 +79,23 @@
       <div class="feed-toolbar"><h2 id="feedHeading">Лента</h2><div class="feed-tabs"><button class="feed-tab active" data-filter="all">Для вас</button><button class="feed-tab" data-filter="following">Подписки</button></div></div>
       <div id="posts" class="posts-list"></div>
     </section>
-
+    <section class="clips-column" id="clips" hidden aria-label="Bulbie Clips">
+      <header class="clips-heading">
+        <div><p class="eyebrow">BULBIE ORIGINALS</p><h2>Clips <span>✦</span></h2><p>Моменты, которые хочется пересматривать.</p></div>
+        <button type="button" class="clips-upload-trigger" id="uploadClipButton">＋ Создать Clip</button>
+      </header>
+      <div class="clips-upload-panel card" id="clipsUploadPanel" hidden>
+        <div class="clips-upload-top"><strong>Новый Clip</strong><button type="button" id="cancelClipUpload" aria-label="Отменить">×</button></div>
+        <label class="clips-file-pick" for="clipFileInput">＋ Выбрать видео <small>MP4 или WebM · до 200 МБ · до 3 минут</small></label>
+        <input id="clipFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+        <video id="clipUploadPreview" class="clip-upload-preview" controls playsinline hidden></video>
+        <label class="clips-caption-label" for="clipCaption">Подпись и хэштеги</label>
+        <textarea id="clipCaption" rows="3" maxlength="500" placeholder="Добавь описание и #хэштеги…"></textarea>
+        <div class="clips-upload-footer"><span id="clipUploadStatus">Будь ярким. Будь собой.</span><button type="button" class="primary-button" id="publishClipButton" disabled>Опубликовать Clip</button></div>
+      </div>
+      <div class="clips-feed-toolbar"><div><strong>Твоя видеолента</strong><span>Вертикально. Без остановки.</span></div><div class="clips-sort"><button type="button" class="active" data-clips-sort="latest">Новые</button><button type="button" data-clips-sort="following">Подписки</button></div></div>
+      <div class="clips-feed" id="clipsFeed"><div class="clips-empty card">Загружаем Clips…</div></div>
+    </section>
     </main>
   <section class="auth-modal" id="authModal" hidden aria-modal="true" role="dialog" aria-labelledby="authTitle">
     <div class="auth-backdrop" data-close-auth></div>
@@ -160,6 +177,6 @@
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=42"></script>
+  <script type="module" src="/js/bulbie.js?v=43"></script>
 </body>
 </html>
