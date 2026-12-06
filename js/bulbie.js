@@ -521,8 +521,10 @@ $("photoInput").addEventListener("change", () => {
   const file = $("photoInput").files?.[0];
   if (!file) { selectedImage = null; return; }
   const ext=(file.name.split(".").pop()||"").toLowerCase();
-  if (!(file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext)) || file.size > 50 * 1024 * 1024) {
-    toast("Нужно изображение до 50 МБ.");
+  const isVideo=file.type.startsWith("video/") || /^(mp4|webm|mov|m4v|avi|mkv|mpeg|mpg|3gp|ogv|wmv|flv)$/.test(ext);
+  const isImage=file.type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif|avif|svg|jxl)$/.test(ext);
+  if ((!isImage && !isVideo) || file.size > (isVideo ? 200 : 50) * 1024 * 1024) {
+    toast(isVideo ? "Видео должно быть до 200 МБ." : "Фото должно быть до 50 МБ.");
     $("photoInput").value = "";
     return;
   }
