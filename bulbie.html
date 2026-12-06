@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=7">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=8">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -42,7 +42,7 @@
 
   <main class="bulbie-layout">
     <aside class="left-sidebar">
-      <div class="profile-mini"><div class="avatar avatar-large">N</div><div><strong>Николай</strong><span>@nikolay</span></div><span class="online-dot"></span></div>
+      <div class="profile-mini"><div class="avatar avatar-large" id="currentMiniAvatar">?</div><div class="mini-identity"><strong id="currentMiniName">Гость</strong><span id="currentMiniUsername">@guest</span></div><span class="online-dot"></span></div>
       <nav class="main-nav" aria-label="Основная навигация">
         <a class="nav-item active" href="#feed"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"></use></svg> Лента</a>
         <a class="nav-item" href="#discover"><svg class="ui-icon" aria-hidden="true"><use href="#i-compass"></use></svg> Интересное</a>
@@ -55,48 +55,24 @@
     </aside>
 
     <section class="feed-column" id="feed">
-      <div class="welcome-row"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1>Привет, Николай <svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></h1><p class="muted">Что нового происходит в твоём мире?</p></div><div class="date-pill">● Онлайн</div></div>
+      <div class="welcome-row"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1 id="welcomeTitle">Привет, <span id="currentWelcomeName">Гость</span> <svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></h1><p class="muted">Что нового происходит в твоём мире?</p></div><div class="date-pill">● Онлайн</div></div>
       <div class="stories-panel">
         <div class="section-line"><h2>Истории</h2><button class="text-button" id="storyInfo">Как это работает?</button></div>
         <div class="stories-row" id="storiesRow"><button class="story add-story" id="addStory" type="button"><span class="story-ring"><b><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"></use></svg></b></span><span>Ваша история</span></button></div>
       </div>
 
       <form class="composer card" id="postForm">
-        <div class="composer-top"><div class="avatar">N</div><label class="composer-input"><span class="sr-only">Текст публикации</span><textarea id="postText" rows="2" maxlength="500" placeholder="Поделись чем-нибудь хорошим..."></textarea></label></div>
+        <div class="composer-top"><div class="avatar" id="composerAvatar">?</div><label class="composer-input"><span class="sr-only">Текст публикации</span><textarea id="postText" rows="2" maxlength="500" placeholder="Поделись чем-нибудь хорошим..."></textarea></label></div>
         <div class="composer-bottom"><div class="composer-tools"><button type="button" class="tool-button" id="photoButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-image"></use></svg> <span>Фото</span></button><button type="button" class="tool-button" id="feelingButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-smile"></use></svg> <span>Настроение</span></button></div><button class="primary-button" type="submit">Опубликовать <svg class="ui-icon" aria-hidden="true"><use href="#i-send"></use></svg></button></div>
         <input id="photoInput" type="file" accept="image/*" hidden>
         <p class="composer-hint" id="composerHint" aria-live="polite"></p>
       </form>
 
       <div class="feed-toolbar"><h2 id="feedHeading">Лента</h2><div class="feed-tabs"><button class="feed-tab active" data-filter="all">Для вас</button><button class="feed-tab" data-filter="following">Подписки</button></div></div>
-      <div id="posts" class="posts-list">
-        <article class="post-card card">
-          <div class="post-head"><div class="avatar avatar-a">A</div><div class="post-author"><strong>Александр К.</strong><span>@alexk · 18 мин. назад</span></div><button class="more-button" aria-label="Ещё">•••</button></div>
-          <p class="post-copy">Иногда лучший план на день — просто выйти на улицу, вдохнуть свежий воздух и заметить что-то красивое вокруг. Хорошего всем дня! ☀️</p>
-          <div class="post-image image-sun"><span>MAKE TODAY<br>MATTER.</span><small>little moments, big memories</small></div>
-          <div class="post-stats"><span>♡ 24 отметки</span><span>8 комментариев</span></div>
-          <div class="post-actions"><button class="like-button">♡ <span>Нравится</span></button><button class="comment-button">▢ <span>Комментировать</span></button><button class="share-button">↗ <span>Поделиться</span></button></div>
-        </article>
-        <article class="post-card card">
-          <div class="post-head"><div class="avatar avatar-b">М</div><div class="post-author"><strong>Мария Л.</strong><span>@maria · 1 ч. назад</span></div><button class="more-button" aria-label="Ещё">•••</button></div>
-          <p class="post-copy">Маленькое напоминание: не обязательно успевать всё. Иногда достаточно сделать один небольшой шаг 💜</p>
-          <div class="post-stats"><span>♡ 16 отметок</span><span>3 комментария</span></div>
-          <div class="post-actions"><button class="like-button">♡ <span>Нравится</span></button><button class="comment-button">▢ <span>Комментировать</span></button><button class="share-button">↗ <span>Поделиться</span></button></div>
-        </article>
-      </div>
-      <p class="demo-disclaimer">Лента и профили загружаются из Bulbie. Войди, чтобы публиковать и подписываться.</p>
+      <div id="posts" class="posts-list"></div>
     </section>
 
-    <aside class="right-sidebar">
-      <section class="side-card trends-card"><div class="section-line"><h2>Сейчас обсуждают</h2><span class="spark"><svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></span></div><a class="trend" href="#trend"><span>#</span><div><strong>#ДоброеУтро</strong><small>1,2 тыс. публикаций</small></div></a><a class="trend" href="#trend"><span>#</span><div><strong>#МойДень</strong><small>846 публикаций</small></div></a><a class="trend" href="#trend"><span>#</span><div><strong>#Вдохновение</strong><small>532 публикации</small></div></a><a class="see-more" href="#discover">Больше тем <svg class="ui-icon" aria-hidden="true"><use href="#i-external"></use></svg></a></section>
-      <section class="side-card suggestions" id="friends"><div class="section-line"><h2>Кого добавить</h2><a href="#friends">Все</a></div>
-        <div class="suggestion"><div class="avatar avatar-c">Д</div><div class="suggestion-info"><strong>Дмитрий С.</strong><small>3 общих друга</small></div><button class="follow-button" aria-label="Подписаться на Дмитрия"><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
-        <div class="suggestion"><div class="avatar avatar-d">Е</div><div class="suggestion-info"><strong>Екатерина</strong><small>2 общих друга</small></div><button class="follow-button" aria-label="Подписаться на Екатерину">＋</button></div>
-        <div class="suggestion"><div class="avatar avatar-e">И</div><div class="suggestion-info"><strong>Илья М.</strong><small>Новый участник</small></div><button class="follow-button" aria-label="Подписаться на Илью">＋</button></div>
-      </section>
-      <div class="right-footer"><a href="#about">О Bulbie</a><a href="#privacy">Конфиденциальность</a><span>© 2026 Bulbie</span></div>
-    </aside>
-  </main>
+    </main>
   <section class="auth-modal" id="authModal" hidden aria-modal="true" role="dialog" aria-labelledby="authTitle">
     <div class="auth-backdrop" data-close-auth></div>
     <div class="auth-dialog">
@@ -143,6 +119,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=8"></script>
+  <script type="module" src="/js/bulbie.js?v=9"></script>
 </body>
 </html>
