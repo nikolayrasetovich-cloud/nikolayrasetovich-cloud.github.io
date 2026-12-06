@@ -7,7 +7,7 @@
   <title>T-MUSIC — твоя музыка</title>
   <link rel="icon" href="/images/logo.png" type="image/png">
   <link rel="stylesheet" href="/styles/style.css">
-  <link rel="stylesheet" href="/styles/music.css?v=tmusic-audius-3">
+  <link rel="stylesheet" href="/styles/music.css?v=tmusic-youtube-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -54,6 +54,7 @@
         <button id="authButton" class="account-button"><i class="fa-regular fa-user"></i><span>Войти</span></button>
       </div>
 
+      <section id="youtubePlayerStage" class="youtube-player-stage" hidden aria-label="YouTube-плеер"><div id="youtubePlayerHost"></div></section>
       <div id="notice" class="music-notice" role="status" aria-live="polite"></div>
 
       <section id="homeView" class="music-view">
@@ -65,16 +66,16 @@
         <section class="music-section"><div class="section-head"><div><span class="section-kicker">КАЖДЫЙ ДЕНЬ НОВОЕ</span><h2>Плейлист дня</h2></div><button class="text-action" data-go="daily">Слушать <i class="fa-solid fa-arrow-right"></i></button></div><div id="dailyHero" class="daily-hero"><div class="daily-art"><i class="fa-solid fa-calendar-day"></i></div><div><span class="section-kicker">T-MUSIC DAILY</span><h3>Твой день. Твой саундтрек.</h3><p>Ежедневная подборка из доступного каталога, обновляется каждый день.</p><button id="playDaily" class="round-play"><i class="fa-solid fa-play"></i> Слушать микс</button></div></div></section>
       </section>
 
-      <section id="searchView" class="music-view" hidden><div class="page-heading"><span class="section-kicker">ОТКРЫВАЙ НОВОЕ</span><h1>Поиск</h1><p>Ищи по названию, исполнителю или жанру в открытом каталоге Audius.</p></div><div id="searchResults" class="music-grid"><div class="empty-state">Начни вводить запрос.</div></div></section>
+      <section id="searchView" class="music-view" hidden><div class="page-heading"><span class="section-kicker">ОТКРЫВАЙ НОВОЕ</span><h1>Поиск</h1><p>Ищи по названию, исполнителю или жанру на YouTube.</p></div><div id="searchResults" class="music-grid"><div class="empty-state">Начни вводить запрос.</div></div></section>
       <section id="likedView" class="music-view" hidden><div class="collection-heading liked-heading"><div class="collection-icon"><i class="fa-solid fa-heart"></i></div><div><span class="section-kicker">ТВОЯ КОЛЛЕКЦИЯ</span><h1>Мне нравится</h1><p id="likedDescription">Сохраняй треки, которые хочется переслушивать.</p></div></div><div class="track-table-wrap"><div id="likedTracks" class="track-list"><div class="empty-state">Войди в аккаунт, чтобы сохранять любимые треки.</div></div></div></section>
       <section id="waveView" class="music-view" hidden><div class="collection-heading wave-heading"><div class="collection-icon"><i class="fa-solid fa-radio"></i></div><div><span class="section-kicker">ТВОЙ ПЕРСОНАЛЬНЫЙ ПОТОК</span><h1>Моя волна</h1><p>Подборка формируется по твоим лайкам и истории прослушивания.</p></div></div><div class="wave-controls"><button id="refreshWave" class="secondary-action"><i class="fa-solid fa-arrows-rotate"></i> Обновить волну</button><span id="waveHint" class="muted small"></span></div><div id="waveTracks" class="music-grid"></div></section>
       <section id="dailyView" class="music-view" hidden><div class="collection-heading daily-heading"><div class="collection-icon"><i class="fa-solid fa-calendar-day"></i></div><div><span class="section-kicker">T-MUSIC DAILY</span><h1>Плейлист дня</h1><p id="dailyDate"></p></div></div><div class="daily-toolbar"><button id="playDailyPage" class="primary-action"><i class="fa-solid fa-play"></i> Слушать всё</button><span class="muted small">Подборка меняется каждый день.</span></div><div id="dailyTracks" class="music-grid"></div></section>
       <section id="playlistView" class="music-view" hidden><div id="playlistHeader" class="collection-heading"></div><div class="playlist-toolbar"><button id="playPlaylist" class="primary-action"><i class="fa-solid fa-play"></i> Слушать</button><button id="deletePlaylist" class="secondary-action">Удалить плейлист</button></div><div id="playlistTracks" class="track-list"></div></section>
-      <section id="emptyView" class="music-view" hidden><div class="empty-state large"><i class="fa-solid fa-compact-disc"></i><h2>Пока здесь тихо</h2><p>Не удалось получить музыку из каталога Audius. Попробуй обновить страницу позже.</p></div></section>
+      <section id="emptyView" class="music-view" hidden><div class="empty-state large"><i class="fa-solid fa-compact-disc"></i><h2>Пока здесь тихо</h2><p>Не удалось получить музыку из YouTube. Проверь API-ключ и попробуй позже.</p></div></section>
     </section>
   </main>
 
-  <footer class="tmusic-footer"><span>© 2026 T-MUSIC · TTFBB COMPANY</span><span>Каталог и потоковое воспроизведение: <a href="https://audius.co" target="_blank" rel="noopener noreferrer">Audius</a>. Права на записи принадлежат их авторам.</span></footer>
+  <footer class="tmusic-footer"><span>© 2026 T-MUSIC · TTFBB COMPANY</span><span>Видео и воспроизведение предоставляются YouTube. Права на контент принадлежат их владельцам.</span></footer>
 
   <audio id="tmusicAudio" preload="metadata"></audio>
   <div class="tmusic-player" id="playerBar">
@@ -86,6 +87,6 @@
 
   <dialog id="playlistDialog" class="tmusic-dialog"><form method="dialog" id="playlistForm"><button class="dialog-close" value="cancel" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button><span class="section-kicker">ТВОЯ МЕДИАТЕКА</span><h2>Новый плейлист</h2><label>Название<input id="playlistName" maxlength="70" required placeholder="Например, Вечерний вайб"></label><label>Описание<input id="playlistDescriptionInput" maxlength="180" placeholder="Необязательно"></label><div class="dialog-actions"><button value="cancel" class="secondary-action">Отмена</button><button id="savePlaylist" value="default" class="primary-action">Создать</button></div></form></dialog>
 
-  <script type="module" src="/js/music-page.js?v=tmusic-audius-3"></script>
+  <script type="module" src="/js/music-page.js?v=tmusic-youtube-1"></script>
 </body>
 </html>
