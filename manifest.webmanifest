@@ -1,0 +1,14 @@
+{
+  "id": "/bulbie.html",
+  "name": "Bulbie — твой круг общения",
+  "short_name": "Bulbie",
+  "description": "Общайся, публикуй и оставайся на связи.",
+  "start_url": "/bulbie.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f7fc",
+  "theme_color": "#7656e8",
+  "icons": [
+    {"src":"/icons/bulbie.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

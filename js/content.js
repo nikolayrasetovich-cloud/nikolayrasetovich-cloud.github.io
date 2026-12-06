@@ -90,6 +90,7 @@ export async function getNews({ limit = 5 } = {}) {
     .select("id,title,slug,description,cover_path,category,published_at,news_articles(excerpt,page_url)")
     .eq("type", "news")
     .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
     .order("published_at", { ascending: false })
     .limit(limit);
 
@@ -116,7 +117,9 @@ export async function renderNewsSpotlight() {
     const [featured, ...rest] = rows;
 
     const cover = featured.cover_path
-      ? requireSupabase().storage.from("ttfbb-media").getPublicUrl(featured.cover_path).data.publicUrl
+      ? (featured.cover_path.startsWith("/") || /^https?:\/\//i.test(featured.cover_path)
+          ? featured.cover_path
+          : requireSupabase().storage.from("ttfbb-media").getPublicUrl(featured.cover_path).data.publicUrl)
       : "/images/TTFBB-MUSIC.png";
 
     main.href = getNewsPageUrl(featured);
@@ -134,7 +137,9 @@ export async function renderNewsSpotlight() {
 
     sidebar.innerHTML = rest.map((item) => {
       const image = item.cover_path
-        ? requireSupabase().storage.from("ttfbb-media").getPublicUrl(item.cover_path).data.publicUrl
+        ? (item.cover_path.startsWith("/") || /^https?:\/\//i.test(item.cover_path)
+            ? item.cover_path
+            : requireSupabase().storage.from("ttfbb-media").getPublicUrl(item.cover_path).data.publicUrl)
         : "/images/TTFBB-MUSIC.png";
 
       return `

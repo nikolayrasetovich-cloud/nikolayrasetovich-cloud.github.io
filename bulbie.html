@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7656e8">
+  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bulbie">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/bulbie.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/bulbie.svg">
+  <title>Bulbie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=39">
+</head>
+<body class="bulbie-body">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.7 5.7-5.7 2.7 2.7-5.7z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 14l1.2 3.8L24 19l-3.8 1.2L19 24l-1.2-3.8L14 19l3.8-1.2z"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14 5 15.5 7H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4.5L10 5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+</svg>
+  <header class="bulbie-topbar">
+    <a class="bulbie-brand" href="/bulbie.html" aria-label="Bulbie — главная"><span class="brand-mark">b</span><span>bulbie<span class="brand-dot">.</span></span></a>
+    <label class="top-search"><span class="search-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"></use></svg></span><input id="globalSearch" type="search" placeholder="Поиск в Bulbie" aria-label="Поиск"></label>
+    <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Включить тёмную тему" title="Тёмная тема">☾</button><button class="notification-trigger" id="openNotifications" type="button" aria-label="Уведомления"><svg class="ui-icon"><use href="#i-bell"></use></svg><i id="notificationCount" hidden>0</i></button><a class="site-link" href="/index.html">На сайт <svg class="ui-icon" aria-hidden="true"><use href="#i-external"></use></svg></a><button class="auth-trigger" id="authTrigger">Войти</button><button class="avatar avatar-top" id="profileAvatar" aria-label="Профиль">?</button></div>
+  </header>
+
+  <main class="bulbie-layout">
+    <aside class="left-sidebar">
+      <div class="profile-mini"><div class="avatar avatar-large" id="currentMiniAvatar">?</div><div class="mini-identity"><strong id="currentMiniName">Гость</strong><span id="currentMiniUsername">@guest</span></div><span class="online-dot"></span></div>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="nav-item active" href="#feed" id="openFeed"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"></use></svg> Лента</a>
+        <a class="nav-item" href="#clips" id="openClips"><span class="clips-nav-icon">▶</span> Clips</a>
+        <a class="nav-item" href="#discover" id="openDiscover"><svg class="ui-icon" aria-hidden="true"><use href="#i-compass"></use></svg> Интересное</a>
+        <a class="nav-item" href="#friends" id="openFriends"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"></use></svg> Друзья</a>
+        <a class="nav-item" href="#messages" id="openMessages"><svg class="ui-icon" aria-hidden="true"><use href="#i-message"></use></svg> Сообщения <i class="nav-count" id="unreadCount" hidden>0</i></a>
+        <a class="nav-item" href="#saved" id="savedPostsLink"><svg class="ui-icon" aria-hidden="true"><use href="#i-bookmark"></use></svg> Сохранённое</a>
+      </nav>
+      
+      <div class="sidebar-foot">Bulbie · ранняя версия<br><a href="/index.html">nikolayrasetovich</a></div>
+    </aside>
+
+    <section class="feed-column" id="feed">
+      <div class="welcome-row"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1 id="welcomeTitle">Привет, <span id="currentWelcomeName">Гость</span> <svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></h1><p class="muted">Что нового происходит в твоём мире?</p></div><div class="date-pill">● Онлайн</div></div>
+      <div class="stories-panel">
+        <div class="section-line"><h2>Истории</h2><button class="text-button" id="storyInfo">Как это работает?</button></div>
+        <div class="stories-row" id="storiesRow"><button class="story add-story" id="addStory" type="button"><span class="story-ring"><b><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"></use></svg></b></span><span>Ваша история</span></button></div>
+      </div>
+
+      <form class="composer card" id="postForm">
+        <div class="composer-top"><div class="avatar" id="composerAvatar">?</div><label class="composer-input"><span class="sr-only">Текст публикации</span><textarea id="postText" rows="2" maxlength="500" placeholder="Поделись чем-нибудь хорошим..."></textarea></label></div>
+        <div class="composer-bottom"><div class="composer-tools"><button type="button" class="tool-button" id="photoButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-image"></use></svg> <span>Фото / видео</span></button><button type="button" class="tool-button" id="feelingButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-smile"></use></svg> <span>Настроение</span></button></div><div class="composer-submit-area"><span class="composer-counter" id="postTextCounter">0 / 500</span><button class="primary-button" type="submit">Опубликовать <svg class="ui-icon" aria-hidden="true"><use href="#i-send"></use></svg></button></div></div>
+        <input id="photoInput" type="file" accept="image/*,video/*" hidden>
+        <div class="composer-preview" id="composerPreview" hidden><div class="composer-preview-head"><strong>Предпросмотр</strong><button type="button" id="removeComposerMedia" class="composer-remove-media">Убрать медиа</button></div><div class="composer-preview-content" id="composerPreviewContent"></div></div>
+        <p class="composer-hint" id="composerHint" aria-live="polite"></p>
+      </form>
+
+      <div class="feed-toolbar"><h2 id="feedHeading">Лента</h2><div class="feed-tabs"><button class="feed-tab active" data-filter="all">Для вас</button><button class="feed-tab" data-filter="following">Подписки</button></div></div>
+      <div id="posts" class="posts-list"></div>
+    </section>
+    <section class="clips-column" id="clips" hidden aria-label="Bulbie Clips">
+      <header class="clips-heading">
+        <div><p class="eyebrow">BULBIE ORIGINALS</p><h2>Clips <span>✦</span></h2><p>Моменты, которые хочется пересматривать.</p></div>
+        <button type="button" class="clips-upload-trigger" id="uploadClipButton">＋ Создать Clip</button>
+      </header>
+      <div class="clips-upload-panel card" id="clipsUploadPanel" hidden>
+        <div class="clips-upload-top"><strong>Новый Clip</strong><button type="button" id="cancelClipUpload" aria-label="Отменить">×</button></div>
+        <label class="clips-file-pick" for="clipFileInput">＋ Выбрать видео <small>MP4, WebM или MOV · до 200 МБ · до 3 минут</small></label>
+        <input id="clipFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+        <video id="clipUploadPreview" class="clip-upload-preview" controls playsinline hidden></video>
+        <label class="clips-caption-label" for="clipCaption">Подпись и хэштеги</label>
+        <textarea id="clipCaption" rows="3" maxlength="500" placeholder="Добавь описание и #хэштеги…"></textarea>
+        <div class="clips-upload-footer"><span id="clipUploadStatus">Будь ярким. Будь собой.</span><button type="button" class="primary-button" id="publishClipButton" disabled>Опубликовать Clip</button></div>
+      </div>
+      <div class="clips-feed-toolbar"><div><strong>Твоя видеолента</strong><span>Вертикально. Без остановки.</span></div><div class="clips-sort"><button type="button" class="active" data-clips-sort="latest">Новые</button><button type="button" data-clips-sort="following">Подписки</button><button type="button" data-clips-sort="saved">Сохранённые</button></div></div>
+      <div class="clips-feed" id="clipsFeed"><div class="clips-empty card">Загружаем Clips…</div></div>
+    </section>
+    </main>
+  <section class="auth-modal" id="authModal" hidden aria-modal="true" role="dialog" aria-labelledby="authTitle">
+    <div class="auth-backdrop" data-close-auth></div>
+    <div class="auth-dialog">
+      <button class="auth-close" type="button" data-close-auth aria-label="Закрыть"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      <div class="auth-logo">b</div><p class="eyebrow">РАДЫ ТЕБЯ ВИДЕТЬ</p><h2 id="authTitle">Войди в Bulbie</h2><p class="auth-subtitle">Создай аккаунт или войди, чтобы публиковать и общаться.</p>
+      <div class="auth-switch"><button type="button" class="selected" data-auth-mode="login">Вход</button><button type="button" data-auth-mode="signup">Регистрация</button></div>
+      <form id="authForm" class="auth-form">
+        <label id="displayNameField" hidden>Имя<input id="authName" type="text" maxlength="60" autocomplete="name" placeholder="Как тебя зовут"></label>
+        <label>Email<input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+        <label>Пароль<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Не менее 6 символов"></label>
+        <button class="primary-button auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
+        <p id="authMessage" class="auth-message" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+  <section class="profile-modal" id="profileModal" hidden aria-modal="true" role="dialog" aria-labelledby="profileModalTitle">
+    <div class="profile-backdrop" data-close-profile></div>
+    <div class="profile-dialog">
+      <button class="auth-close" type="button" data-close-profile aria-label="Закрыть">×</button>
+      <div class="profile-cover" id="profileCover"></div>
+      <div class="profile-heading"><div class="avatar profile-modal-avatar" id="profileModalAvatar">?</div><div><h2 id="profileModalTitle">Профиль</h2><p id="profileModalUsername"></p></div></div>
+      <p class="profile-bio" id="profileModalBio"></p>
+      <section class="profile-highlights"><div class="profile-highlights-heading"><h3>Актуальное</h3></div><div class="profile-highlights-list" id="profileHighlightsList"><p class="messages-empty">Загружаем подборки…</p></div></section>
+      <div class="profile-counts"><span><strong id="profilePostsCount">0</strong> публикаций</span><span><strong id="profileFollowersCount">0</strong> подписчиков</span><span><strong id="profileFollowingCount">0</strong> подписок</span></div><section class="profile-posts"><h3>Публикации</h3><div id="profilePostsList" class="profile-posts-list"><p class="messages-empty">Загружаем публикации…</p></div></section>
+      <form id="profileEditForm" class="profile-edit-form profile-cover-form" hidden>
+        <label>Имя<input id="profileDisplayName" type="text" maxlength="60" placeholder="Твоё имя"></label>
+        <label>Username<input id="profileUsername" type="text" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="username"></label>
+        <label>О себе<textarea id="profileBio" rows="3" maxlength="300" placeholder="Расскажи о себе"></textarea></label>
+        <label class="privacy-toggle"><input id="profilePrivate" type="checkbox"> Закрытый профиль — публикации и истории видны только подписчикам</label>
+        <section class="privacy-requests"><h3>Запросы на подписку</h3><div id="followRequestsList"><p class="messages-empty">Нет новых запросов.</p></div></section>
+        <label>Аватар профиля<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        <div class="avatar-crop-panel" id="avatarCropPanel" hidden>
+          <p><strong>Обрезка аватара</strong> Перемещай фото и настрой масштаб.</p>
+          <div class="avatar-crop-frame"><img id="avatarCropImage" alt="Предпросмотр обрезки аватара"></div>
+          <label>Масштаб <input id="avatarCropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+          <label>По горизонтали <input id="avatarCropX" type="range" min="0" max="100" value="50"></label>
+          <label>По вертикали <input id="avatarCropY" type="range" min="0" max="100" value="50"></label>
+          <button type="button" class="secondary-button" id="resetAvatarCrop">Сбросить обрезку</button>
+        </div>
+        <label>Обложка профиля<input id="profileCoverInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        <button class="secondary-button" type="button" id="createHighlightButton">＋ Создать подборку</button>
+        <div class="highlight-creator" id="highlightCreator" hidden>
+          <label>Название подборки<input id="highlightTitle" type="text" maxlength="30" placeholder="Например, Путешествия"></label>
+          <p class="highlight-creator-hint">Выбери активные истории, которые войдут в подборку.</p>
+          <div class="highlight-story-choices" id="highlightStoryChoices"></div>
+          <div class="highlight-creator-actions"><button class="secondary-button" type="button" id="cancelHighlightButton">Отмена</button><button class="primary-button" type="button" id="saveHighlightButton">Сохранить</button></div>
+        </div>
+        <button class="primary-button" type="submit" id="saveProfileButton">Сохранить изменения</button>
+        <p class="auth-message" id="profileEditMessage" aria-live="polite"></p>
+      </form>
+      <button class="primary-button profile-follow-button" id="profileFollowButton" type="button" hidden>Подписаться</button><button class="primary-button profile-message-button" id="profileMessageButton" type="button" hidden>Написать сообщение</button><button class="secondary-button profile-block-button" id="profileBlockButton" type="button" hidden>Заблокировать</button>
+    </div>
+  </section>
+    <section class="comment-modal" id="commentModal" hidden aria-modal="true" role="dialog" aria-labelledby="commentModalTitle"><div class="comment-modal-backdrop" data-close-comment></div><div class="comment-dialog"><header class="comment-dialog-header"><div><p class="eyebrow">BULBIE DISCUSSION</p><h2 id="commentModalTitle">Комментарии</h2></div><button class="auth-close" type="button" data-close-comment aria-label="Закрыть">×</button></header><div class="comment-modal-list" id="commentModalList"></div><form id="commentForm" class="comment-form"><label for="commentText">Твой комментарий</label><textarea id="commentText" rows="4" maxlength="1000" placeholder="Поделись своим мнением…" required></textarea><div class="comment-form-footer"><span>До 1000 символов</span><button class="primary-button" type="submit">Отправить</button></div><p id="commentFormMessage" class="auth-message" aria-live="polite"></p></form></div></section>
+<section class="media-viewer" id="mediaViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр медиа"><div class="media-viewer-backdrop" data-close-media></div><div class="media-viewer-dialog"><button class="auth-close" type="button" data-close-media aria-label="Закрыть">×</button><div id="mediaViewerContent"></div></div></section>
+  <section class="friends-modal" id="friendsModal" hidden aria-modal="true" role="dialog" aria-labelledby="friendsTitle"><div class="friends-backdrop" data-close-friends></div><div class="friends-dialog"><header class="friends-heading"><div><p class="eyebrow">YOUR CIRCLE</p><h2 id="friendsTitle">Мои подписки</h2><p>Люди, за которыми ты следишь в Bulbie</p></div><button class="auth-close" type="button" data-close-friends aria-label="Закрыть">×</button></header><div class="friends-list" id="friendsList"><p class="messages-empty">Загружаем подписки…</p></div></div></section>
+  <section class="messages-modal" id="messagesModal" hidden aria-modal="true" role="dialog" aria-labelledby="messagesTitle"><div class="messages-backdrop" data-close-messages></div><div class="messages-dialog"><aside class="messages-sidebar"><div class="messages-heading"><div><p class="eyebrow">BULBIE CHAT</p><h2 id="messagesTitle">Сообщения</h2></div><button class="auth-close" type="button" data-close-messages>×</button></div><label class="messages-search"><input id="messageSearch" type="search" placeholder="Найти диалог"></label><div class="conversation-list" id="conversationList"></div></aside><section class="chat-panel" id="chatPanel"><div class="chat-placeholder"><h3>Твои сообщения</h3><p>Выбери диалог или открой профиль человека, чтобы начать общение.</p></div></section></div></section>
+  <section class="notifications-modal" id="notificationsModal" hidden aria-modal="true" role="dialog" aria-labelledby="notificationsTitle">
+    <div class="notifications-backdrop" data-close-notifications></div>
+    <div class="notifications-dialog"><header class="notifications-heading"><div><p class="eyebrow">BULBIE UPDATES</p><h2 id="notificationsTitle">Уведомления</h2></div><button class="auth-close" type="button" data-close-notifications aria-label="Закрыть">×</button></header>
+      <div class="notification-filters" role="group" aria-label="Фильтр уведомлений">
+        <button type="button" data-notification-filter="all" class="active" aria-pressed="true">Все</button>
+        <button type="button" data-notification-filter="unread" aria-pressed="false">Непрочитанные</button>
+      </div>
+      <div class="notifications-list" id="notificationsList"><p class="messages-empty">Загружаем уведомления…</p></div>
+      <footer class="notifications-footer"><button type="button" id="markAllNotifications">Отметить всё прочитанным</button></footer>
+    </div>
+  </section>
+  <input id="storyFileInput" type="file" accept="image/*,video/*" hidden>
+  <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
+  <div class="search-results" id="searchResults" hidden></div>
+  <section class="bulbie-call-modal" id="bulbieCallModal" hidden role="dialog" aria-modal="true" aria-label="Звонок">
+    <div class="bulbie-call-backdrop" data-close-call></div>
+    <div class="bulbie-call-window">
+      <header class="bulbie-call-toolbar"><strong id="bulbieCallTitle">Звонок</strong><span id="bulbieCallStatus" role="status">Подготовка звонка…</span><button type="button" id="closeBulbieCall" aria-label="Завершить звонок">✕</button></header>
+      <div class="bulbie-call-stage"><video id="bulbieRemoteVideo" autoplay playsinline></video><video id="bulbieLocalVideo" autoplay muted playsinline></video></div>
+      <footer class="bulbie-call-controls"><button type="button" id="toggleCallMic">Микрофон</button><button type="button" id="toggleCallCamera">Камера</button><button type="button" id="endBulbieCall">Завершить</button></footer>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/bulbie.js?v=46"></script>
+</body>
+</html>

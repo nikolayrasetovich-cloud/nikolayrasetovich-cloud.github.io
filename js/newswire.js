@@ -23,6 +23,7 @@ let currentSearch = "";
 
 function coverUrl(path) {
   if (!path) return "/images/TTFBB-MUSIC.png";
+  if (path.startsWith("/") || /^https?:\/\//i.test(path)) return path;
 
   const { data } = requireSupabase()
     .storage
@@ -263,6 +264,7 @@ async function loadNews() {
     `)
     .eq("type", "news")
     .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
     .order("published_at", { ascending: false });
 
   if (error) throw error;
@@ -311,6 +313,7 @@ async function renderArticle(slug) {
       .eq("type", "news")
       .eq("status", "published")
       .eq("slug", slug)
+      .lte("published_at", new Date().toISOString())
       .maybeSingle();
 
     if (error) throw error;

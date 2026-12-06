@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TTFBB COMPANY</title>
     <link rel="icon" href="images/logo.png" type="images/logo.png">
-    <link rel="stylesheet" href="styles/style.css">
     <link rel="stylesheet" href="styles/schedule.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -190,6 +189,7 @@
                     <h1 class="hero-title">Расписание автобусов и маршруток</h1>
                     <p class="hero-description">Актуальное расписание общественного транспорта. Все маршруты и время отправления в одном месте.</p>
                     
+                    <a class="home-button" href="index.html"><i class="fas fa-home"></i><span>Главная</span></a>
                     <div class="current-time-card">
                         <div class="time-icon">
                             <i class="far fa-clock"></i>
@@ -203,6 +203,7 @@
             </section>
 
             <!-- Transport Filter -->
+            <div id="scheduleDataStatus" class="schedule-data-status" role="status" aria-live="polite">Загружаем расписание…</div>
             <section class="transport-filter">
                 <div class="filter-buttons">
                     <button class="filter-btn active" data-type="all">
@@ -469,7 +470,7 @@
                     <div class="notes-content">
                         <ul>
                             <li>Расписание может меняться. Рекомендуем уточнять информацию на автовокзале.</li>
-                            <li>Время отправления и прибытия указано приблизительно.</li>
+                            <li>Время прибытия указано приблизительно.</li>
                             <li>В праздничные дни расписание может отличаться.</li>
                             <li>При движении в час пик время в пути может увеличиться.</li>
                             <li>Стоимость проезда актуальна на 2026 год.</li>
@@ -545,327 +546,32 @@
     </footer>
 
     <script>
-        // =============================
-        // КОНФИГУРАЦИЯ ТАБЛИЦ
-        // =============================
-        
-        // Конфигурация столбцов таблицы
-        const tableConfig = {
-            // Текущие колонки (можно менять)
-            columns: [
-                { 
-                    id: 'number', 
-                    title: '№ рейса',
-                    width: '1fr',
-                    mobile: true // Показывать на мобильных
-                },
-                { 
-                    id: 'departure', 
-                    title: 'Отправление',
-                    width: '1fr',
-                    mobile: true
-                },
-                { 
-                    id: 'arrival', 
-                    title: 'Прибытие',
-                    width: '1fr',
-                    mobile: true
-                },
-                {
-                    id: 'bus',           // автобус)
-                    title: 'Автобус',        // заголовок в таблице
-                    width: '1fr',           // ширина (1fr, 150px, auto и т.д.)
-                    mobile: true,          // показывать на мобильных?
-                    className: 'bus'     // опциональный CSS класс
-                }
-            ]
-        };
-        
-        // =============================
-        // ДАННЫЕ РАСПИСАНИЯ
-        // =============================
-        
-        const scheduleData = {
-            // Автобус 235
-            bus235: {
-                today: [
-                    { number: 1, departure: "7:20", arrival: "8:25", bus: "МАЗ 303/203/103" },
-                    { number: 2, departure: "11:15", arrival: "12:20", bus: "МАЗ 303/203/103" },
-                    { number: 3, departure: "14:10", arrival: "15:15", bus: "МАЗ 303/203/103" },
-                    { number: 4, departure: "17:20", arrival: "18:25", bus: "МАЗ 303/203/103" }
-                ]
-            },
-            
-            // Автобус 253
-            bus253: {
-                today: [
-                    { number: 1 , departure: "6:25", arrival: "7:50", bus: "МАЗ 303/203/103 (№252)"},
-                    { number: 2, departure: "13:00", arrival: "14:30", bus: "МАЗ 303/203/103 (№253)"},
-                    { number: 3 , departure: "17:10", arrival: "18:55", bus: "МАЗ 303/203/103 (№252)"}
-                ]
-            },
-            
-            // Маршрутка 114
-            minibus114: {
-                today: [
-                    { number: 1, departure: "6:40", arrival: "7:00", bus: "MERCEDES-BENZ 223203"},
-                    { number: 2, departure: "7:50", arrival: "7:20", bus: "MERCEDES-BENZ 223203" },
-                    { number: 3, departure: "8:50", arrival: "8:30", bus: "MERCEDES-BENZ 223203" },
-                    { number: 4, departure: "9:30", arrival: "9:30", bus: "MERCEDES-BENZ 223203" },
-                    { number: 5, departure: "10:30", arrival: "10:20", bus: "MERCEDES-BENZ 223203" },
-                    { number: 6, departure: "11:50", arrival: "11:10", bus: "MERCEDES-BENZ 223203" },
-                    { number: 7, departure: "13:50", arrival: "12:30", bus: "MERCEDES-BENZ 223203" },
-                    { number: 8, departure: "15:20", arrival: "15:20", bus: "MERCEDES-BENZ 223203" },
-                    { number: 9, departure: "16:10", arrival: "16:10", bus: "MERCEDES-BENZ 223203" },
-                    { number: 10, departure: "17:00", arrival: "16:55", bus: "MERCEDES-BENZ 223203" },
-                    { number: 11, departure: "17:50", arrival: "17:50", bus: "MERCEDES-BENZ 223203" },
-                    { number: 12, departure: "18:40", arrival: "18:40", bus: "MERCEDES-BENZ 223203" },
-                    { number: 13, departure: "20:10", arrival: "19:20", bus: "MERCEDES-BENZ 223203" }
-                ]
-            }
-        };
-        
-        // =============================
-        // УТИЛИТНЫЕ ФУНКЦИИ
-        // =============================
-        
-        // Обновление текущего времени
-        function updateCurrentTime() {
-            const now = new Date();
-            const timeString = now.toLocaleTimeString('ru-RU', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-            
-            const timeElement = document.getElementById('current-time');
-            if (timeElement) {
-                timeElement.textContent = timeString;
-            }
-        }
-        
-        // Создание заголовков таблицы
-        function createTableHeaders() {
-            const columnWidths = tableConfig.columns.map(col => col.width).join(' ');
-            
-            // Обновляем все заголовки таблиц
-            document.querySelectorAll('.table-row.header').forEach(header => {
-                header.style.gridTemplateColumns = columnWidths;
-                header.innerHTML = '';
-                
-                tableConfig.columns.forEach(column => {
-                    const cell = document.createElement('div');
-                    cell.className = `cell ${column.className || ''}`;
-                    cell.textContent = column.title;
-                    cell.dataset.column = column.id;
-                    header.appendChild(cell);
-                });
-            });
-        }
-        
-        // Загрузка расписания в таблицы
-        function loadSchedule() {
-            for (const [route, days] of Object.entries(scheduleData)) {
-                for (const [day, trips] of Object.entries(days)) {
-                    const tableBody = document.getElementById(`${route}-${day}`);
-                    if (!tableBody) continue;
-                    
-                    tableBody.innerHTML = '';
-                    
-                    trips.forEach(trip => {
-                        const row = document.createElement('div');
-                        row.className = 'table-row';
-                        row.style.gridTemplateColumns = tableConfig.columns.map(col => col.width).join(' ');
-                        
-                        tableConfig.columns.forEach(column => {
-                            const cell = document.createElement('div');
-                            cell.className = `cell ${column.className || ''}`;
-                            
-                            // Получаем значение из данных или генерируем
-                            let value = trip[column.id];
-                            
-                            // Если значение не найдено, можно добавить логику генерации
-                            if (value === undefined) {
-                                value = getDefaultValue(column.id, trip);
-                            }
-                            
-                            cell.textContent = value;
-                            cell.dataset.column = column.id;
-                            row.appendChild(cell);
-                        });
-                        
-                        tableBody.appendChild(row);
-                    });
-                }
-            }
-        }
-        
-        // Функция для получения значения по умолчанию для новых колонок
-        function getDefaultValue(columnId, tripData) {
-            switch(columnId) {
-                case 'status':
-                    // Пример: генерируем статус на основе времени
-                    return '—';
-                case 'interval':
-                    // Пример: рассчитываем интервал
-                    return '—';
-                case 'notes':
-                    // Пример: заметки
-                    return '';
-                default:
-                    return '—';
-            }
-        }
-        
-        // Адаптация таблиц для мобильных устройств
-        function adaptTablesForMobile() {
-            const isMobile = window.innerWidth <= 480;
-            
-            document.querySelectorAll('.table-row .cell').forEach(cell => {
-                const columnId = cell.dataset.column;
-                const columnConfig = tableConfig.columns.find(col => col.id === columnId);
-                
-                if (columnConfig) {
-                    if (isMobile && !columnConfig.mobile) {
-                        cell.style.display = 'none';
-                    } else {
-                        cell.style.display = 'flex';
-                    }
+        (() => {
+            const status = document.getElementById("scheduleDataStatus");
+            if (!status) return;
+            let scheduleStarted = false;
+            window.__markScheduleStarted = () => { scheduleStarted = true; };
+            window.addEventListener("error", (event) => {
+                if (!scheduleStarted) {
+                    status.textContent = "Не удалось запустить скрипт расписания. Проверь загрузку js/schedule-page.js и подключение к CDN.";
+                    status.classList.add("is-error");
                 }
             });
-        }
-        
-        // Переключение дней недели
-        function initDaySelectors() {
-            document.querySelectorAll('.day-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const day = this.dataset.day;
-                    const container = this.closest('.schedule-table-container');
-                    
-                    // Убираем активный класс у всех кнопок в этом контейнере
-                    container.querySelectorAll('.day-btn').forEach(b => {
-                        b.classList.remove('active');
-                    });
-                    
-                    // Добавляем активный класс текущей кнопке
-                    this.classList.add('active');
-                    
-                    // Скрываем все таблицы в этом контейнере
-                    container.querySelectorAll('.schedule-table').forEach(table => {
-                        table.classList.remove('active');
-                    });
-                    
-                    // Показываем выбранную таблицу
-                    let tableId = '';
-                    if (day.includes('253')) {
-                        tableId = `${day.replace('-253', '')}-schedule-253`;
-                    } else if (day.includes('114')) {
-                        tableId = `${day.replace('-114', '')}-schedule-114`;
-                    } else {
-                        tableId = `${day}-schedule`;
-                    }
-                    
-                    const selectedTable = document.getElementById(tableId);
-                    if (selectedTable) {
-                        selectedTable.classList.add('active');
-                    }
-                });
+            window.addEventListener("unhandledrejection", (event) => {
+                if (!scheduleStarted) {
+                    status.textContent = "Ошибка загрузки модуля расписания: " + (event.reason?.message || "проверь подключение к CDN.");
+                    status.classList.add("is-error");
+                }
             });
-        }
-        
-        // Фильтрация маршрутов
-        function initRouteFilters() {
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const type = this.dataset.type;
-                    
-                    // Обновляем активную кнопку
-                    document.querySelectorAll('.filter-btn').forEach(b => {
-                        b.classList.remove('active');
-                    });
-                    this.classList.add('active');
-                    
-                    // Показываем/скрываем секции
-                    const sections = {
-                        bus: document.querySelectorAll('.bus-schedule'),
-                        minibus: document.querySelectorAll('.minibus-schedule'),
-                        all: document.querySelectorAll('.bus-schedule, .minibus-schedule')
-                    };
-                    
-                    // Сначала скрываем все
-                    document.querySelectorAll('.bus-schedule, .minibus-schedule').forEach(section => {
-                        section.style.display = 'none';
-                    });
-                    
-                    // Показываем выбранные
-                    sections[type].forEach(section => {
-                        section.style.display = 'block';
-                    });
-                });
-            });
-        }
-        
-        // =============================
-        // ИНИЦИАЛИЗАЦИЯ
-        // =============================
-        
-        document.addEventListener('DOMContentLoaded', function() {
-            // Обновление времени
-            updateCurrentTime();
-            setInterval(updateCurrentTime, 1000);
-            
-            // Создание структуры таблиц
-            createTableHeaders();
-            
-            // Загрузка данных
-            loadSchedule();
-            
-            // Инициализация компонентов
-            initDaySelectors();
-            initRouteFilters();
-            
-            // Адаптация для мобильных
-            adaptTablesForMobile();
-            window.addEventListener('resize', adaptTablesForMobile);
-        });
-        
-        // =============================
-        // ИНСТРУКЦИЯ ПО ДОБАВЛЕНИЮ СТОЛБЦОВ
-        // =============================
-        
-        /*
-        КАК ДОБАВИТЬ НОВЫЙ СТОЛБЕЦ:
-        
-        1. Добавьте новую колонку в массив tableConfig.columns:
-        
-        tableConfig.columns.push({
-            id: 'название_колонки',      // уникальный ID (английскими буквами)
-            title: 'Название',           // заголовок в таблице
-            width: '1fr',                // ширина (1fr, 150px, auto и т.д.)
-            mobile: true/false,          // показывать на мобильных?
-            className: 'доп_класс'       // опциональный CSS класс
-        });
-        
-        2. Обновите данные в scheduleData, добавив значения для новой колонки:
-        
-        today: [
-            { 
-                number: 1, 
-                departure: "7:20", 
-                arrival: "8:25",
-                название_колонки: "значение"  // добавьте здесь
-            },
-            ...
-        ]
-        
-        3. Если нужно генерировать значения автоматически, обновите функцию getDefaultValue()
-        
-        ВАЖНО: после добавления колонок вызовите функции:
-        - createTableHeaders() - обновит заголовки
-        - loadSchedule() - обновит данные
-        */
-        
+            window.setTimeout(() => {
+                if (!scheduleStarted) {
+                    status.textContent = "Скрипт расписания не запустился за 15 секунд. Проверь загрузку JavaScript-модуля и CDN.";
+                    status.classList.add("is-error");
+                }
+            }, 15000);
+        })();
     </script>
+    <script type="module" src="js/schedule-page.js"></script>
 </body>
 
 </html>
