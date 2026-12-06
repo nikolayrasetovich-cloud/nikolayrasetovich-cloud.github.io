@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const icon = name => `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
 let currentUser = null;
+let currentProfile = null;
 let selectedImage = null;
 let authMode = "login";
 let feedFilter = "all";
@@ -47,11 +48,37 @@ function setAuthMode(mode) {
   document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("selected", button.dataset.authMode === mode));
   $("authMessage").textContent = "";
 }
+function identityProfile() {
+  const emailName = currentUser?.email?.split("@")[0] || "";
+  return currentProfile || {
+    display_name: currentUser?.user_metadata?.display_name || emailName || "Гость",
+    username: emailName.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24).toLowerCase() || "guest",
+    avatar_url: null
+  };
+}
 function updateAuthUI() {
+  const profile = identityProfile();
+  const name = profile.display_name || "Пользователь";
+  const username = "@" + (profile.username || "user");
   $("authTrigger").textContent = currentUser ? "Выйти" : "Войти";
-  $("profileAvatar").textContent = currentUser ? (currentUser.email?.[0] || "U").toUpperCase() : "?";
+  $("profileAvatar").innerHTML = avatarHTML(profile);
   $("profileAvatar").title = currentUser ? "Мой профиль" : "Войти";
+  $("profileAvatar").setAttribute("aria-label", currentUser ? "Мой профиль" : "Войти");
+  $("currentMiniAvatar").innerHTML = avatarHTML(profile);
+  $("currentMiniName").textContent = name;
+  $("currentMiniUsername").textContent = username;
+  $("currentWelcomeName").textContent = name;
+  $("composerAvatar").innerHTML = avatarHTML(profile);
   setComposerEnabled(!!currentUser);
+}
+async function loadCurrentProfile() {
+  currentProfile = null;
+  if (!currentUser || !supabase) { updateAuthUI(); return; }
+  const { data, error } = await supabase.from("bulbie_profiles")
+    .select("id,username,display_name,avatar_url").eq("id", currentUser.id).maybeSingle();
+  if (error) console.warn("Bulbie current profile:", error.message);
+  currentProfile = data || null;
+  updateAuthUI();
 }
 async function loadFeed() {
   const container = $("posts");
@@ -105,14 +132,14 @@ async function loadFeed() {
     const profile = profileMap.get(post.user_id) || {};
     const name = profile.display_name || "Пользователь";
     const avatarMarkup = profile.avatar_url ? `<img src="${escapeHTML(profile.avatar_url)}" alt="" class="avatar-image">` : escapeHTML(name.slice(0,1).toUpperCase());
-    const username = profile.username ? "@" + profile.username : "@bulbie-user";
+    const username = "@" + (profile.username || "user");
     const postLikes = likeMap.get(post.id) || [];
     const liked = currentUser && postLikes.includes(currentUser.id);
     const card = document.createElement("article");
     card.className = "post-card card";
     card.dataset.postId = post.id;
     card.innerHTML = `
-      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button><span>${escapeHTML(username)} · ${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>${currentUser?.id === post.user_id ? '<button class="more-button delete-post" type="button" aria-label="Удалить публикацию">${icon("more")}</button>' : ""}</div>
+      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button><span class="post-username">${escapeHTML(username)}</span></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? `<img class="post-uploaded-image" src="${escapeHTML(post.image_url)}" alt="Изображение публикации" loading="lazy">` : ""}
       <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${commentMap.get(post.id) || 0} комментариев</span></div>
@@ -398,7 +425,7 @@ async function refreshSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) console.error(error);
   currentUser = data?.session?.user || null;
-  updateAuthUI();
+  await loadCurrentProfile();
   startMessageRealtime();
   startNotificationRealtime();
   await loadFeed();
@@ -459,14 +486,16 @@ $("authForm").addEventListener("submit", async event => {
       } else {
         currentUser = data.user;
         await ensureProfile(data.user, name);
-        closeAuth(); updateAuthUI(); await loadFeed(); toast("Добро пожаловать в Bulbie!");
+        await loadCurrentProfile();
+        closeAuth(); await loadFeed(); toast("Добро пожаловать в Bulbie!");
       }
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       currentUser = data.user;
       await ensureProfile(data.user);
-      closeAuth(); updateAuthUI(); await loadFeed(); toast("Ты вошёл в Bulbie!");
+      await loadCurrentProfile();
+      closeAuth(); await loadFeed(); toast("Ты вошёл в Bulbie!");
     }
   } catch (error) {
     $("authMessage").textContent = error.message || "Не удалось выполнить вход.";
@@ -521,6 +550,33 @@ $("posts").addEventListener("click", async event => {
   const card = event.target.closest("[data-post-id]");
   if (!card) return;
   const postId = card.dataset.postId;
+  if (event.target.closest(".more-button")) {
+    document.querySelectorAll(".post-menu").forEach(menu => menu.remove());
+    const menu = document.createElement("div");
+    menu.className = "post-menu";
+    const copy = document.createElement("button");
+    copy.type = "button"; copy.textContent = "Скопировать ссылку";
+    copy.addEventListener("click", async () => {
+      const url = location.origin + "/bulbie.html#post-" + postId;
+      try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); }
+      catch { toast(url); }
+      menu.remove();
+    });
+    menu.append(copy);
+    if (currentUser?.id === card.querySelector("[data-profile-id]")?.dataset.profileId) {
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "delete-post"; del.textContent = "Удалить публикацию";
+      del.addEventListener("click", async () => {
+        if (!confirm("Удалить эту публикацию?")) return;
+        const { error } = await supabase.from("bulbie_posts").delete().eq("id",postId).eq("user_id",currentUser.id);
+        if (error) toast(error.message); else { toast("Публикация удалена"); await loadFeed(); }
+        menu.remove();
+      });
+      menu.append(del);
+    }
+    card.querySelector(".post-head").append(menu);
+    return;
+  }
   if (event.target.closest(".like-button")) {
     if (!currentUser) return openAuth();
     const button = event.target.closest(".like-button");
@@ -548,11 +604,6 @@ $("posts").addEventListener("click", async event => {
     const url = location.origin + "/bulbie.html#post-" + postId;
     try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); } catch { toast(url); }
   }
-  if (event.target.closest(".delete-post")) {
-    if (!confirm("Удалить эту публикацию?")) return;
-    const { error } = await supabase.from("bulbie_posts").delete().eq("id",postId).eq("user_id",currentUser.id);
-    if (error) toast(error.message); else { toast("Публикация удалена"); await loadFeed(); }
-  }
 });
 $("storyInfo").addEventListener("click", () => toast("Фото и видео доступны 24 часа. Просмотр отмечается автоматически."));
 $("storyViewerBackdrop").addEventListener("click", () => { $("storyViewer").hidden = true; });
@@ -574,11 +625,13 @@ $("globalSearch").addEventListener("input", () => {
 });
 $("globalSearch").addEventListener("keydown", event => { if (event.key === "Escape") $("searchResults").hidden = true; });
 document.addEventListener("click", event => {
+  if (!event.target.closest(".post-head")) document.querySelectorAll(".post-menu").forEach(menu => menu.remove());
   if (!event.target.closest(".top-search") && !event.target.closest("#searchResults")) $("searchResults").hidden = true;
 });
 if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
-  updateAuthUI();
+  currentProfile = null;
+  loadCurrentProfile();
   startMessageRealtime();
   startNotificationRealtime();
   setTimeout(()=>{loadFeed();loadStories();if(currentUser){loadConversations();loadNotifications();}else{$("unreadCount").hidden=true;$("notificationCount").hidden=true;closeMessages();$("notificationsModal").hidden=true;}},0);
