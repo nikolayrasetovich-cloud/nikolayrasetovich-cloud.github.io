@@ -190,7 +190,7 @@ async function toggleProfileFollow() {
 }
 async function searchProfiles(query) {
   const results = $("searchResults");
-  const safeQuery = query.replace(/[^\\p{L}\\p{N}_ -]/gu, "").trim();
+  const safeQuery = query.replace(/[^a-zA-Z0-9_\u00C0-\u024F\u0400-\u04FF -]/g, "").trim();
   if (!safeQuery) { results.hidden = true; return; }
   const { data, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").or("username.ilike.%"+safeQuery+"%,display_name.ilike.%"+safeQuery+"%").limit(8);
   if (error) { results.hidden = true; return; }
