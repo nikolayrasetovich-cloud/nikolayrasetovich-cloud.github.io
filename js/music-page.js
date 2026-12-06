@@ -70,8 +70,8 @@ async function loadUserData(){
     c.from("music_playlists").select("id,title,description,is_daily,created_at").eq("owner_id",state.user.id).order("created_at",{ascending:false}),
     c.from("music_play_events").select("track_id").eq("user_id",state.user.id).order("played_at",{ascending:false}).limit(40)
   ]);
-  if(likes.error)throw likes.error;if(externalLikes.error)throw externalLikes.error;if(lists.error)throw lists.error;if(history.error)throw history.error;
-  state.likes=new Set([...(likes.data||[]).map(x=>x.track_id),...(externalLikes.data||[]).map(x=>x.source+":"+x.external_track_id)]);state.playlists=lists.data||[];state.history=(history.data||[]).map(x=>x.track_id);
+  if(likes.error)throw likes.error;if(externalLikes.error)throw externalLikes.error;if(lists.error)throw lists.error;if(history.error)throw history.error;if(externalHistory.error)throw externalHistory.error;
+  state.likes=new Set([...(likes.data||[]).map(x=>x.track_id),...(externalLikes.data||[]).map(x=>x.source+":"+x.external_track_id)]);state.playlists=lists.data||[];state.history=[...(history.data||[]).map(x=>x.track_id),...(externalHistory.data||[]).map(x=>x.source+":"+x.external_track_id)];
   renderSidebar();
 }
 async function loadTracks(){
