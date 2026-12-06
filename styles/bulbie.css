@@ -595,3 +595,6 @@ body.bulbie-body[data-theme="dark"] .main-nav{background:var(--surface);border-c
 @media(min-width:761px) and (max-height:620px){
   .messages-dialog{height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important}
 }
+
+/* Keep the messaging overlay truly hidden until opened. */
+.messages-modal[hidden]{display:none!important}
