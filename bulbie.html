@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=25">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=26">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -107,6 +107,8 @@
         <label>Имя<input id="profileDisplayName" type="text" maxlength="60" placeholder="Твоё имя"></label>
         <label>Username<input id="profileUsername" type="text" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="username"></label>
         <label>О себе<textarea id="profileBio" rows="3" maxlength="300" placeholder="Расскажи о себе"></textarea></label>
+        <label class="privacy-toggle"><input id="profilePrivate" type="checkbox"> Закрытый профиль — публикации и истории видны только подписчикам</label>
+        <section class="privacy-requests"><h3>Запросы на подписку</h3><div id="followRequestsList"><p class="messages-empty">Нет новых запросов.</p></div></section>
         <label>Аватар профиля<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
         <label>Обложка профиля<input id="profileCoverInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
         <button class="secondary-button" type="button" id="createHighlightButton">＋ Создать подборку</button>
@@ -119,7 +121,7 @@
         <button class="primary-button" type="submit" id="saveProfileButton">Сохранить изменения</button>
         <p class="auth-message" id="profileEditMessage" aria-live="polite"></p>
       </form>
-      <button class="primary-button profile-follow-button" id="profileFollowButton" type="button" hidden>Подписаться</button><button class="primary-button profile-message-button" id="profileMessageButton" type="button" hidden>Написать сообщение</button>
+      <button class="primary-button profile-follow-button" id="profileFollowButton" type="button" hidden>Подписаться</button><button class="primary-button profile-message-button" id="profileMessageButton" type="button" hidden>Написать сообщение</button><button class="secondary-button profile-block-button" id="profileBlockButton" type="button" hidden>Заблокировать</button>
     </div>
   </section>
     <section class="comment-modal" id="commentModal" hidden aria-modal="true" role="dialog" aria-labelledby="commentModalTitle"><div class="comment-modal-backdrop" data-close-comment></div><div class="comment-dialog"><header class="comment-dialog-header"><div><p class="eyebrow">BULBIE DISCUSSION</p><h2 id="commentModalTitle">Комментарии</h2></div><button class="auth-close" type="button" data-close-comment aria-label="Закрыть">×</button></header><div class="comment-modal-list" id="commentModalList"></div><form id="commentForm" class="comment-form"><label for="commentText">Твой комментарий</label><textarea id="commentText" rows="4" maxlength="1000" placeholder="Поделись своим мнением…" required></textarea><div class="comment-form-footer"><span>До 1000 символов</span><button class="primary-button" type="submit">Отправить</button></div><p id="commentFormMessage" class="auth-message" aria-live="polite"></p></form></div></section>
@@ -141,6 +143,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=26"></script>
+  <script type="module" src="/js/bulbie.js?v=27"></script>
 </body>
 </html>
