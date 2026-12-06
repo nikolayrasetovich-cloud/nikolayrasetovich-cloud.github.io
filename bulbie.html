@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=26">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=27">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -69,8 +69,9 @@
 
       <form class="composer card" id="postForm">
         <div class="composer-top"><div class="avatar" id="composerAvatar">?</div><label class="composer-input"><span class="sr-only">Текст публикации</span><textarea id="postText" rows="2" maxlength="500" placeholder="Поделись чем-нибудь хорошим..."></textarea></label></div>
-        <div class="composer-bottom"><div class="composer-tools"><button type="button" class="tool-button" id="photoButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-image"></use></svg> <span>Фото</span></button><button type="button" class="tool-button" id="feelingButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-smile"></use></svg> <span>Настроение</span></button></div><button class="primary-button" type="submit">Опубликовать <svg class="ui-icon" aria-hidden="true"><use href="#i-send"></use></svg></button></div>
+        <div class="composer-bottom"><div class="composer-tools"><button type="button" class="tool-button" id="photoButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-image"></use></svg> <span>Фото / видео</span></button><button type="button" class="tool-button" id="feelingButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-smile"></use></svg> <span>Настроение</span></button></div><div class="composer-submit-area"><span class="composer-counter" id="postTextCounter">0 / 500</span><button class="primary-button" type="submit">Опубликовать <svg class="ui-icon" aria-hidden="true"><use href="#i-send"></use></svg></button></div></div>
         <input id="photoInput" type="file" accept="image/*,video/*" hidden>
+        <div class="composer-preview" id="composerPreview" hidden><div class="composer-preview-head"><strong>Предпросмотр</strong><button type="button" id="removeComposerMedia" class="composer-remove-media">Убрать медиа</button></div><div class="composer-preview-content" id="composerPreviewContent"></div></div>
         <p class="composer-hint" id="composerHint" aria-live="polite"></p>
       </form>
 
@@ -143,6 +144,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=27"></script>
+  <script type="module" src="/js/bulbie.js?v=28"></script>
 </body>
 </html>
