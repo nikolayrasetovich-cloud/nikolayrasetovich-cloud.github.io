@@ -104,14 +104,32 @@ async function loadClips(){
   if(error){feed.innerHTML='<div class="clips-empty card">Не удалось загрузить Clips. Проверь миграцию supabase/bulbie-clips.sql.</div>';console.error("Bulbie Clips:",error);return;}
   if(!clips?.length){feed.innerHTML='<div class="clips-empty card"><strong>Пока нет Clips</strong><p>Стань первым автором короткого видео.</p><button type="button" class="primary-button" data-create-first-clip>Создать первый Clip</button></div>';return;}
   const ids=[...new Set(clips.map(x=>x.user_id))];
-  const {data:profiles,error:profileError}=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",ids);
+  const {data:profiles,error:profileError}=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url,is_private").in("id",ids);
   if(profileError)console.warn("Clip profiles:",profileError.message);
   const map=new Map((profiles||[]).map(x=>[x.id,x]));
+  let likedIds=new Set(),savedIds=new Set(),followedIds=new Set(),requestedIds=new Set(),likeCounts=new Map(),commentCounts=new Map();
+  if(currentUser){
+    const [likes,saves,follows,requests]=await Promise.all([
+      supabase.from("bulbie_clip_likes").select("clip_id").eq("user_id",currentUser.id).in("clip_id",clips.map(x=>x.id)),
+      supabase.from("bulbie_clip_saves").select("clip_id").eq("user_id",currentUser.id).in("clip_id",clips.map(x=>x.id)),
+      supabase.from("bulbie_follows").select("following_id").eq("follower_id",currentUser.id).in("following_id",ids),
+      supabase.from("bulbie_follow_requests").select("target_id").eq("requester_id",currentUser.id).in("target_id",ids)
+    ]);
+    likedIds=new Set((likes.data||[]).map(x=>x.clip_id));savedIds=new Set((saves.data||[]).map(x=>x.clip_id));followedIds=new Set((follows.data||[]).map(x=>x.following_id));requestedIds=new Set((requests.data||[]).map(x=>x.target_id));
+  }
+  const [allLikes,allComments]=await Promise.all([
+    supabase.from("bulbie_clip_likes").select("clip_id").in("clip_id",clips.map(x=>x.id)),
+    supabase.from("bulbie_clip_comments").select("clip_id").in("clip_id",clips.map(x=>x.id))
+  ]);
+  (allLikes.data||[]).forEach(x=>likeCounts.set(x.clip_id,(likeCounts.get(x.clip_id)||0)+1));
+  (allComments.data||[]).forEach(x=>commentCounts.set(x.clip_id,(commentCounts.get(x.clip_id)||0)+1));
   feed.replaceChildren();
   clips.forEach(clip=>{
     const profile=map.get(clip.user_id)||{display_name:"Пользователь"};
     const card=document.createElement("article");card.className="clip-card";card.dataset.clipId=clip.id;card.dataset.ownerId=clip.user_id;
-    card.innerHTML='<video class="clip-video" src="'+escapeHTML(clip.video_url)+'" playsinline muted loop preload="none"></video><div class="clip-video-shade"></div><button class="clip-play-toggle" type="button" aria-label="Пауза">Ⅱ</button><button class="clip-mute-toggle" type="button" aria-label="Включить звук">🔇</button><div class="clip-overlay"><div class="clip-author" data-profile-id="'+clip.user_id+'"><span class="avatar">'+avatarHTML(profile)+'</span><strong>'+escapeHTML(profile.display_name||"Пользователь")+'</strong><span>@'+escapeHTML(profile.username||"user")+'</span></div><p class="clip-caption">'+renderHashtags(clip.caption||"").replace(/\n/g,"<br>")+'</p><div class="clip-meta"><span>▶ <b class="clip-view-count">'+Number(clip.views_count||0).toLocaleString("ru-RU")+'</b> просмотров</span><span>'+new Date(clip.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</span></div></div><button class="clip-share" type="button" aria-label="Скопировать ссылку" data-share-clip="'+clip.id+'">↗</button>';
+    const isOwn=currentUser?.id===clip.user_id,followed=followedIds.has(clip.user_id),requested=requestedIds.has(clip.user_id);
+    const followLabel=isOwn?"":followed?"Вы подписаны":requested?"Запрос отправлен":profile.is_private?"＋ Запросить":"＋ Подписаться";
+    card.innerHTML='<video class="clip-video" src="'+escapeHTML(clip.video_url)+'" playsinline muted loop preload="none"></video><div class="clip-video-shade"></div><button class="clip-play-toggle" type="button" aria-label="Пауза">Ⅱ</button><button class="clip-mute-toggle" type="button" aria-label="Включить звук">🔇</button><div class="clip-overlay"><div class="clip-author" data-profile-id="'+clip.user_id+'"><span class="avatar">'+avatarHTML(profile)+'</span><strong>'+escapeHTML(profile.display_name||"Пользователь")+'</strong><span>@'+escapeHTML(profile.username||"user")+'</span></div>'+(!isOwn?'<button class="clip-follow-button" type="button" data-clip-follow="'+clip.user_id+'" data-private="'+Boolean(profile.is_private)+'">'+followLabel+'</button>':'')+'<p class="clip-caption">'+renderHashtags(clip.caption||"").replace(/\n/g,"<br>")+'</p><div class="clip-meta"><span>▶ <b class="clip-view-count">'+Number(clip.views_count||0).toLocaleString("ru-RU")+'</b> просмотров</span><span>'+new Date(clip.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</span></div></div><aside class="clip-actions"><button type="button" class="clip-action-button '+(likedIds.has(clip.id)?"is-active":"")+'" data-clip-like="'+clip.id+'" aria-label="Нравится"><span>♥</span><b data-like-count="'+clip.id+'">'+(likeCounts.get(clip.id)||0)+'</b></button><button type="button" class="clip-action-button" data-clip-comments="'+clip.id+'" aria-label="Комментарии"><span>▤</span><b data-comment-count="'+clip.id+'">'+(commentCounts.get(clip.id)||0)+'</b></button><button type="button" class="clip-action-button '+(savedIds.has(clip.id)?"is-active":"")+'" data-clip-save="'+clip.id+'" aria-label="Сохранить"><span>▣</span><b>Сохранить</b></button><button class="clip-action-button" type="button" data-share-clip="'+clip.id+'" aria-label="Скопировать ссылку"><span>↗</span><b>Поделиться</b></button></aside><section class="clip-comments-panel" data-comments-panel="'+clip.id+'" hidden><header><strong>Комментарии</strong><button type="button" data-close-comments>×</button></header><div class="clip-comments-list" data-comments-list="'+clip.id+'"><p>Загружаем…</p></div><form class="clip-comment-form" data-comment-form="'+clip.id+'"><input name="comment" maxlength="1000" placeholder="Написать комментарий…" required><button type="submit">Отправить</button></form></section>';
     feed.append(card);
   });
   if(clipsObserver)clipsObserver.disconnect();
@@ -1120,7 +1138,70 @@ document.querySelectorAll("[data-clips-sort]").forEach(button=>button.addEventLi
   document.querySelectorAll("[data-clips-sort]").forEach(x=>x.classList.toggle("active",x===button));
   loadClips();
 }));
+async function loadClipComments(clipId){
+  const list=$("clipsFeed").querySelector('[data-comments-list="'+clipId+'"]');if(!list)return;
+  list.innerHTML="<p>Загружаем комментарии…</p>";
+  const {data,error}=await supabase.from("bulbie_clip_comments").select("id,user_id,body,created_at").eq("clip_id",clipId).order("created_at",{ascending:true}).limit(100);
+  if(error){list.innerHTML='<p class="clip-comment-error">Не удалось загрузить комментарии.</p>';return;}
+  if(!data?.length){list.innerHTML='<p class="clip-comment-empty">Пока нет комментариев. Начни разговор!</p>';return;}
+  const userIds=[...new Set(data.map(x=>x.user_id))];
+  const {data:profiles}=await supabase.from("bulbie_profiles").select("id,display_name,username,avatar_url").in("id",userIds);
+  const map=new Map((profiles||[]).map(x=>[x.id,x]));
+  list.innerHTML=data.map(row=>{const p=map.get(row.user_id)||{};return '<article class="clip-comment"><span class="avatar">'+avatarHTML(p)+'</span><div><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong><p>'+escapeHTML(row.body)+'</p><small>'+new Date(row.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</small></div></article>';}).join("");
+  list.scrollTop=list.scrollHeight;
+}
+async function toggleClipFollow(button){
+  if(!currentUser)return openAuth();
+  const id=button.dataset.clipFollow;if(id===currentUser.id)return;
+  button.disabled=true;
+  try{
+    const {data:existing,error}=await supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",id).maybeSingle();
+    if(error)throw error;
+    if(existing){const {error:e}=await supabase.from("bulbie_follows").delete().eq("follower_id",currentUser.id).eq("following_id",id);if(e)throw e;button.textContent="＋ Подписаться";}
+    else if(button.dataset.private==="true"){
+      const {data:pending,error:pe}=await supabase.from("bulbie_follow_requests").select("requester_id").eq("requester_id",currentUser.id).eq("target_id",id).maybeSingle();if(pe)throw pe;
+      if(pending){const {error:e}=await supabase.from("bulbie_follow_requests").delete().eq("requester_id",currentUser.id).eq("target_id",id);if(e)throw e;button.textContent="＋ Запросить";}
+      else{const {error:e}=await supabase.from("bulbie_follow_requests").insert({requester_id:currentUser.id,target_id:id});if(e)throw e;button.textContent="Запрос отправлен";}
+    }else{const {error:e}=await supabase.from("bulbie_follows").insert({follower_id:currentUser.id,following_id:id});if(e)throw e;button.textContent="Вы подписаны";}
+  }catch(error){toast(error.message||"Не удалось изменить подписку.");}
+  finally{button.disabled=false;}
+}
+async function toggleClipLike(clipId,button){
+  if(!currentUser)return openAuth();button.disabled=true;
+  try{
+    const {data:existing,error}=await supabase.from("bulbie_clip_likes").select("clip_id").eq("clip_id",clipId).eq("user_id",currentUser.id).maybeSingle();if(error)throw error;
+    if(existing){const {error:e}=await supabase.from("bulbie_clip_likes").delete().eq("clip_id",clipId).eq("user_id",currentUser.id);if(e)throw e;button.classList.remove("is-active");}
+    else{const {error:e}=await supabase.from("bulbie_clip_likes").insert({clip_id:clipId,user_id:currentUser.id});if(e)throw e;button.classList.add("is-active");}
+    const count=$("clipsFeed").querySelector('[data-like-count="'+clipId+'"]');if(count)count.textContent=String(Math.max(0,Number(count.textContent)+(existing?-1:1)));
+  }catch(error){toast(error.message||"Не удалось поставить отметку.");}
+  finally{button.disabled=false;}
+}
+async function toggleClipSave(clipId,button){
+  if(!currentUser)return openAuth();button.disabled=true;
+  try{
+    const {data:existing,error}=await supabase.from("bulbie_clip_saves").select("clip_id").eq("clip_id",clipId).eq("user_id",currentUser.id).maybeSingle();if(error)throw error;
+    if(existing){const {error:e}=await supabase.from("bulbie_clip_saves").delete().eq("clip_id",clipId).eq("user_id",currentUser.id);if(e)throw e;button.classList.remove("is-active");button.querySelector("b").textContent="Сохранить";toast("Убрано из сохранённого.");}
+    else{const {error:e}=await supabase.from("bulbie_clip_saves").insert({clip_id:clipId,user_id:currentUser.id});if(e)throw e;button.classList.add("is-active");button.querySelector("b").textContent="Сохранено";toast("Clip сохранён.");}
+  }catch(error){toast(error.message||"Не удалось сохранить Clip.");}
+  finally{button.disabled=false;}
+}
+async function submitClipComment(form){
+  if(!currentUser)return openAuth();
+  const clipId=form.dataset.commentForm,input=form.elements.comment,body=input.value.trim();if(!body)return;
+  const button=form.querySelector("button");button.disabled=true;
+  const {error}=await supabase.from("bulbie_clip_comments").insert({clip_id:clipId,user_id:currentUser.id,body});
+  if(error)toast(error.message||"Не удалось отправить комментарий.");
+  else{input.value="";await loadClipComments(clipId);const count=$("clipsFeed").querySelector('[data-comment-count="'+clipId+'"]');if(count)count.textContent=String(Number(count.textContent)+1);}
+  button.disabled=false;
+}
+$("clipsFeed").addEventListener("submit",event=>{const form=event.target.closest("[data-comment-form]");if(form){event.preventDefault();submitClipComment(form);}});
 $("clipsFeed").addEventListener("click",async event=>{
+  const like=event.target.closest("[data-clip-like]");if(like){toggleClipLike(like.dataset.clipLike,like);return;}
+  const save=event.target.closest("[data-clip-save]");if(save){toggleClipSave(save.dataset.clipSave,save);return;}
+  const follow=event.target.closest("[data-clip-follow]");if(follow){toggleClipFollow(follow);return;}
+  const comments=event.target.closest("[data-clip-comments]");if(comments){const panel=$("clipsFeed").querySelector('[data-comments-panel="'+comments.dataset.clipComments+'"]');panel.hidden=!panel.hidden;if(!panel.hidden)loadClipComments(comments.dataset.clipComments);return;}
+  if(event.target.closest("[data-close-comments]")){event.target.closest(".clip-comments-panel").hidden=true;return;}
+
   const create=event.target.closest("[data-create-first-clip]");if(create)return openClipUploader();
   const play=event.target.closest(".clip-play-toggle");if(play){const video=play.closest(".clip-card").querySelector("video");if(video.paused){await video.play().catch(()=>{});play.textContent="Ⅱ";}else{video.pause();play.textContent="▶";}return;}
   const mute=event.target.closest(".clip-mute-toggle");if(mute){const video=mute.closest(".clip-card").querySelector("video");video.muted=!video.muted;mute.textContent=video.muted?"🔇":"🔊";mute.setAttribute("aria-label",video.muted?"Включить звук":"Выключить звук");return;}
