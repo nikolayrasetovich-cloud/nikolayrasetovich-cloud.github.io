@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=21">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=22">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -43,7 +43,7 @@
   <header class="bulbie-topbar">
     <a class="bulbie-brand" href="/bulbie.html" aria-label="Bulbie — главная"><span class="brand-mark">b</span><span>bulbie<span class="brand-dot">.</span></span></a>
     <label class="top-search"><span class="search-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"></use></svg></span><input id="globalSearch" type="search" placeholder="Поиск в Bulbie" aria-label="Поиск"></label>
-    <div class="top-actions"><button class="notification-trigger" id="openNotifications" type="button" aria-label="Уведомления"><svg class="ui-icon"><use href="#i-bell"></use></svg><i id="notificationCount" hidden>0</i></button><a class="site-link" href="/index.html">На сайт <svg class="ui-icon" aria-hidden="true"><use href="#i-external"></use></svg></a><button class="auth-trigger" id="authTrigger">Войти</button><button class="avatar avatar-top" id="profileAvatar" aria-label="Профиль">?</button></div>
+    <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Включить тёмную тему" title="Тёмная тема">☾</button><button class="notification-trigger" id="openNotifications" type="button" aria-label="Уведомления"><svg class="ui-icon"><use href="#i-bell"></use></svg><i id="notificationCount" hidden>0</i></button><a class="site-link" href="/index.html">На сайт <svg class="ui-icon" aria-hidden="true"><use href="#i-external"></use></svg></a><button class="auth-trigger" id="authTrigger">Войти</button><button class="avatar avatar-top" id="profileAvatar" aria-label="Профиль">?</button></div>
   </header>
 
   <main class="bulbie-layout">
@@ -129,6 +129,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=22"></script>
+  <script type="module" src="/js/bulbie.js?v=23"></script>
 </body>
 </html>
