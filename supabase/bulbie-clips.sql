@@ -46,3 +46,39 @@ grant insert, update, delete on public.bulbie_clips to authenticated;
 update storage.buckets
 set public = true, file_size_limit = 209715200, allowed_mime_types = null
 where id = 'bulbie-media';
+
+ 
+-- Unique authenticated viewer counts. Direct table access is blocked; counts go through RPC.
+create table if not exists public.bulbie_clip_views (
+  clip_id uuid not null references public.bulbie_clips(id) on delete cascade,
+  viewer_id uuid not null references auth.users(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key (clip_id, viewer_id)
+);
+alter table public.bulbie_clip_views enable row level security;
+revoke all on public.bulbie_clip_views from anon, authenticated;
+
+create or replace function public.bulbie_record_clip_view(p_clip_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then return; end if;
+  insert into public.bulbie_clip_views(clip_id, viewer_id)
+  select c.id, auth.uid()
+  from public.bulbie_clips c
+  where c.id = p_clip_id
+    and c.user_id <> auth.uid()
+    and public.bulbie_can_view_user_content(c.user_id)
+  on conflict (clip_id, viewer_id) do nothing;
+  if found then
+    update public.bulbie_clips
+    set views_count = views_count + 1
+    where id = p_clip_id;
+  end if;
+end;
+$$;
+revoke all on function public.bulbie_record_clip_view(uuid) from public;
+grant execute on function public.bulbie_record_clip_view(uuid) to authenticated;
