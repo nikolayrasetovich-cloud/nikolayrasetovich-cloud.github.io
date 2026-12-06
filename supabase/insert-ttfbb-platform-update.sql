@@ -50,10 +50,10 @@ BEGIN
     UPDATE public.news_articles
     SET excerpt = v_excerpt,
         body = v_body,
-        page_url = '/news/ttfbb-platform-update.html'
+        page_url = '/newswire/ttfbb-platform-update.html'
     WHERE content_id = v_content_id;
   ELSE
     INSERT INTO public.news_articles (content_id, excerpt, body, page_url)
-    VALUES (v_content_id, v_excerpt, v_body, '/news/ttfbb-platform-update.html');
+    VALUES (v_content_id, v_excerpt, v_body, '/newswire/ttfbb-platform-update.html');
   END IF;
 END $$;
