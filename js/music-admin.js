@@ -15,7 +15,7 @@ async function load(){
 }
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("trackForm").addEventListener("submit",async e=>{
- e.preventDefault();const button=$("uploadTrack");button.disabled=true;button.textContent="Загружаем…";
+ e.preventDefault();const formEl=e.currentTarget;const button=$("uploadTrack");button.disabled=true;button.textContent="Загружаем…";
  try{
   const user=await editor();const form=new FormData(e.currentTarget);const audio=form.get("audio"),cover=form.get("cover");
   if(!audio||!audio.size)throw new Error("Выбери аудиофайл.");
@@ -28,7 +28,7 @@ $("trackForm").addEventListener("submit",async e=>{
   if(cover&&cover.size){if(!["image/jpeg","image/png","image/webp"].includes(cover.type))throw new Error("Обложка должна быть JPG, PNG или WebP.");const cp="covers/"+crypto.randomUUID()+"."+cover.name.split(".").pop().toLowerCase();const cu=await client.storage.from("tmusic").upload(cp,cover,{contentType:cover.type,upsert:false});if(cu.error)throw cu.error;coverUrl=client.storage.from("tmusic").getPublicUrl(cp).data.publicUrl;}
   const audioUrl=client.storage.from("tmusic").getPublicUrl(audioPath).data.publicUrl;
   const {error}=await client.from("music_tracks").insert({title:String(form.get("title")).trim(),artist:String(form.get("artist")).trim(),album:String(form.get("album")||"").trim()||null,genre:String(form.get("genre")||"").trim()||null,audio_url:audioUrl,cover_url:coverUrl,duration_seconds:null,is_published:form.get("publish")==="on",created_by:user.id});
-  if(error)throw error;e.currentTarget.reset();notice("Трек добавлен в каталог.");await load();
+  if(error)throw error;formEl.reset();notice("Трек добавлен в каталог.");await load();
  }catch(err){console.error(err);notice(err.message||"Не удалось загрузить трек.",true);}finally{button.disabled=false;button.textContent="Загрузить трек";}
 });
 $("adminTrackList").addEventListener("click",async e=>{
