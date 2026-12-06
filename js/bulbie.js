@@ -27,6 +27,102 @@ let notificationFilter = "all";
 let conversationsCache = [];
 let toastTimer;
 
+
+/* BULBIE CLIPS */
+let clipsSort="latest", clipsFile=null, clipsObjectUrl=null, clipsObserver=null;
+function showClipsSection(show){
+  const layout=document.querySelector(".bulbie-layout");
+  const section=$("clips"),feed=$("feed");
+  if(!layout||!section||!feed)return;
+  section.hidden=!show;feed.hidden=show;layout.classList.toggle("clips-mode",show);
+  document.querySelectorAll(".main-nav .nav-item").forEach(link=>link.classList.toggle("active",show?link.id==="openClips":link.id==="openFeed"));
+  if(show)loadClips();
+}
+function clearClipDraft(){
+  if(clipsObjectUrl)URL.revokeObjectURL(clipsObjectUrl);
+  clipsObjectUrl=null;clipsFile=null;$("clipFileInput").value="";$("clipCaption").value="";
+  $("clipUploadPreview").removeAttribute("src");$("clipUploadPreview").hidden=true;
+  $("publishClipButton").disabled=true;$("clipUploadStatus").textContent="Будь ярким. Будь собой.";
+}
+function openClipUploader(){
+  if(!currentUser)return openAuth();
+  $("clipsUploadPanel").hidden=false;
+  $("clipsUploadPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function validateClipFile(file){
+  if(!file)return "Выбери видео.";
+  if(!/^video\/(mp4|webm|quicktime)$/i.test(file.type))return "Поддерживаются MP4, WebM и MOV.";
+  if(file.size>200*1024*1024)return "Максимальный размер видео — 200 МБ.";
+  return "";
+}
+async function loadClipPreview(file){
+  const problem=validateClipFile(file);if(problem){toast(problem);return;}
+  clearClipDraft();clipsFile=file;clipsObjectUrl=URL.createObjectURL(file);
+  const video=$("clipUploadPreview");video.src=clipsObjectUrl;video.hidden=false;
+  $("publishClipButton").disabled=false;$("clipUploadStatus").textContent=(file.size/1024/1024).toFixed(1)+" МБ · проверяем длительность";
+  video.onloadedmetadata=()=>{
+    if(!Number.isFinite(video.duration)||video.duration<3||video.duration>180){
+      clearClipDraft();$("clipUploadStatus").textContent="Длительность должна быть от 3 секунд до 3 минут.";
+      toast("Clip должен длиться от 3 секунд до 3 минут.");return;
+    }
+    $("clipUploadStatus").textContent=Math.round(video.duration)+" сек. · готово к публикации";
+  };
+}
+async function publishClip(){
+  if(!currentUser)return openAuth();
+  if(!clipsFile)return toast("Сначала выбери видео.");
+  const problem=validateClipFile(clipsFile);if(problem)return toast(problem);
+  const video=$("clipUploadPreview");
+  if(!Number.isFinite(video.duration)||video.duration<3||video.duration>180)return toast("Дождись проверки видео. Допустимо от 3 секунд до 3 минут.");
+  const button=$("publishClipButton");button.disabled=true;$("clipUploadStatus").textContent="Загружаем видео…";
+  const ext=clipsFile.type==="video/webm"?"webm":clipsFile.type==="video/quicktime"?"mov":"mp4";
+  const path=currentUser.id+"/clips/"+crypto.randomUUID()+"."+ext;
+  try{
+    const {error:uploadError}=await supabase.storage.from("bulbie-media").upload(path,clipsFile,{contentType:clipsFile.type,cacheControl:"3600",upsert:false});
+    if(uploadError)throw uploadError;
+    const url=supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
+    const {error}=await supabase.from("bulbie_clips").insert({user_id:currentUser.id,video_url:url,caption:$("clipCaption").value.trim(),duration_seconds:Math.round(video.duration)});
+    if(error){await supabase.storage.from("bulbie-media").remove([path]);throw error;}
+    $("clipsUploadPanel").hidden=true;clearClipDraft();toast("Твой Clip опубликован! ✨");await loadClips();
+  }catch(error){console.error("Bulbie Clips upload:",error);$("clipUploadStatus").textContent=error.message||"Не удалось загрузить видео";button.disabled=false;toast(error.message||"Ошибка публикации Clip.");}
+}
+async function loadClips(){
+  const feed=$("clipsFeed");if(!feed||!supabase)return;
+  feed.innerHTML='<div class="clips-empty card">Загружаем видео…</div>';
+  let query=supabase.from("bulbie_clips").select("id,user_id,video_url,caption,duration_seconds,views_count,created_at");
+  if(clipsSort==="following"){
+    if(!currentUser){feed.innerHTML='<div class="clips-empty card">Войди, чтобы смотреть видео подписок.</div>';return;}
+    const {data:follows,error}=await supabase.from("bulbie_follows").select("following_id").eq("follower_id",currentUser.id);
+    if(error){feed.textContent=error.message;return;}
+    const ids=(follows||[]).map(x=>x.following_id);
+    if(!ids.length){feed.innerHTML='<div class="clips-empty card">Подпишись на авторов — их Clips появятся здесь.</div>';return;}
+    query=query.in("user_id",ids);
+  }
+  const {data:clips,error}=await query.order("created_at",{ascending:false}).limit(40);
+  if(error){feed.innerHTML='<div class="clips-empty card">Не удалось загрузить Clips. Проверь миграцию supabase/bulbie-clips.sql.</div>';console.error("Bulbie Clips:",error);return;}
+  if(!clips?.length){feed.innerHTML='<div class="clips-empty card"><strong>Пока нет Clips</strong><p>Стань первым автором короткого видео.</p><button type="button" class="primary-button" data-create-first-clip>Создать первый Clip</button></div>';return;}
+  const ids=[...new Set(clips.map(x=>x.user_id))];
+  const {data:profiles,error:profileError}=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",ids);
+  if(profileError)console.warn("Clip profiles:",profileError.message);
+  const map=new Map((profiles||[]).map(x=>[x.id,x]));
+  feed.replaceChildren();
+  clips.forEach(clip=>{
+    const profile=map.get(clip.user_id)||{display_name:"Пользователь"};
+    const card=document.createElement("article");card.className="clip-card";card.dataset.clipId=clip.id;
+    card.innerHTML='<video class="clip-video" src="'+escapeHTML(clip.video_url)+'" playsinline muted loop preload="metadata"></video><div class="clip-video-shade"></div><button class="clip-play-toggle" type="button" aria-label="Пауза">Ⅱ</button><button class="clip-mute-toggle" type="button" aria-label="Включить звук">🔇</button><div class="clip-overlay"><div class="clip-author" data-profile-id="'+clip.user_id+'"><span class="avatar">'+avatarHTML(profile)+'</span><strong>'+escapeHTML(profile.display_name||"Пользователь")+'</strong><span>@'+escapeHTML(profile.username||"user")+'</span></div><p class="clip-caption">'+renderHashtags(clip.caption||"").replace(/\n/g,"<br>")+'</p><div class="clip-meta"><span>▶ '+Number(clip.views_count||0).toLocaleString("ru-RU")+' просмотров</span><span>'+new Date(clip.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</span></div></div><button class="clip-share" type="button" aria-label="Скопировать ссылку" data-share-clip="'+clip.id+'">↗</button>';
+    feed.append(card);
+  });
+  if(clipsObserver)clipsObserver.disconnect();
+  clipsObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      const video=entry.target.querySelector("video");
+      if(entry.isIntersecting&&entry.intersectionRatio>=0.65){video.play().catch(()=>{});}
+      else video.pause();
+    });
+  },{root:feed,threshold:[0,0.65,0.9]});
+  feed.querySelectorAll(".clip-card").forEach(card=>clipsObserver.observe(card));
+}
+
 function renderHashtags(value) {
   return escapeHTML(value).replace(/(^|\s)(#[A-Za-zА-Яа-яЁё0-9_]{2,30})/gu, (match, gap, tag) => gap + '<button type="button" class="hashtag-link" data-hashtag="' + tag.slice(1).toLowerCase() + '">' + tag + '</button>');
 }
@@ -1010,6 +1106,26 @@ async function ensureProfile(user, displayName) {
   if (error) console.warn("Bulbie profile will be created by database trigger:", error.message);
 }
 
+
+$("openClips").addEventListener("click",event=>{event.preventDefault();showClipsSection(true);});
+$("openFeed").addEventListener("click",event=>{event.preventDefault();showClipsSection(false);$("feed").scrollIntoView({behavior:"smooth",block:"start"});});
+$("uploadClipButton").addEventListener("click",openClipUploader);
+$("cancelClipUpload").addEventListener("click",()=>{$("clipsUploadPanel").hidden=true;clearClipDraft();});
+$("clipFileInput").addEventListener("change",()=>{const file=$("clipFileInput").files?.[0];if(file)loadClipPreview(file);});
+$("publishClipButton").addEventListener("click",publishClip);
+document.querySelectorAll("[data-clips-sort]").forEach(button=>button.addEventListener("click",()=>{
+  clipsSort=button.dataset.clipsSort;
+  document.querySelectorAll("[data-clips-sort]").forEach(x=>x.classList.toggle("active",x===button));
+  loadClips();
+}));
+$("clipsFeed").addEventListener("click",async event=>{
+  const create=event.target.closest("[data-create-first-clip]");if(create)return openClipUploader();
+  const play=event.target.closest(".clip-play-toggle");if(play){const video=play.closest(".clip-card").querySelector("video");if(video.paused){await video.play().catch(()=>{});play.textContent="Ⅱ";}else{video.pause();play.textContent="▶";}return;}
+  const mute=event.target.closest(".clip-mute-toggle");if(mute){const video=mute.closest(".clip-card").querySelector("video");video.muted=!video.muted;mute.textContent=video.muted?"🔇":"🔊";mute.setAttribute("aria-label",video.muted?"Включить звук":"Выключить звук");return;}
+  const share=event.target.closest("[data-share-clip]");if(share){const url=location.origin+"/bulbie.html#clip-"+share.dataset.shareClip;try{await navigator.clipboard.writeText(url);toast("Ссылка на Clip скопирована.");}catch{toast(url);}return;}
+  const author=event.target.closest("[data-profile-id]");if(author)openProfile(author.dataset.profileId);
+});
+
 $("authTrigger").addEventListener("click", async () => {
   if (!currentUser) return openAuth();
   const { error } = await supabase.auth.signOut();
@@ -1308,7 +1424,7 @@ if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   loadCurrentProfile();
   startMessageRealtime();
   startNotificationRealtime();
-  setTimeout(()=>{loadFeed();loadStories();if(currentUser){loadConversations();loadNotifications();}else{$("unreadCount").hidden=true;$("notificationCount").hidden=true;closeMessages();$("notificationsModal").hidden=true;}},0);
+  setTimeout(()=>{loadFeed();loadStories();if(!$("clips").hidden)loadClips();if(currentUser){loadConversations();loadNotifications();}else{$("unreadCount").hidden=true;$("notificationCount").hidden=true;closeMessages();$("notificationsModal").hidden=true;}},0);
 });
 refreshSession();
 
