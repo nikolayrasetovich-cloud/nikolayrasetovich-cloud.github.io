@@ -100,7 +100,7 @@ async function createPlaylist(event){
 async function addToPlaylist(id){
   if(!requireLogin())return;
   if(!state.playlists.length){notify("Сначала создай плейлист.",true);$("playlistDialog").showModal();return;}
-  const labels=state.playlists.map((p,i)=>(i+1)+". "+p.title).join("\\n");
+  const labels=state.playlists.map((p,i)=>(i+1)+". "+p.title).join("\n");
   const answer=prompt("В какой плейлист добавить трек? Введи номер:\\n"+labels,"1");
   const index=Number(answer)-1;
   if(answer===null||!Number.isInteger(index)||index<0||index>=state.playlists.length)return;
@@ -165,7 +165,7 @@ function bindEvents(){
   $("goHome").addEventListener("click",()=>switchView("home"));
   $("createPlaylist").addEventListener("click",()=>{if(requireLogin())$("playlistDialog").showModal();});
   $("playlistForm").addEventListener("submit",e=>createPlaylist(e).catch(err=>notify(err.message,true)));
-  $("authButton").addEventListener("click",async()=>{if(state.user){notify("Аккаунт: "+(state.user.email||"выполнен вход"));return;}const email=prompt("Введи email для входа или регистрации:");if(!email)return;const password=prompt("Введи пароль (не менее 6 символов):");if(!password)return;try{const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;state.user=data.user;await loadUserData();makeWave();notify("Вход выполнен.");}catch(err){if(err.message.includes("Invalid login credentials")){if(confirm("Аккаунт не найден или пароль неверный. Создать новый аккаунт с этим email?")){const {data:created,error:signupError}=await state.client.auth.signUp({email,password});if(signupError)throw signupError;if(created.user){state.user=created.user;await loadUserData();makeWave();notify(created.session?"Аккаунт создан.":"Проверь почту и подтверди регистрацию.");}}}else notify(err.message,true);}});
+  $("authButton").addEventListener("click",async()=>{if(state.user){notify("Аккаунт: "+(state.user.email||"выполнен вход"));return;}const email=prompt("Введи email для входа или регистрации:");if(!email)return;const password=prompt("Введи пароль (не менее 6 символов):");if(!password)return;try{const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;state.user=data.user;await loadUserData();makeWave();notify("Вход выполнен.");}catch(err){if(err.message.includes("Invalid login credentials")){if(confirm("Аккаунт не найден или пароль неверный. Создать новый аккаунт с этим email?")){const {data:created,error:signupError}=await state.client.auth.signUp({email,password});if(signupError)throw signupError;if(created.session&&created.user){state.user=created.user;await loadUserData();makeWave();notify("Аккаунт создан.");}else notify("Проверь почту и подтверди регистрацию.");}}else notify(err.message,true);}});
   $("refreshWave").addEventListener("click",()=>{makeWave();renderCards("waveTracks",state.wave);});
   $("playDaily").addEventListener("click",()=>playList(state.daily));$("playDailyPage").addEventListener("click",()=>playList(state.daily));
   $("playPlaylist").addEventListener("click",()=>playList(state.activePlaylist?.tracks||[]));
