@@ -537,6 +537,8 @@ $("posts").addEventListener("click", async event => {
   }
 });
 $("storyInfo").addEventListener("click", () => toast("Фото и видео доступны 24 часа. Просмотр отмечается автоматически."));
+$("storyViewerBackdrop").addEventListener("click", () => { $("storyViewer").hidden = true; });
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".feed-tab").forEach(item => item.classList.toggle("active", item === tab));
