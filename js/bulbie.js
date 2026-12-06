@@ -213,6 +213,54 @@ function renderPostMedia(post) {
  return '<a class="post-file-link" href="'+url+'" target="_blank" rel="noopener">Открыть или скачать файл</a>';
 }
 function closeProfile() { $("profileModal").hidden = true; openedProfile = null; }
+
+let avatarCropSource = null;
+let avatarCropObjectUrl = null;
+function updateAvatarCropPreview() {
+  const img = $("avatarCropImage");
+  if (!img || !avatarCropSource) return;
+  const zoom = Number($("avatarCropZoom").value || 1);
+  img.style.width = (zoom * 100) + "%";
+  img.style.height = (zoom * 100) + "%";
+  img.style.left = $("avatarCropX").value + "%";
+  img.style.top = $("avatarCropY").value + "%";
+}
+function resetAvatarCrop() {
+  $("avatarCropZoom").value = "1";
+  $("avatarCropX").value = "50";
+  $("avatarCropY").value = "50";
+  updateAvatarCropPreview();
+}
+function loadAvatarCrop(file) {
+  if (avatarCropObjectUrl) URL.revokeObjectURL(avatarCropObjectUrl);
+  avatarCropObjectUrl = URL.createObjectURL(file);
+  avatarCropSource = new Image();
+  avatarCropSource.onload = () => {
+    $("avatarCropImage").src = avatarCropObjectUrl;
+    $("avatarCropPanel").hidden = false;
+    resetAvatarCrop();
+  };
+  avatarCropSource.onerror = () => toast("Не удалось открыть это изображение.");
+  avatarCropSource.src = avatarCropObjectUrl;
+}
+async function createCroppedAvatarFile(file) {
+  if (!avatarCropSource || !avatarCropSource.naturalWidth) return file;
+  const zoom = Number($("avatarCropZoom").value || 1);
+  const x = Number($("avatarCropX").value || 50) / 100;
+  const y = Number($("avatarCropY").value || 50) / 100;
+  const side = Math.min(avatarCropSource.naturalWidth, avatarCropSource.naturalHeight);
+  const cropSide = side / zoom;
+  const sx = (avatarCropSource.naturalWidth - cropSide) * x;
+  const sy = (avatarCropSource.naturalHeight - cropSide) * y;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(avatarCropSource, sx, sy, cropSide, cropSide, 0, 0, 512, 512);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .9));
+  if (!blob) throw new Error("Не удалось обрезать аватар.");
+  return new File([blob], "avatar-cropped.jpg", {type:"image/jpeg"});
+}
+
 function avatarHTML(profile) {
   return profile.avatar_url
     ? '<img class="avatar-image" src="' + escapeHTML(profile.avatar_url) + '" alt="">'
@@ -545,7 +593,7 @@ async function saveProfile(event) {
   $("profileEditMessage").textContent = "Сохраняю изменения…";
   try {
     const updates = { display_name: displayName, username, bio, is_private: $("profilePrivate").checked, updated_at: new Date().toISOString() };
-    for (const [file, kind] of [[avatarFile, "avatar"], [coverFile, "cover"]]) {
+    for (const [file, kind] of [[avatarFile ? await createCroppedAvatarFile(avatarFile) : null, "avatar"], [coverFile, "cover"]]) {
       if (!file) continue;
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const path = currentUser.id + "/" + kind + "-" + crypto.randomUUID() + "." + ext;
@@ -802,6 +850,19 @@ $("authForm").addEventListener("submit", async event => {
   } finally { submit.disabled = false; }
 });
 
+
+$("profileAvatarInput").addEventListener("change", () => {
+  const file = $("profileAvatarInput").files?.[0];
+  if (!file) { $("avatarCropPanel").hidden = true; avatarCropSource = null; return; }
+  if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
+    toast("Аватар должен быть изображением до 10 МБ.");
+    $("profileAvatarInput").value = "";
+    return;
+  }
+  loadAvatarCrop(file);
+});
+["avatarCropZoom","avatarCropX","avatarCropY"].forEach(id => $(id).addEventListener("input", updateAvatarCropPreview));
+$("resetAvatarCrop").addEventListener("click", resetAvatarCrop);
 $("photoButton").addEventListener("click", () => {
   if (!currentUser) return openAuth();
   $("photoInput").click();
