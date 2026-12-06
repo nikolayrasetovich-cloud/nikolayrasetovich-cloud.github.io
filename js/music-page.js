@@ -200,7 +200,7 @@ function setCurrent(track,autoplay=true,queue=null){
   renderQueue();
 }
 async function playYouTube(videoId,track){
-  try{await youtubeReady;if(!youtubePlayer)throw new Error("YouTube-плеер не инициализирован.");youtubePlayer.loadVideoById(videoId);if(track)state.current=track;}
+  try{await ensureYouTubePlayer();youtubePlayer.loadVideoById(videoId);if(track)state.current=track;}
   catch(error){notify(error.message||"Не удалось запустить YouTube-плеер.",true);}
 }
 function loadYouTubeApi(){
@@ -209,7 +209,13 @@ function loadYouTubeApi(){
   youtubeReady=new Promise((resolve,reject)=>{
     window.onYouTubeIframeAPIReady=()=>resolve();
     const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.onerror=()=>reject(new Error("Не удалось загрузить YouTube-плеер."));document.head.appendChild(script);
-  }).then(()=>new Promise(resolve=>{
+  });
+  return youtubeReady;
+}
+async function ensureYouTubePlayer(){
+  await loadYouTubeApi();
+  if(youtubePlayer)return;
+  await new Promise(resolve=>{
     youtubePlayer=new YT.Player("youtubePlayerHost",{width:"640",height:"360",videoId:"",playerVars:{playsinline:1,rel:0},events:{
       onReady:()=>resolve(),
       onStateChange:event=>{
@@ -223,8 +229,7 @@ function loadYouTubeApi(){
       },
       onError:()=>notify("YouTube не разрешил воспроизведение этого видео. Выбери другой результат.",true)
     }});
-  }));
-  return youtubeReady;
+  });
 }
 function playList(list,index=0){if(!list.length)return;state.queue=[...list];state.queueIndex=index;setCurrent(state.queue[index],true);}
 function next(){
