@@ -3,7 +3,7 @@ import { requireSupabase } from "./supabase.js";
 const $ = id => document.getElementById(id);
 const audio = $("tmusicAudio");
 const fallbackCover = "/images/RADIO-TTFBB.png";
-const state = { client:null,user:null,tracks:[],likes:new Set(),playlists:[],current:null,queue:[],queueIndex:0,shuffle:false,repeat:0,view:"home",activePlaylist:null,history:[],wave:[],daily:[] };
+const AUDIUS_API="https://discoveryprovider.audius.co/v1";\nconst state = { client:null,user:null,tracks:[],likes:new Set(),playlists:[],current:null,queue:[],queueIndex:0,shuffle:false,repeat:0,view:"home",activePlaylist:null,history:[],wave:[],daily:[],searchToken:0 };
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cover = track => track.cover_url || fallbackCover;
@@ -70,8 +70,8 @@ async function loadUserData(){
     c.from("music_playlists").select("id,title,description,is_daily,created_at").eq("owner_id",state.user.id).order("created_at",{ascending:false}),
     c.from("music_play_events").select("track_id").eq("user_id",state.user.id).order("played_at",{ascending:false}).limit(40)
   ]);
-  if(likes.error)throw likes.error;if(lists.error)throw lists.error;if(history.error)throw history.error;
-  state.likes=new Set((likes.data||[]).map(x=>x.track_id));state.playlists=lists.data||[];state.history=(history.data||[]).map(x=>x.track_id);
+  if(likes.error)throw likes.error;if(externalLikes.error)throw externalLikes.error;if(lists.error)throw lists.error;if(history.error)throw history.error;
+  state.likes=new Set([...(likes.data||[]).map(x=>x.track_id),...(externalLikes.data||[]).map(x=>x.source+":"+x.external_track_id)]);state.playlists=lists.data||[];state.history=(history.data||[]).map(x=>x.track_id);
   renderSidebar();
 }
 async function loadTracks(){
@@ -84,7 +84,10 @@ async function loadTracks(){
 async function toggleLike(id){
   if(!requireLogin())return;
   const liked=state.likes.has(id);
-  const result=liked?await state.client.from("music_likes").delete().eq("user_id",state.user.id).eq("track_id",id):await state.client.from("music_likes").insert({user_id:state.user.id,track_id:id});
+  const track=state.tracks.find(t=>t.id===id);
+  const external=track?.source==="audius";
+  const table=external?"music_external_likes":"music_likes";
+  const result=liked?await state.client.from(table).delete().eq("user_id",state.user.id).eq(external?"external_track_id":"track_id",external?track.external_id:id):await state.client.from(table).insert(external?{user_id:state.user.id,source:"audius",external_track_id:track.external_id}:{user_id:state.user.id,track_id:id});
   if(result.error)throw result.error;
   if(liked)state.likes.delete(id);else state.likes.add(id);
   makeWave();renderCards("homeTracks",state.wave.slice(0,8));if(state.view==="liked")renderRows("likedTracks",state.tracks.filter(t=>state.likes.has(t.id)));
@@ -126,7 +129,10 @@ async function deletePlaylist(){
 }
 async function logPlay(track){
   if(!state.user)return;
-  const {error}=await state.client.from("music_play_events").insert({user_id:state.user.id,track_id:track.id,progress_seconds:0});
+  const result=track.source==="audius"
+    ?await state.client.from("music_external_play_events").insert({user_id:state.user.id,source:"audius",external_track_id:track.external_id})
+    :await state.client.from("music_play_events").insert({user_id:state.user.id,track_id:track.id,progress_seconds:0});
+  const error=result.error;
   if(error)console.warn("Не удалось сохранить историю:",error.message);
   state.history.unshift(track.id);state.history=state.history.slice(0,40);makeWave();
 }
@@ -152,7 +158,7 @@ function bindEvents(){
   document.addEventListener("click",async e=>{
     const play=e.target.closest("[data-play]"),like=e.target.closest("[data-like]"),add=e.target.closest("[data-add]"),view=e.target.closest("[data-view]"),go=e.target.closest("[data-go]"),pl=e.target.closest("[data-playlist]"),queue=e.target.closest("[data-queue]");
     try{
-      if(play){const track=state.tracks.find(t=>t.id===play.dataset.play);if(track)playList(state.tracks,state.tracks.indexOf(track));}
+      if(play){const track=state.tracks.find(t=>t.id===play.dataset.play)||document.__tmusicSearchTracks?.find(t=>t.id===play.dataset.play);if(track){const list=state.tracks.some(t=>t.id===track.id)?state.tracks:[track,...state.tracks];playList(list,list.indexOf(track));}}
       if(like)await toggleLike(like.dataset.like);
       if(add)await addToPlaylist(add.dataset.add);
       if(view)switchView(view.dataset.view);
@@ -161,7 +167,7 @@ function bindEvents(){
       if(queue){state.queueIndex=Number(queue.dataset.queue);setCurrent(state.queue[state.queueIndex],true);}
     }catch(err){console.error(err);notify(err.message||"Не удалось выполнить действие.",true);}
   });
-  $("musicSearch").addEventListener("input",e=>{switchView("search");renderSearch(e.target.value);});
+  $("musicSearch").addEventListener("input",e=>{switchView("search");renderSearch(e.target.value).catch(err=>console.warn(err));});
   $("goHome").addEventListener("click",()=>switchView("home"));
   $("createPlaylist").addEventListener("click",()=>{if(requireLogin())$("playlistDialog").showModal();});
   $("playlistForm").addEventListener("submit",e=>createPlaylist(e).catch(err=>notify(err.message,true)));
