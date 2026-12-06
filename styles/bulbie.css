@@ -204,3 +204,22 @@ body.bulbie-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
 .comment-modal-copy{min-width:0;flex:1}.comment-modal-copy strong{font-size:13px}.comment-modal-copy p{margin:4px 0;color:#49465d;white-space:pre-wrap;overflow-wrap:anywhere}.comment-modal-copy time{font-size:10px;color:var(--muted)}
 .media-viewer[hidden]{display:none}.media-viewer{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:24px}.media-viewer-backdrop{position:absolute;inset:0;background:#090812ed;backdrop-filter:blur(8px)}.media-viewer-dialog{position:relative;width:min(1100px,96vw);height:min(88vh,850px);display:grid;place-items:center}.media-viewer-dialog>.auth-close{z-index:2;right:0;top:-42px}.media-viewer-dialog img,.media-viewer-dialog video{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}.media-viewer-dialog video{width:100%;height:100%}
 .post-media-open:hover .post-uploaded-image{filter:brightness(.92)}
+
+/* Portrait-first media fit: preserve native aspect ratio for 9:16 photos and videos */
+.media-viewer-dialog{box-sizing:border-box;overflow:hidden;padding:8px;min-width:0;min-height:0}
+.media-viewer-dialog img,.media-viewer-dialog video{
+  display:block;width:auto;height:auto;max-width:100%;max-height:100%;
+  min-width:0;min-height:0;object-fit:contain;object-position:center;
+}
+.media-viewer-dialog video{aspect-ratio:auto}
+.story-viewer-dialog{box-sizing:border-box}
+.story-media-wrap{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;min-height:0;overflow:hidden;padding:8px}
+.story-viewer-media{
+  display:block;flex:0 1 auto;width:auto;height:auto;max-width:100%;max-height:100%;
+  min-width:0;min-height:0;object-fit:contain;object-position:center;border-radius:12px;
+}
+.story-caption{z-index:1;max-width:calc(100% - 24px)}
+.story-viewer-controls{flex-wrap:wrap;align-items:center}
+.story-viewer-controls button:disabled{opacity:.35;cursor:not-allowed}
+.story-viewer-controls .story-delete-button{margin-left:auto;background:#a8324b;border-color:#a8324b;color:#fff}
+.stories-error{padding:10px 14px;color:#a33;font-size:12px}
