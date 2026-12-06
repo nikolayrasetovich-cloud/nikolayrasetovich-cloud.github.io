@@ -1,6 +1,7 @@
 import { supabase } from "/js/supabase.js";
 
 const $ = id => document.getElementById(id);
+const icon = name => `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
 let currentUser = null;
 let selectedImage = null;
@@ -94,11 +95,11 @@ async function loadFeed() {
     card.className = "post-card card";
     card.dataset.postId = post.id;
     card.innerHTML = `
-      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button><strong>${escapeHTML(name)}</strong><span>${escapeHTML(username)} · ${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>${currentUser?.id === post.user_id ? '<button class="more-button delete-post" type="button" aria-label="Удалить публикацию">•••</button>' : ""}</div>
+      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button><span>${escapeHTML(username)} · ${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>${currentUser?.id === post.user_id ? '<button class="more-button delete-post" type="button" aria-label="Удалить публикацию">${icon("more")}</button>' : ""}</div>
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? `<img class="post-uploaded-image" src="${escapeHTML(post.image_url)}" alt="Изображение публикации" loading="lazy">` : ""}
       <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${commentMap.get(post.id) || 0} комментариев</span></div>
-      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${liked ? "♥" : "♡"} <span>Нравится</span></button><button class="comment-button" type="button">▢ <span>Комментировать</span></button><button class="share-button" type="button">↗ <span>Поделиться</span></button></div>`;
+      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментировать</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button></div>`;
     container.append(card);
   });
 }
