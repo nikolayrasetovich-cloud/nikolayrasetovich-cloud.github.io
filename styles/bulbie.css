@@ -279,3 +279,7 @@ body.bulbie-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
 
 /* Profile cover upload */
 .profile-cover{background-position:center;background-size:cover;background-repeat:no-repeat}.profile-cover-form{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fcfbff}.profile-cover-form label{display:grid;gap:8px;font-size:12px;font-weight:700;color:#514d64}.profile-cover-form input{width:100%;font:12px Inter,sans-serif;color:var(--muted)}.profile-cover-form .primary-button{justify-self:start}.profile-cover-form .auth-message{margin:0}
+
+
+/* Never show profile editing controls on another user profile */
+.profile-edit-form[hidden]{display:none!important}
