@@ -1,6 +1,12 @@
 -- Bulbie privacy: private profiles, follow requests and blocking
 alter table public.bulbie_profiles add column if not exists is_private boolean not null default false;
 
+drop policy if exists "Users follow as themselves" on public.bulbie_follows;
+create policy "Users follow as themselves or accept requests" on public.bulbie_follows for insert to authenticated with check (
+  auth.uid() = follower_id
+  or exists(select 1 from public.bulbie_follow_requests r where r.requester_id=follower_id and r.target_id=auth.uid())
+);
+
 create table if not exists public.bulbie_blocks (
   blocker_id uuid not null references auth.users(id) on delete cascade,
   blocked_id uuid not null references auth.users(id) on delete cascade,
