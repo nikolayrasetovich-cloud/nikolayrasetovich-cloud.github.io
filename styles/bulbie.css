@@ -647,3 +647,14 @@ body.bulbie-body[data-theme="dark"] .main-nav{background:var(--surface);border-c
 .chat-message-actions button{padding:2px 0;border:0;background:transparent;color:var(--muted);font:600 10px "DM Sans",sans-serif;cursor:pointer}
 .chat-message-actions button:hover{color:var(--purple)}
 body.bulbie-body[data-theme="dark"] .hashtag-search-result{background:#393052;color:#d1c5ff}
+
+
+/* Voice messages and post analytics */
+.post-owner-analytics{font-weight:700;color:var(--purple)}
+.voice-record-button{width:44px;height:44px;min-width:44px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font-size:19px;cursor:pointer;flex:none}
+.voice-record-button.recording{background:#ffe9ed;border-color:#e66a83;color:#c6284b;animation:voicePulse 1.2s ease-in-out infinite}
+.voice-record-status{max-width:145px;color:var(--muted);font-size:10px;line-height:1.3}
+.chat-voice-audio{display:block;width:min(280px,100%);height:40px;margin:8px 0 2px}
+@keyframes voicePulse{50%{box-shadow:0 0 0 5px #e66a8329}}
+body.bulbie-body[data-theme="dark"] .voice-record-button{background:#302b43;border-color:var(--line);color:var(--ink)}
+@media(max-width:760px){.chat-compose{flex-wrap:wrap}.chat-compose textarea{flex:1 1 100%;order:0}.voice-record-button{order:1}.voice-record-status{order:2;flex:1}.chat-compose .primary-button{order:3}}
