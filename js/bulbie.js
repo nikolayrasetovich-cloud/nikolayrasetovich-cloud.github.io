@@ -100,6 +100,14 @@ async function loadClips(){
     if(!ids.length){feed.innerHTML='<div class="clips-empty card">Подпишись на авторов — их Clips появятся здесь.</div>';return;}
     query=query.in("user_id",ids);
   }
+  if(clipsSort==="saved"){
+    if(!currentUser){feed.innerHTML='<div class="clips-empty card">Войди, чтобы открыть сохранённые Clips.</div>';return;}
+    const {data:saves,error}=await supabase.from("bulbie_clip_saves").select("clip_id").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+    if(error){feed.textContent=error.message;return;}
+    const ids=(saves||[]).map(x=>x.clip_id);
+    if(!ids.length){feed.innerHTML='<div class="clips-empty card">Здесь появятся видео, которые ты сохранишь.</div>';return;}
+    query=query.in("id",ids);
+  }
   const {data:clips,error}=await query.order("created_at",{ascending:false}).limit(40);
   if(error){feed.innerHTML='<div class="clips-empty card">Не удалось загрузить Clips. Проверь миграцию supabase/bulbie-clips.sql.</div>';console.error("Bulbie Clips:",error);return;}
   if(!clips?.length){feed.innerHTML='<div class="clips-empty card"><strong>Пока нет Clips</strong><p>Стань первым автором короткого видео.</p><button type="button" class="primary-button" data-create-first-clip>Создать первый Clip</button></div>';return;}
