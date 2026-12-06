@@ -163,7 +163,8 @@ drop policy if exists "Recipients mark Bulbie messages read" on public.bulbie_me
 create policy "Recipients mark Bulbie messages read" on public.bulbie_messages for update to authenticated
 using (auth.uid() = recipient_id)
 with check (auth.uid() = recipient_id);
-grant select,insert,update on public.bulbie_messages to authenticated;
+grant select,insert on public.bulbie_messages to authenticated;
+grant update (read_at) on public.bulbie_messages to authenticated;
 do $$
 begin
   if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='bulbie_messages') then
