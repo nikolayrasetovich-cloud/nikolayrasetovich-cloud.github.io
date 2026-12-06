@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=30">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=31">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -111,6 +111,14 @@
         <label class="privacy-toggle"><input id="profilePrivate" type="checkbox"> Закрытый профиль — публикации и истории видны только подписчикам</label>
         <section class="privacy-requests"><h3>Запросы на подписку</h3><div id="followRequestsList"><p class="messages-empty">Нет новых запросов.</p></div></section>
         <label>Аватар профиля<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        <div class="avatar-crop-panel" id="avatarCropPanel" hidden>
+          <p><strong>Обрезка аватара</strong> Перемещай фото и настрой масштаб.</p>
+          <div class="avatar-crop-frame"><img id="avatarCropImage" alt="Предпросмотр обрезки аватара"></div>
+          <label>Масштаб <input id="avatarCropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+          <label>По горизонтали <input id="avatarCropX" type="range" min="0" max="100" value="50"></label>
+          <label>По вертикали <input id="avatarCropY" type="range" min="0" max="100" value="50"></label>
+          <button type="button" class="secondary-button" id="resetAvatarCrop">Сбросить обрезку</button>
+        </div>
         <label>Обложка профиля<input id="profileCoverInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
         <button class="secondary-button" type="button" id="createHighlightButton">＋ Создать подборку</button>
         <div class="highlight-creator" id="highlightCreator" hidden>
@@ -144,6 +152,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=32"></script>
+  <script type="module" src="/js/bulbie.js?v=33"></script>
 </body>
 </html>
