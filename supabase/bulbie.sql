@@ -171,3 +171,79 @@ begin
     alter publication supabase_realtime add table public.bulbie_messages;
   end if;
 end $$;
+
+
+-- BULBIE NOTIFICATIONS
+create table if not exists public.bulbie_notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  actor_id uuid not null references auth.users(id) on delete cascade,
+  notification_type text not null check (notification_type in ('like','comment','follow','message')),
+  source_id uuid,
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  constraint bulbie_notifications_not_self check (recipient_id <> actor_id)
+);
+create index if not exists bulbie_notifications_recipient_created_idx on public.bulbie_notifications(recipient_id,created_at desc);
+alter table public.bulbie_notifications enable row level security;
+drop policy if exists "Users read own Bulbie notifications" on public.bulbie_notifications;
+create policy "Users read own Bulbie notifications" on public.bulbie_notifications for select to authenticated using (auth.uid() = recipient_id);
+drop policy if exists "Users update own Bulbie notifications" on public.bulbie_notifications;
+create policy "Users update own Bulbie notifications" on public.bulbie_notifications for update to authenticated using (auth.uid() = recipient_id) with check (auth.uid() = recipient_id);
+grant select on public.bulbie_notifications to authenticated;
+grant update (read_at) on public.bulbie_notifications to authenticated;
+
+create or replace function public.bulbie_create_notification()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare
+  target_user uuid;
+  source_uuid uuid;
+  kind text;
+begin
+  if tg_table_name = 'bulbie_likes' then
+    select user_id into target_user from public.bulbie_posts where id = new.post_id;
+    source_uuid := new.post_id;
+    kind := 'like';
+  elsif tg_table_name = 'bulbie_comments' then
+    select user_id into target_user from public.bulbie_posts where id = new.post_id;
+    source_uuid := new.post_id;
+    kind := 'comment';
+  elsif tg_table_name = 'bulbie_follows' then
+    target_user := new.following_id;
+    source_uuid := new.follower_id;
+    kind := 'follow';
+  elsif tg_table_name = 'bulbie_messages' then
+    target_user := new.recipient_id;
+    source_uuid := new.id;
+    kind := 'message';
+  else
+    return new;
+  end if;
+  if target_user is not null and target_user <> new.user_id then
+    insert into public.bulbie_notifications(recipient_id,actor_id,notification_type,source_id)
+    values (target_user,
+      case when tg_table_name='bulbie_follows' then new.follower_id
+           when tg_table_name='bulbie_messages' then new.sender_id
+           else new.user_id end,
+      kind,source_uuid);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists bulbie_notify_like on public.bulbie_likes;
+create trigger bulbie_notify_like after insert on public.bulbie_likes for each row execute function public.bulbie_create_notification();
+drop trigger if exists bulbie_notify_comment on public.bulbie_comments;
+create trigger bulbie_notify_comment after insert on public.bulbie_comments for each row execute function public.bulbie_create_notification();
+drop trigger if exists bulbie_notify_follow on public.bulbie_follows;
+create trigger bulbie_notify_follow after insert on public.bulbie_follows for each row execute function public.bulbie_create_notification();
+drop trigger if exists bulbie_notify_message on public.bulbie_messages;
+create trigger bulbie_notify_message after insert on public.bulbie_messages for each row execute function public.bulbie_create_notification();
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='bulbie_notifications') then
+    alter publication supabase_realtime add table public.bulbie_notifications;
+  end if;
+end $$;
