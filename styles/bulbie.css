@@ -611,3 +611,29 @@ body.bulbie-body[data-theme="dark"] .main-nav{background:var(--surface);border-c
 .avatar-crop-frame img{position:absolute;max-width:none;max-height:none;object-fit:fill;user-select:none;pointer-events:none}
 .avatar-crop-panel label{display:grid;gap:5px;font-size:12px;font-weight:650;color:var(--ink)}
 .avatar-crop-panel input[type=range]{width:100%;accent-color:var(--purple)}
+
+
+/* Force truly circular avatar masks in feed cards and top actions. */
+.top-actions > #profileAvatar.avatar-top{
+  display:grid!important;place-items:center!important;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  flex:0 0 40px!important;padding:0!important;
+  aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important;
+  line-height:1!important;
+}
+.post-head > .post-profile-link.avatar{
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;padding:0!important;
+  aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important;
+}
+.top-actions > #profileAvatar.avatar-top > img,
+.post-head > .post-profile-link.avatar > img.avatar-image{
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;min-height:100%!important;max-width:none!important;
+  object-fit:cover!important;border-radius:50%!important;
+}
+@media(max-width:700px){
+ .top-actions > #profileAvatar.avatar-top{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+ .post-head > .post-profile-link.avatar{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;flex-basis:39px!important}
+}
