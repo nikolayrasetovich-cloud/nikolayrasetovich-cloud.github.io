@@ -128,7 +128,7 @@ grant insert,delete on public.bulbie_comments to authenticated;
 -- Публичные изображения публикаций. Загрузка разрешена только в личную папку пользователя.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('bulbie-media','bulbie-media',true,5242880,array['image/jpeg','image/png','image/webp','image/gif'])
-on conflict (id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif'];
+on conflict (id) do update set public=true,file_size_limit=31457280,allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
 
 drop policy if exists "Bulbie images are publicly readable" on storage.objects;
 create policy "Bulbie images are publicly readable" on storage.objects for select using (bucket_id='bulbie-media');
@@ -248,3 +248,46 @@ begin
     alter publication supabase_realtime add table public.bulbie_notifications;
   end if;
 end $$;
+
+
+-- BULBIE STORIES (photo/video, automatically expires after 24 hours)
+create table if not exists public.bulbie_stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  media_url text not null,
+  media_type text not null check (media_type in ('image','video')),
+  caption text not null default '' check (char_length(caption) <= 180),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours'),
+  constraint bulbie_story_expiry check (expires_at > created_at and expires_at <= created_at + interval '24 hours 5 minutes')
+);
+create index if not exists bulbie_stories_expiry_idx on public.bulbie_stories(expires_at);
+create index if not exists bulbie_stories_user_idx on public.bulbie_stories(user_id,created_at desc);
+alter table public.bulbie_stories enable row level security;
+drop policy if exists "Users read active Bulbie stories" on public.bulbie_stories;
+create policy "Users read active Bulbie stories" on public.bulbie_stories for select using (expires_at > now());
+drop policy if exists "Users create own Bulbie stories" on public.bulbie_stories;
+create policy "Users create own Bulbie stories" on public.bulbie_stories for insert to authenticated with check (auth.uid() = user_id and expires_at <= created_at + interval '24 hours 5 minutes');
+drop policy if exists "Users delete own Bulbie stories" on public.bulbie_stories;
+create policy "Users delete own Bulbie stories" on public.bulbie_stories for delete to authenticated using (auth.uid() = user_id);
+grant select on public.bulbie_stories to anon,authenticated;
+grant insert,delete on public.bulbie_stories to authenticated;
+
+create table if not exists public.bulbie_story_views (
+  story_id uuid not null references public.bulbie_stories(id) on delete cascade,
+  viewer_id uuid not null references auth.users(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key(story_id,viewer_id)
+);
+alter table public.bulbie_story_views enable row level security;
+drop policy if exists "Users view own Bulbie story views" on public.bulbie_story_views;
+create policy "Users view own Bulbie story views" on public.bulbie_story_views for select to authenticated
+using (viewer_id = auth.uid() or exists (select 1 from public.bulbie_stories s where s.id=story_id and s.user_id=auth.uid()));
+drop policy if exists "Users record own Bulbie story views" on public.bulbie_story_views;
+create policy "Users record own Bulbie story views" on public.bulbie_story_views for insert to authenticated with check (viewer_id=auth.uid());
+grant select,insert on public.bulbie_story_views to authenticated;
+
+-- Allow short MP4/WebM story uploads in the existing personal media bucket.
+update storage.buckets set file_size_limit=31457280,
+  allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm']
+where id='bulbie-media';
