@@ -200,6 +200,8 @@ async function openProfile(userId, fromTopActions = false) {
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
   await loadProfilePosts(userId);
+  await loadProfileHighlights(userId, own);
+  $("highlightCreator").hidden = true;
 }
 async function loadProfilePosts(userId) {
   const box = $("profilePostsList");
@@ -216,6 +218,96 @@ async function loadProfilePosts(userId) {
     if (post.image_url) { const media = document.createElement(post.media_type === "video" ? "video" : "img"); media.src = post.image_url; media.className = "profile-post-media"; if (media.tagName === "VIDEO") { media.controls = true; media.playsInline = true; } else media.alt = "Медиа публикации"; card.append(media); }
     box.append(card);
   });
+}
+async function loadProfileHighlights(userId, ownProfile = false) {
+  const box = $("profileHighlightsList");
+  if (!box) return;
+  box.innerHTML = '<p class="highlight-empty">Загружаем подборки…</p>';
+  const { data: highlights, error } = await supabase.from("bulbie_highlights").select("id,title,cover_url,created_at").eq("user_id", userId).order("created_at", { ascending:false });
+  if (error) {
+    box.innerHTML = '<p class="highlight-empty">Подборки станут доступны после настройки базы данных.</p>';
+    return;
+  }
+  if (!highlights?.length) {
+    box.innerHTML = ownProfile ? '<p class="highlight-empty">Создай первую подборку из своих историй.</p>' : '<p class="highlight-empty">Пока нет сохранённых историй.</p>';
+    return;
+  }
+  const { data: items } = await supabase.from("bulbie_highlight_items").select("highlight_id,media_url,media_type").in("highlight_id", highlights.map(x => x.id)).order("position", { ascending:true });
+  const firstByHighlight = new Map();
+  (items || []).forEach(item => { if (!firstByHighlight.has(item.highlight_id)) firstByHighlight.set(item.highlight_id,item); });
+  box.replaceChildren();
+  highlights.forEach(highlight => {
+    const first = firstByHighlight.get(highlight.id);
+    const button = document.createElement("button"); button.type = "button"; button.className = "profile-highlight";
+    const cover = document.createElement("span"); cover.className = "profile-highlight-cover";
+    if (highlight.cover_url || first?.media_url) {
+      const media = document.createElement(first?.media_type === "video" && !highlight.cover_url ? "video" : "img");
+      media.src = highlight.cover_url || first.media_url;
+      if (media.tagName === "IMG") media.alt = "";
+      else { media.muted = true; media.playsInline = true; }
+      cover.append(media);
+    } else cover.textContent = "✦";
+    const title = document.createElement("span"); title.textContent = highlight.title;
+    button.append(cover,title);
+    button.addEventListener("click", () => openProfileHighlight(highlight.id, userId));
+    box.append(button);
+  });
+}
+async function openProfileHighlight(highlightId, userId) {
+  const [{ data: items, error }, { data: profile }] = await Promise.all([
+    supabase.from("bulbie_highlight_items").select("media_url,media_type,caption,story_created_at,position").eq("highlight_id", highlightId).order("position", { ascending:true }),
+    supabase.from("bulbie_profiles").select("id,display_name,username,avatar_url").eq("id",userId).maybeSingle()
+  ]);
+  if (error || !items?.length) return toast(error?.message || "В этой подборке пока нет историй.");
+  const group = items.map(item => ({...item,created_at:item.story_created_at,profile:profile || {display_name:"Пользователь"},user_id:null,isHighlight:true}));
+  storyViewerIndex = 0;
+  await showStory(group,0);
+}
+function openHighlightCreator() {
+  if (!currentUser || openedProfile?.id !== currentUser.id) return;
+  const choices = $("highlightStoryChoices");
+  const stories = activeStories.filter(story => story.user_id === currentUser.id);
+  $("highlightCreator").hidden = false;
+  $("highlightTitle").value = "";
+  choices.replaceChildren();
+  if (!stories.length) {
+    choices.innerHTML = '<p class="highlight-empty">Сначала опубликуй историю. Её можно добавить в подборку в течение 24 часов.</p>';
+    $("saveHighlightButton").disabled = true;
+    return;
+  }
+  $("saveHighlightButton").disabled = false;
+  stories.forEach(story => {
+    const label = document.createElement("label"); label.className = "highlight-story-choice";
+    const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.value = story.id;
+    const media = document.createElement(story.media_type === "video" ? "video" : "img"); media.src = story.media_url;
+    if (media.tagName === "VIDEO") { media.muted = true; media.playsInline = true; } else media.alt = "";
+    const caption = document.createElement("span"); caption.textContent = story.caption || new Date(story.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    label.append(checkbox,media,caption); choices.append(label);
+  });
+}
+async function saveProfileHighlight() {
+  if (!currentUser || openedProfile?.id !== currentUser.id) return;
+  const title = $("highlightTitle").value.trim();
+  const selectedIds = [...$("highlightStoryChoices").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+  if (!title || title.length > 30) return toast("Укажи название подборки (до 30 символов).");
+  if (!selectedIds.length) return toast("Выбери хотя бы одну историю.");
+  const stories = selectedIds.map(id=>activeStories.find(story=>story.id===id)).filter(Boolean);
+  if (!stories.length) return toast("Выбранные истории уже недоступны. Обнови страницу.");
+  const button = $("saveHighlightButton"); button.disabled = true; button.textContent = "Сохраняем…";
+  try {
+    const { data: highlight, error } = await supabase.from("bulbie_highlights").insert({user_id:currentUser.id,title,cover_url:stories[0].media_url}).select("id").single();
+    if (error) throw error;
+    const rows = stories.map((story,position)=>({highlight_id:highlight.id,user_id:currentUser.id,media_url:story.media_url,media_type:story.media_type,caption:story.caption || "",story_created_at:story.created_at,position}));
+    const result = await supabase.from("bulbie_highlight_items").insert(rows);
+    if (result.error) {
+      await supabase.from("bulbie_highlights").delete().eq("id",highlight.id).eq("user_id",currentUser.id);
+      throw result.error;
+    }
+    $("highlightCreator").hidden = true;
+    toast("Подборка добавлена в профиль.");
+    await loadProfileHighlights(currentUser.id,true);
+  } catch(error) { toast(error.message || "Не удалось создать подборку."); }
+  finally { button.disabled = false; button.textContent = "Сохранить"; }
 }
 async function loadFriends() {
   if (!currentUser) return openAuth();
@@ -492,8 +584,9 @@ async function deleteStory(story) {
   if(!confirm("Удалить эту историю?")) return;
   const {error}=await supabase.from("bulbie_stories").delete().eq("id",story.id).eq("user_id",currentUser.id);
   if(error) return toast(error.message||"Не удалось удалить историю.");
+  const { data: retainedItems, error: retainedError } = await supabase.from("bulbie_highlight_items").select("id").eq("media_url",story.media_url).limit(1);
   const marker="/storage/v1/object/public/bulbie-media/",at=story.media_url.indexOf(marker);
-  if(at>=0) {
+  if(!retainedError && !retainedItems?.length && at>=0) {
     const objectPath=decodeURIComponent(story.media_url.slice(at+marker.length).split("?")[0]);
     const {error:storageError}=await supabase.storage.from("bulbie-media").remove([objectPath]);
     if(storageError) console.warn("Story media cleanup:",storageError.message);
@@ -509,7 +602,7 @@ async function showStory(group,index) {
     ? '<video class="story-viewer-media" src="'+escapeHTML(story.media_url)+'" controls autoplay playsinline preload="metadata"></video>'
     : '<img class="story-viewer-media" src="'+escapeHTML(story.media_url)+'" alt="История пользователя">';
   const time=new Date(story.created_at).toLocaleString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-  $("storyViewerContent").innerHTML='<div class="story-viewer-top"><div class="story-viewer-author"><div class="story-author-avatar">'+avatarHTML(p)+'</div><span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong><small>'+time+'</small></span></div><button type="button" class="story-viewer-close" id="closeStoryViewer" aria-label="Закрыть">×</button></div><div class="story-progress"><i style="width:'+((index+1)/group.length*100)+'%"></i></div><div class="story-media-wrap">'+media+(story.caption?'<p class="story-caption">'+escapeHTML(story.caption)+'</p>':'')+'</div><div class="story-viewer-controls"><button type="button" id="prevStory" '+(index===0?'disabled':'')+'><span aria-hidden="true">‹</span> Назад</button><button type="button" id="nextStory">'+(index===group.length-1?'Закрыть':'Далее')+' <span aria-hidden="true">›</span></button>'+(currentUser?.id===story.user_id?'<button type="button" class="story-delete-button" id="deleteStory">Удалить историю</button>':'')+'</div>';
+  $("storyViewerContent").innerHTML='<div class="story-viewer-top"><div class="story-viewer-author"><div class="story-author-avatar">'+avatarHTML(p)+'</div><span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong><small>'+time+'</small></span></div><button type="button" class="story-viewer-close" id="closeStoryViewer" aria-label="Закрыть">×</button></div><div class="story-progress"><i style="width:'+((index+1)/group.length*100)+'%"></i></div><div class="story-media-wrap">'+media+(story.caption?'<p class="story-caption">'+escapeHTML(story.caption)+'</p>':'')+'</div><div class="story-viewer-controls"><button type="button" id="prevStory" '+(index===0?'disabled':'')+'><span aria-hidden="true">‹</span> Назад</button><button type="button" id="nextStory">'+(index===group.length-1?'Закрыть':'Далее')+' <span aria-hidden="true">›</span></button>'+(currentUser?.id===story.user_id && !story.isHighlight?'<button type="button" class="story-delete-button" id="deleteStory">Удалить историю</button>':'')+'</div>';
   $("storyViewer").hidden=false;
   $("closeStoryViewer").onclick=closeStoryViewer;
   $("prevStory").onclick=()=>showStory(group,index-1);
@@ -558,6 +651,9 @@ $("posts").addEventListener("click", event => {
   if (target) openProfile(target.dataset.profileId);
 });
 $("profileEditForm").addEventListener("submit", saveProfile);
+$("createHighlightButton").addEventListener("click", openHighlightCreator);
+$("cancelHighlightButton").addEventListener("click",()=>{$("highlightCreator").hidden=true;});
+$("saveHighlightButton").addEventListener("click",saveProfileHighlight);
 $("profileFollowButton").addEventListener("click", toggleProfileFollow);
 $("profileMessageButton").addEventListener("click",()=>{const id=openedProfile?.id;if(id){closeProfile();openMessages(id);}});
 $("openFriends").addEventListener("click", event => { event.preventDefault(); loadFriends(); });
