@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=22">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=23">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -101,6 +101,7 @@
       <div class="profile-cover" id="profileCover"></div>
       <div class="profile-heading"><div class="avatar profile-modal-avatar" id="profileModalAvatar">?</div><div><h2 id="profileModalTitle">Профиль</h2><p id="profileModalUsername"></p></div></div>
       <p class="profile-bio" id="profileModalBio"></p>
+      <section class="profile-highlights"><div class="profile-highlights-heading"><h3>Актуальное</h3></div><div class="profile-highlights-list" id="profileHighlightsList"><p class="messages-empty">Загружаем подборки…</p></div></section>
       <div class="profile-counts"><span><strong id="profilePostsCount">0</strong> публикаций</span><span><strong id="profileFollowersCount">0</strong> подписчиков</span><span><strong id="profileFollowingCount">0</strong> подписок</span></div><section class="profile-posts"><h3>Публикации</h3><div id="profilePostsList" class="profile-posts-list"><p class="messages-empty">Загружаем публикации…</p></div></section>
       <form id="profileEditForm" class="profile-edit-form profile-cover-form" hidden>
         <label>Имя<input id="profileDisplayName" type="text" maxlength="60" placeholder="Твоё имя"></label>
@@ -108,6 +109,13 @@
         <label>О себе<textarea id="profileBio" rows="3" maxlength="300" placeholder="Расскажи о себе"></textarea></label>
         <label>Аватар профиля<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
         <label>Обложка профиля<input id="profileCoverInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        <button class="secondary-button" type="button" id="createHighlightButton">＋ Создать подборку</button>
+        <div class="highlight-creator" id="highlightCreator" hidden>
+          <label>Название подборки<input id="highlightTitle" type="text" maxlength="30" placeholder="Например, Путешествия"></label>
+          <p class="highlight-creator-hint">Выбери активные истории, которые войдут в подборку.</p>
+          <div class="highlight-story-choices" id="highlightStoryChoices"></div>
+          <div class="highlight-creator-actions"><button class="secondary-button" type="button" id="cancelHighlightButton">Отмена</button><button class="primary-button" type="button" id="saveHighlightButton">Сохранить</button></div>
+        </div>
         <button class="primary-button" type="submit" id="saveProfileButton">Сохранить изменения</button>
         <p class="auth-message" id="profileEditMessage" aria-live="polite"></p>
       </form>
@@ -129,6 +137,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=23"></script>
+  <script type="module" src="/js/bulbie.js?v=24"></script>
 </body>
 </html>
