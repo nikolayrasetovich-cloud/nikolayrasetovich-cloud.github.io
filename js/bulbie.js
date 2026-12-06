@@ -119,9 +119,10 @@ async function loadFeed() {
   }
   const ids = posts.map(post => post.user_id);
   const postIds = posts.map(post => post.id);
-  const [{ data: profiles }, { data: likes }, { data: comments }, { data: saved }] = await Promise.all([
+  const [{ data: profiles }, { data: likes }, { data: comments }, { data: saved }, { data: reactions }] = await Promise.all([
     supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id", ids),
     supabase.from("bulbie_likes").select("post_id,user_id").in("post_id", postIds),
+    supabase.from("bulbie_reactions").select("post_id,user_id,reaction").in("post_id", postIds),
     supabase.from("bulbie_comments").select("id,post_id,user_id,body,created_at").in("post_id", postIds),
     currentUser ? supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id).in("post_id",postIds) : Promise.resolve({data:[]})
   ]);
@@ -132,6 +133,8 @@ async function loadFeed() {
   const profileMap = new Map([...(profiles || []), ...(commenterResult.data || [])].map(profile => [profile.id, profile]));
   const likeMap = new Map(), commentMap = new Map();
   (likes || []).forEach(item => likeMap.set(item.post_id, (likeMap.get(item.post_id) || []).concat(item.user_id)));
+  const reactionMap = new Map();
+  (reactions || []).forEach(item => reactionMap.set(item.post_id, (reactionMap.get(item.post_id) || []).concat(item)));
   (comments || []).forEach(item => commentMap.set(item.post_id, (commentMap.get(item.post_id) || []).concat(item)));
   container.replaceChildren();
   posts.forEach(post => {
@@ -150,7 +153,9 @@ async function loadFeed() {
       ${post.image_url ? renderPostMedia(post) : ""}
       <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${(commentMap.get(post.id) || []).length} комментариев</span></div>
       <div class="post-comments" id="comments-${post.id}" hidden>${(commentMap.get(post.id)||[]).map(comment=>{const author=profileMap.get(comment.user_id)||{display_name:"Пользователь"};return '<article class="post-comment"><span class="comment-avatar">'+avatarHTML(author)+'</span><div class="post-comment-copy"><strong>'+escapeHTML(author.display_name||"Пользователь")+'</strong><p>'+escapeHTML(comment.body).replace(/\n/g,"<br>")+'</p><time>'+new Date(comment.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</time></div></article>';}).join("")||'<p class="comments-empty">Пока нет комментариев. Будь первым!</p>'}</div>
-      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментарии (${(commentMap.get(post.id) || []).length})</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
+      <div class="post-reactions">${["❤️","😂","🔥","😮"].map(emoji=>{const list=(reactionMap.get(post.id)||[]).filter(x=>x.reaction===emoji);const mine=list.some(x=>x.user_id===currentUser?.id);return list.length?'<button class="post-reaction '+(mine?'active':'')+'" type="button" data-reaction="'+emoji+'"><span class="emoji">'+emoji+'</span><span>'+list.length+'</span></button>':'';}).join("")}
+        <div class="post-reaction-picker" aria-label="Добавить реакцию">${["❤️","😂","🔥","😮"].map(emoji=>'<button type="button" data-reaction="'+emoji+'" aria-label="Реакция '+emoji+'">'+emoji+'</button>').join("")}</div></div>
+      <div class="post-actions"><button class="comment-button" type="button">${icon("message-square")} <span>Комментарии (${(commentMap.get(post.id) || []).length})</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
     container.append(card);
   });
 }
@@ -801,14 +806,15 @@ $("posts").addEventListener("click", async event => {
     card.querySelector(".post-head").append(menu);
     return;
   }
-  if (event.target.closest(".like-button")) {
+  const reactionButton = event.target.closest("[data-reaction]");
+  if (reactionButton) {
     if (!currentUser) return openAuth();
-    const button = event.target.closest(".like-button");
-    const { data: existing, error: findError } = await supabase.from("bulbie_likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
-    if (findError) return toast(findError.message);
-    const result = existing
-      ? await supabase.from("bulbie_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id)
-      : await supabase.from("bulbie_likes").insert({post_id:postId,user_id:currentUser.id});
+    const reaction = reactionButton.dataset.reaction;
+    const { data: existing, error } = await supabase.from("bulbie_reactions").select("reaction").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+    if (error) return toast(error.message);
+    const result = existing?.reaction === reaction
+      ? await supabase.from("bulbie_reactions").delete().eq("post_id",postId).eq("user_id",currentUser.id)
+      : await supabase.from("bulbie_reactions").upsert({post_id:postId,user_id:currentUser.id,reaction},{onConflict:"post_id,user_id"});
     if (result.error) toast(result.error.message); else await loadFeed();
   }
   if (event.target.closest(".save-post-button")) {
