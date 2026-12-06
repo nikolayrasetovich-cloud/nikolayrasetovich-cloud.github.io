@@ -28,15 +28,40 @@ function switchView(view){
   if(view==="liked") renderRows("likedTracks",state.tracks.filter(t=>state.likes.has(t.id)));
   if(view==="wave") renderCards("waveTracks",state.wave,"Послушай и отметь несколько треков — волна начнёт лучше понимать твой вкус.");
   if(view==="daily") renderCards("dailyTracks",state.daily,"В каталоге пока недостаточно музыки для подборки.");
-  if(view==="search") renderSearch($("musicSearch").value);
+  if(view==="search") renderSearch($("musicSearch").value).catch(error=>console.warn(error));
   if(view==="playlist") renderPlaylist();
   if(changed)window.scrollTo({top:0,behavior:"smooth"});
 }
-function renderSearch(query){
-  const q=String(query||"").trim().toLocaleLowerCase("ru");
-  const matches=state.tracks.filter(t=>[t.title,t.artist,t.album,t.genre].some(v=>String(v||"").toLocaleLowerCase("ru").includes(q)));
-  renderCards("searchResults",q?matches:state.tracks,"Ничего не найдено. Попробуй другое название.");
+async function audiusRequest(path){
+  const response=await fetch(AUDIUS_API+path,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Каталог Audius временно недоступен ("+response.status+").");
+  const payload=await response.json();
+  return payload.data||[];
 }
+function normalizeAudius(item){
+  const art=item.artwork||{};
+  return {id:"audius:"+item.id,external_id:String(item.id),source:"audius",title:item.title||"Без названия",artist:item.user?.name||"Неизвестный исполнитель",album:item.album_title||"",genre:item.genre||"",cover_url:art["480x480"]||art["150x150"]||art["1000x1000"]||null,audio_url:AUDIUS_API+"/tracks/"+encodeURIComponent(item.id)+"/stream",duration_seconds:Number(item.duration)||0};
+}
+async function renderSearch(query){
+  const q=String(query||"").trim(),token=++state.searchToken;
+  if(!q){document.__tmusicSearchTracks=state.tracks;renderCards("searchResults",state.tracks,"Каталог пока пуст.");return;}
+  $("searchResults").innerHTML='<div class="empty-state">Ищем в музыкальном каталоге…</div>';
+  try{
+    const found=await audiusRequest("/tracks/search?query="+encodeURIComponent(q)+"&limit=30&sort_method=relevant");
+    if(token!==state.searchToken)return;
+    const external=found.map(normalizeAudius);
+    const local=state.tracks.filter(t=>t.source!=="audius"&&[t.title,t.artist,t.album,t.genre].some(v=>String(v||"").toLowerCase().includes(q.toLowerCase())));
+    const merged=[...external,...local];
+    state.tracks=[...state.tracks,...external.filter(x=>!state.tracks.some(t=>t.id===x.id))];
+    document.__tmusicSearchTracks=merged;
+    renderCards("searchResults",merged,"По этому запросу ничего не найдено.");
+  }catch(error){
+    if(token!==state.searchToken)return;
+    const local=state.tracks.filter(t=>[t.title,t.artist,t.album,t.genre].some(v=>String(v||"").toLowerCase().includes(q.toLowerCase())));
+    document.__tmusicSearchTracks=local;renderCards("searchResults",local,"Поиск сейчас недоступен. Попробуй позже.");notify(error.message,true);
+  }
+}
+
 function renderSidebar(){
   $("accountStatus").textContent=state.user?(state.user.email||"Аккаунт подключён"):"Гостевой режим";
   $("authButton").innerHTML=state.user?'<i class="fa-solid fa-user-check"></i><span>Аккаунт</span>':'<i class="fa-regular fa-user"></i><span>Войти</span>';
@@ -64,36 +89,49 @@ function makeWave(){
 }
 async function loadUserData(){
   if(!state.user){state.likes.clear();state.playlists=[];state.history=[];renderSidebar();return;}
-  const c=state.client;
-  const [likes,lists,history]=await Promise.all([
-    c.from("music_likes").select("track_id").eq("user_id",state.user.id),
-    c.from("music_playlists").select("id,title,description,is_daily,created_at").eq("owner_id",state.user.id).order("created_at",{ascending:false}),
-    c.from("music_play_events").select("track_id").eq("user_id",state.user.id).order("played_at",{ascending:false}).limit(40)
+  const c=state.client,uid=state.user.id;
+  const [likes,externalLikes,lists,history,externalHistory]=await Promise.all([
+    c.from("music_likes").select("track_id").eq("user_id",uid),
+    c.from("music_external_likes").select("source,external_track_id").eq("user_id",uid),
+    c.from("music_playlists").select("id,title,description,is_daily,created_at").eq("owner_id",uid).order("created_at",{ascending:false}),
+    c.from("music_play_events").select("track_id").eq("user_id",uid).order("played_at",{ascending:false}).limit(40),
+    c.from("music_external_play_events").select("source,external_track_id").eq("user_id",uid).order("played_at",{ascending:false}).limit(40)
   ]);
-  if(likes.error)throw likes.error;if(externalLikes.error)throw externalLikes.error;if(lists.error)throw lists.error;if(history.error)throw history.error;if(externalHistory.error)throw externalHistory.error;
-  state.likes=new Set([...(likes.data||[]).map(x=>x.track_id),...(externalLikes.data||[]).map(x=>x.source+":"+x.external_track_id)]);state.playlists=lists.data||[];state.history=[...(history.data||[]).map(x=>x.track_id),...(externalHistory.data||[]).map(x=>x.source+":"+x.external_track_id)];
+  for(const result of [likes,externalLikes,lists,history,externalHistory])if(result.error)throw result.error;
+  state.likes=new Set([...(likes.data||[]).map(x=>x.track_id),...(externalLikes.data||[]).map(x=>x.source+":"+x.external_track_id)]);
+  state.playlists=lists.data||[];
+  state.history=[...(history.data||[]).map(x=>x.track_id),...(externalHistory.data||[]).map(x=>x.source+":"+x.external_track_id)];
   renderSidebar();
 }
 async function loadTracks(){
-  const {data,error}=await state.client.from("music_tracks").select("id,title,artist,album,genre,cover_url,audio_url,duration_seconds").eq("is_published",true).order("created_at",{ascending:false});
-  if(error)throw error;
-  state.tracks=data||[];
-  if(!state.tracks.length){$("homeTracks").innerHTML='<div class="empty-state">Музыкальный каталог пока пуст. Добавь опубликованные треки в Supabase.</div>';switchView("empty");return;}
-  makeWave();makeDaily();renderCards("homeTracks",state.wave.slice(0,8));renderSearch("");
+  const localResult=await state.client.from("music_tracks").select("id,title,artist,album,genre,cover_url,audio_url,duration_seconds").eq("is_published",true).order("created_at",{ascending:false});
+  if(localResult.error)console.warn("Локальная библиотека недоступна:",localResult.error.message);
+  let external=[];
+  try{external=(await audiusRequest("/tracks/trending?limit=40")).map(normalizeAudius);}
+  catch(error){console.warn("Audius catalog unavailable:",error);if(!localResult.data?.length)throw error;}
+  const local=(localResult.data||[]).map(t=>({...t,source:"local"}));
+  state.tracks=[...external,...local];
+  makeWave();makeDaily();renderCards("homeTracks",state.wave.slice(0,8),"В каталоге пока нет треков.");
+  document.__tmusicSearchTracks=state.tracks;
 }
+
 async function toggleLike(id){
   if(!requireLogin())return;
-  const liked=state.likes.has(id);
-  const track=state.tracks.find(t=>t.id===id);
-  const external=track?.source==="audius";
+  const track=state.tracks.find(t=>t.id===id)||document.__tmusicSearchTracks?.find(t=>t.id===id);
+  if(!track)throw new Error("Трек больше не найден в каталоге.");
+  const liked=state.likes.has(id),external=track.source==="audius";
   const table=external?"music_external_likes":"music_likes";
-  const result=liked?await state.client.from(table).delete().eq("user_id",state.user.id).eq(external?"external_track_id":"track_id",external?track.external_id:id):await state.client.from(table).insert(external?{user_id:state.user.id,source:"audius",external_track_id:track.external_id}:{user_id:state.user.id,track_id:id});
+  const result=liked
+    ?await state.client.from(table).delete().eq("user_id",state.user.id).eq(external?"external_track_id":"track_id",external?track.external_id:id)
+    :await state.client.from(table).insert(external?{user_id:state.user.id,source:"audius",external_track_id:track.external_id}:{user_id:state.user.id,track_id:id});
   if(result.error)throw result.error;
   if(liked)state.likes.delete(id);else state.likes.add(id);
-  makeWave();renderCards("homeTracks",state.wave.slice(0,8));if(state.view==="liked")renderRows("likedTracks",state.tracks.filter(t=>state.likes.has(t.id)));
+  makeWave();renderCards("homeTracks",state.wave.slice(0,8));
+  if(state.view==="liked")renderRows("likedTracks",state.tracks.filter(t=>state.likes.has(t.id)));
   document.querySelectorAll('[data-like="'+id+'"]').forEach(btn=>{btn.classList.toggle("liked",!liked);btn.innerHTML='<i class="'+(!liked?"fa-solid":"fa-regular")+' fa-heart"></i>';});
   if(state.current?.id===id){$("playerLike").classList.toggle("liked",!liked);$("playerLike").innerHTML='<i class="'+(!liked?"fa-solid":"fa-regular")+' fa-heart"></i>';}
 }
+
 async function createPlaylist(event){
   event.preventDefault();if(!requireLogin())return;
   const title=$("playlistName").value.trim();if(!title)return;
@@ -102,25 +140,34 @@ async function createPlaylist(event){
 }
 async function addToPlaylist(id){
   if(!requireLogin())return;
-  if(!state.playlists.length){notify("Сначала создай плейлист.",true);$("playlistDialog").showModal();return;}
+  const track=state.tracks.find(t=>t.id===id)||document.__tmusicSearchTracks?.find(t=>t.id===id);
+  if(!track)throw new Error("Трек не найден.");
+  if(!state.playlists.length){notify("Сначала создай плейлист.");$("playlistDialog").showModal();return;}
   const labels=state.playlists.map((p,i)=>(i+1)+". "+p.title).join("\n");
-  const answer=prompt("В какой плейлист добавить трек? Введи номер:\\n"+labels,"1");
+  const answer=prompt("В какой плейлист добавить трек? Введи номер:\n"+labels,"1");
   const index=Number(answer)-1;
   if(answer===null||!Number.isInteger(index)||index<0||index>=state.playlists.length)return;
   const chosen=state.playlists[index];
-  const {data,error}=await state.client.from("music_playlist_tracks").insert({playlist_id:chosen.id,track_id:id,position:0});
-  if(error&&error.code!=="23505")throw error;
+  const result=track.source==="audius"
+    ?await state.client.from("music_external_playlist_tracks").insert({playlist_id:chosen.id,source:"audius",external_track_id:track.external_id,track_data:track,position:0})
+    :await state.client.from("music_playlist_tracks").insert({playlist_id:chosen.id,track_id:id,position:0});
+  if(result.error&&result.error.code!=="23505")throw result.error;
   notify("Трек добавлен в «"+chosen.title+"».");
 }
+
 async function openPlaylist(id){
   const p=state.playlists.find(x=>x.id===id);if(!p)return;
   state.activePlaylist=p;
-  const {data,error}=await state.client.from("music_playlist_tracks").select("track_id,position,music_tracks(id,title,artist,album,genre,cover_url,audio_url,duration_seconds)").eq("playlist_id",id).order("position");
-  if(error)throw error;
-  state.activePlaylist.tracks=(data||[]).map(x=>x.music_tracks).filter(Boolean);
+  const [local,external]=await Promise.all([
+    state.client.from("music_playlist_tracks").select("track_id,position,music_tracks(id,title,artist,album,genre,cover_url,audio_url,duration_seconds)").eq("playlist_id",id).order("position"),
+    state.client.from("music_external_playlist_tracks").select("external_track_id,track_data,position").eq("playlist_id",id).order("position")
+  ]);
+  if(local.error)throw local.error;if(external.error)throw external.error;
+  state.activePlaylist.tracks=[...(local.data||[]).map(x=>({...x.music_tracks,source:"local"})).filter(Boolean),...(external.data||[]).map(x=>x.track_data).filter(Boolean)];
   $("playlistHeader").innerHTML='<div class="collection-icon"><i class="fa-solid fa-music"></i></div><div><span class="section-kicker">ТВОЯ МЕДИАТЕКА</span><h1>'+escapeHtml(p.title)+'</h1><p>'+escapeHtml(p.description||"Твой личный плейлист")+'</p></div>';
   renderRows("playlistTracks",state.activePlaylist.tracks);switchView("playlist");
 }
+
 async function deletePlaylist(){
   if(!state.activePlaylist||!requireLogin())return;
   if(!confirm("Удалить плейлист «"+state.activePlaylist.title+"»?"))return;
@@ -132,10 +179,10 @@ async function logPlay(track){
   const result=track.source==="audius"
     ?await state.client.from("music_external_play_events").insert({user_id:state.user.id,source:"audius",external_track_id:track.external_id})
     :await state.client.from("music_play_events").insert({user_id:state.user.id,track_id:track.id,progress_seconds:0});
-  const error=result.error;
-  if(error)console.warn("Не удалось сохранить историю:",error.message);
+  if(result.error)console.warn("Не удалось сохранить историю:",result.error.message);
   state.history.unshift(track.id);state.history=state.history.slice(0,40);makeWave();
 }
+
 function setCurrent(track,autoplay=true,queue=null){
   state.current=track;if(queue)state.queue=queue;
   $("playerCover").src=cover(track);$("playerTitle").textContent=track.title;$("playerArtist").textContent=track.artist;
