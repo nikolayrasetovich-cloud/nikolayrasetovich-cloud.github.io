@@ -598,8 +598,8 @@ async function setupCallChannel(room,peerId){
       }else if(payload.type==="answer"&&call.role==="caller"&&call.pc){
         await call.pc.setRemoteDescription(payload.description);
         for(const candidate of call.pendingCandidates.splice(0))await call.pc.addIceCandidate(candidate);
-      }else if(payload.type==="candidate"&&call.pc){
-        if(call.pc.remoteDescription)await call.pc.addIceCandidate(payload.candidate);
+      }else if(payload.type==="candidate"){
+        if(call.pc?.remoteDescription)await call.pc.addIceCandidate(payload.candidate);
         else call.pendingCandidates.push(payload.candidate);
       }else if(payload.type==="hangup"){
         setCallStatus("Собеседник завершил звонок");setTimeout(closeBulbieCall,900);
@@ -644,7 +644,7 @@ async function joinBulbieCall(room,kind,peerId){
 }
 function closeBulbieCall(){
   const call=activeBulbieCall;activeBulbieCall=null;
-  if(call?.channel){call.channel.send({type:"broadcast",event:"signal",payload:{type:"hangup",from:currentUser?.id}}).finally(()=>supabase.removeChannel(call.channel));}
+  if(call?.channel){Promise.resolve(call.channel.send({type:"broadcast",event:"signal",payload:{type:"hangup",from:currentUser?.id}})).catch(()=>{}).finally(()=>supabase.removeChannel(call.channel));}
   if(call?.pc){call.pc.ontrack=null;call.pc.close();}
   call?.localStream?.getTracks().forEach(track=>track.stop());
   $("bulbieLocalVideo").srcObject=null;$("bulbieRemoteVideo").srcObject=null;
