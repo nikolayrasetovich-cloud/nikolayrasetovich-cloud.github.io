@@ -168,3 +168,25 @@ body.bulbie-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
 .save-post-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:8px 10px;background:transparent;color:#817b91;font:500 11px Inter,sans-serif;cursor:pointer}
 .save-post-button:hover,.save-post-button.saved{background:#f0ecff;color:#7052df}
 .save-post-button .ui-icon{width:16px;height:16px}
+
+/* Identity, compact post metadata, and accessible overflow menu */
+.bulbie-layout{grid-template-columns:220px minmax(0,760px);justify-content:center;max-width:1120px}
+.right-sidebar{display:none}
+.profile-mini .mini-identity{min-width:0}
+.profile-mini .mini-identity strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-mini .mini-identity span{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.avatar-image{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.post-author{min-width:0;display:grid;gap:3px}
+.post-author-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.post-author-top .author-name{display:inline;font-size:13px;line-height:1.35}
+.post-author-top .post-username{display:inline;color:#858197;font-size:11px}
+.post-author .post-time{display:block;margin:0;color:#9691a4;font-size:10px}
+.post-head{position:relative}
+.more-button{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;padding:5px;color:#77738b}
+.more-button:hover{background:#f1edff;color:var(--purple)}
+.more-button .ui-icon{width:20px;height:20px}
+.post-menu{position:absolute;z-index:8;right:4px;top:42px;display:grid;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 32px #21183a20}
+.post-menu button{border:0;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);font:600 12px Inter,sans-serif;text-align:left;cursor:pointer}
+.post-menu button:hover{background:#f5f2ff;color:var(--purple)}
+.post-menu button.delete-post{color:#d34b69}
+@media(max-width:700px){.bulbie-layout{grid-template-columns:minmax(0,1fr);max-width:760px}.left-sidebar{position:static}.sidebar-note,.sidebar-foot{display:none}}
