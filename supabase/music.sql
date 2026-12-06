@@ -106,3 +106,20 @@ grant select,insert on public.music_play_events to authenticated;
 
 -- Каталог намеренно создаётся пустым: старый tracks.json больше не используется.
 -- Добавляй только аудио, на которое у тебя есть права распространения/публичного воспроизведения.
+
+-- Public audio delivery bucket; only editors/admins may upload or modify objects.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('tmusic','tmusic',true,52428800,array['audio/mpeg','audio/mp3','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/x-wav','audio/flac','image/jpeg','image/png','image/webp'])
+on conflict(id) do update set public=true,file_size_limit=52428800,
+  allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "T-MUSIC editors upload files" on storage.objects;
+create policy "T-MUSIC editors upload files" on storage.objects for insert to authenticated
+with check(bucket_id='tmusic' and exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor')));
+drop policy if exists "T-MUSIC editors update files" on storage.objects;
+create policy "T-MUSIC editors update files" on storage.objects for update to authenticated
+using(bucket_id='tmusic' and exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor')))
+with check(bucket_id='tmusic' and exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor')));
+drop policy if exists "T-MUSIC editors delete files" on storage.objects;
+create policy "T-MUSIC editors delete files" on storage.objects for delete to authenticated
+using(bucket_id='tmusic' and exists(select 1 from public.user_roles ur where ur.user_id=auth.uid() and ur.role in ('admin','editor')));
