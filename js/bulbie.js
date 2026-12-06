@@ -164,7 +164,7 @@ function avatarHTML(profile) {
     ? '<img class="avatar-image" src="' + escapeHTML(profile.avatar_url) + '" alt="">'
     : escapeHTML((profile.display_name || "?").slice(0,1).toUpperCase());
 }
-async function openProfile(userId) {
+async function openProfile(userId, fromTopActions = false) {
   if (!supabase) return;
   const { data: profile, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,bio,avatar_url,cover_url").eq("id", userId).maybeSingle();
   if (error || !profile) return toast(error?.message || "Профиль не найден.");
@@ -184,12 +184,16 @@ async function openProfile(userId) {
   $("profilePostsCount").textContent = postsCount || 0;
   $("profileFollowersCount").textContent = followersCount || 0;
   $("profileFollowingCount").textContent = followingCount || 0;
-  $("profileEditForm").hidden = !(own && currentUser);
+  $("profileEditForm").hidden = !(own && currentUser && fromTopActions);
   $("profileEditForm").querySelectorAll("input,button").forEach(control=>control.disabled=!own);
   $("profileFollowButton").hidden = own || !currentUser;
   $("profileMessageButton").hidden = own || !currentUser;
   $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : "Подписаться";
   $("profileCoverInput").value = "";
+  $("profileAvatarInput").value = "";
+  $("profileDisplayName").value = profile.display_name || "";
+  $("profileUsername").value = profile.username || "";
+  $("profileBio").value = profile.bio || "";
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
   await loadProfilePosts(userId);
@@ -324,27 +328,55 @@ function startNotificationRealtime() {
 }
 async function saveProfile(event) {
   event.preventDefault();
-  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id || $("profileEditForm").hidden) { toast("Можно менять только свою обложку."); return; }
+  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id || $("profileEditForm").hidden) {
+    toast("Редактировать профиль можно только через аватар вверху сайта.");
+    return;
+  }
   const button = $("saveProfileButton");
-  const file = $("profileCoverInput").files?.[0];
-  if (!file) { $("profileEditMessage").textContent = "Сначала выбери изображение."; return; }
-  if (!file.type.startsWith("image/") || file.size > 10*1024*1024) { $("profileEditMessage").textContent = "Выбери изображение до 10 МБ."; return; }
+  const displayName = $("profileDisplayName").value.trim();
+  const username = $("profileUsername").value.trim().toLowerCase();
+  const bio = $("profileBio").value.trim();
+  const avatarFile = $("profileAvatarInput").files?.[0];
+  const coverFile = $("profileCoverInput").files?.[0];
+  if (!displayName || !username) {
+    $("profileEditMessage").textContent = "Укажи имя и username.";
+    return;
+  }
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
+    $("profileEditMessage").textContent = "Username: 3–24 символа, только латинские буквы, цифры и _.";
+    return;
+  }
+  for (const file of [avatarFile, coverFile]) {
+    if (file && (!file.type.startsWith("image/") || file.size > 10*1024*1024)) {
+      $("profileEditMessage").textContent = "Аватар и обложка должны быть изображениями до 10 МБ.";
+      return;
+    }
+  }
   button.disabled = true;
-  $("profileEditMessage").textContent = "Загружаю обложку…";
+  $("profileEditMessage").textContent = "Сохраняю изменения…";
   try {
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = currentUser.id + "/cover-" + crypto.randomUUID() + "." + ext;
-    const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type,upsert:false});
-    if (uploadError) throw uploadError;
-    const coverUrl = supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
-    const { error } = await supabase.from("bulbie_profiles").update({ cover_url: coverUrl, updated_at: new Date().toISOString() }).eq("id",currentUser.id);
+    const updates = { display_name: displayName, username, bio, updated_at: new Date().toISOString() };
+    for (const [file, kind] of [[avatarFile, "avatar"], [coverFile, "cover"]]) {
+      if (!file) continue;
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = currentUser.id + "/" + kind + "-" + crypto.randomUUID() + "." + ext;
+      const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      const url = supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
+      updates[kind === "avatar" ? "avatar_url" : "cover_url"] = url;
+    }
+    const { error } = await supabase.from("bulbie_profiles").update(updates).eq("id", currentUser.id);
     if (error) throw error;
+    $("profileAvatarInput").value = "";
     $("profileCoverInput").value = "";
-    toast("Обложка обновлена");
-    await openProfile(currentUser.id);
+    await loadCurrentProfile();
+    toast("Профиль обновлён");
+    await openProfile(currentUser.id, true);
   } catch (error) {
-    $("profileEditMessage").textContent = error.message || "Не удалось сохранить обложку.";
-  } finally { button.disabled = false; }
+    $("profileEditMessage").textContent = error.message || "Не удалось сохранить профиль.";
+  } finally {
+    button.disabled = false;
+  }
 }
 async function toggleProfileFollow() {
   if (!currentUser) return openAuth();
@@ -511,7 +543,7 @@ $("authTrigger").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   if (error) toast(error.message); else toast("Ты вышел из Bulbie");
 });
-$("profileAvatar").addEventListener("click", () => currentUser ? openProfile(currentUser.id) : openAuth());
+$("profileAvatar").addEventListener("click", () => currentUser ? openProfile(currentUser.id, true) : openAuth());
 document.querySelectorAll("[data-close-profile]").forEach(el => el.addEventListener("click", closeProfile));
 $("posts").addEventListener("click", event => {
   const target = event.target.closest("[data-profile-id]");
