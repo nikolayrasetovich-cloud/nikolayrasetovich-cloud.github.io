@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7656e8">
+  <title>Bulbie — твой круг общения</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=1">
+</head>
+<body class="bulbie-body">
+  <header class="bulbie-topbar">
+    <a class="bulbie-brand" href="/bulbie.html" aria-label="Bulbie — главная"><span class="brand-mark">b</span><span>bulbie<span class="brand-dot">.</span></span></a>
+    <label class="top-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Поиск в Bulbie" aria-label="Поиск"></label>
+    <div class="top-actions"><a class="site-link" href="/index.html">На сайт <span>↗</span></a><button class="avatar avatar-top" aria-label="Профиль">N</button></div>
+  </header>
+
+  <main class="bulbie-layout">
+    <aside class="left-sidebar">
+      <div class="profile-mini"><div class="avatar avatar-large">N</div><div><strong>Николай</strong><span>@nikolay</span></div><span class="online-dot"></span></div>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="nav-item active" href="#feed"><span>⌂</span> Лента</a>
+        <a class="nav-item" href="#discover"><span>✧</span> Интересное</a>
+        <a class="nav-item" href="#friends"><span>♧</span> Друзья</a>
+        <a class="nav-item" href="#messages"><span>✉</span> Сообщения <i class="nav-count">2</i></a>
+        <a class="nav-item" href="#saved"><span>♡</span> Сохранённое</a>
+      </nav>
+      <div class="sidebar-note"><span class="note-icon">✦</span><strong>Твой мир — твои правила</strong><p>Делись моментами и оставайся на связи с теми, кто важен.</p></div>
+      <div class="sidebar-foot">Bulbie · ранняя версия<br><a href="/index.html">nikolayrasetovich</a></div>
+    </aside>
+
+    <section class="feed-column" id="feed">
+      <div class="welcome-row"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1>Привет, Николай <span>✦</span></h1><p class="muted">Что нового происходит в твоём мире?</p></div><div class="date-pill">● Онлайн</div></div>
+      <div class="stories-panel">
+        <div class="section-line"><h2>Истории</h2><button class="text-button" id="storyInfo">Как это работает?</button></div>
+        <div class="stories-row">
+          <button class="story add-story" id="addStory"><span class="story-ring"><b>＋</b></span><span>Ваша история</span></button>
+          <button class="story"><span class="story-ring ring-a"><b>А</b></span><span>Александр</span></button>
+          <button class="story"><span class="story-ring ring-b"><b>М</b></span><span>Мария</span></button>
+          <button class="story"><span class="story-ring ring-c"><b>Д</b></span><span>Дмитрий</span></button>
+          <button class="story"><span class="story-ring ring-d"><b>Е</b></span><span>Екатерина</span></button>
+        </div>
+      </div>
+
+      <form class="composer card" id="postForm">
+        <div class="composer-top"><div class="avatar">N</div><label class="composer-input"><span class="sr-only">Текст публикации</span><textarea id="postText" rows="2" maxlength="500" placeholder="Поделись чем-нибудь хорошим..."></textarea></label></div>
+        <div class="composer-bottom"><div class="composer-tools"><button type="button" class="tool-button" id="photoButton">▧ <span>Фото</span></button><button type="button" class="tool-button" id="feelingButton">☺ <span>Настроение</span></button></div><button class="primary-button" type="submit">Опубликовать <span>↗</span></button></div>
+        <input id="photoInput" type="file" accept="image/*" hidden>
+        <p class="composer-hint" id="composerHint" aria-live="polite"></p>
+      </form>
+
+      <div class="feed-toolbar"><h2>Лента</h2><div class="feed-tabs"><button class="feed-tab active" data-filter="all">Для вас</button><button class="feed-tab" data-filter="following">Подписки</button></div></div>
+      <div id="posts" class="posts-list">
+        <article class="post-card card">
+          <div class="post-head"><div class="avatar avatar-a">A</div><div class="post-author"><strong>Александр К.</strong><span>@alexk · 18 мин. назад</span></div><button class="more-button" aria-label="Ещё">•••</button></div>
+          <p class="post-copy">Иногда лучший план на день — просто выйти на улицу, вдохнуть свежий воздух и заметить что-то красивое вокруг. Хорошего всем дня! ☀️</p>
+          <div class="post-image image-sun"><span>MAKE TODAY<br>MATTER.</span><small>little moments, big memories</small></div>
+          <div class="post-stats"><span>♡ 24 отметки</span><span>8 комментариев</span></div>
+          <div class="post-actions"><button class="like-button">♡ <span>Нравится</span></button><button class="comment-button">▢ <span>Комментировать</span></button><button class="share-button">↗ <span>Поделиться</span></button></div>
+        </article>
+        <article class="post-card card">
+          <div class="post-head"><div class="avatar avatar-b">М</div><div class="post-author"><strong>Мария Л.</strong><span>@maria · 1 ч. назад</span></div><button class="more-button" aria-label="Ещё">•••</button></div>
+          <p class="post-copy">Маленькое напоминание: не обязательно успевать всё. Иногда достаточно сделать один небольшой шаг 💜</p>
+          <div class="post-stats"><span>♡ 16 отметок</span><span>3 комментария</span></div>
+          <div class="post-actions"><button class="like-button">♡ <span>Нравится</span></button><button class="comment-button">▢ <span>Комментировать</span></button><button class="share-button">↗ <span>Поделиться</span></button></div>
+        </article>
+      </div>
+      <p class="demo-disclaimer">Это демонстрационный макет Bulbie. Публикации пока не сохраняются на сервере.</p>
+    </section>
+
+    <aside class="right-sidebar">
+      <section class="side-card trends-card"><div class="section-line"><h2>Сейчас обсуждают</h2><span class="spark">✦</span></div><a class="trend" href="#trend"><span>#</span><div><strong>#ДоброеУтро</strong><small>1,2 тыс. публикаций</small></div></a><a class="trend" href="#trend"><span>#</span><div><strong>#МойДень</strong><small>846 публикаций</small></div></a><a class="trend" href="#trend"><span>#</span><div><strong>#Вдохновение</strong><small>532 публикации</small></div></a><a class="see-more" href="#discover">Больше тем →</a></section>
+      <section class="side-card suggestions" id="friends"><div class="section-line"><h2>Кого добавить</h2><a href="#friends">Все</a></div>
+        <div class="suggestion"><div class="avatar avatar-c">Д</div><div class="suggestion-info"><strong>Дмитрий С.</strong><small>3 общих друга</small></div><button class="follow-button" aria-label="Подписаться на Дмитрия">＋</button></div>
+        <div class="suggestion"><div class="avatar avatar-d">Е</div><div class="suggestion-info"><strong>Екатерина</strong><small>2 общих друга</small></div><button class="follow-button" aria-label="Подписаться на Екатерину">＋</button></div>
+        <div class="suggestion"><div class="avatar avatar-e">И</div><div class="suggestion-info"><strong>Илья М.</strong><small>Новый участник</small></div><button class="follow-button" aria-label="Подписаться на Илью">＋</button></div>
+      </section>
+      <div class="right-footer"><a href="#about">О Bulbie</a><a href="#privacy">Конфиденциальность</a><span>© 2026 Bulbie</span></div>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/js/bulbie.js?v=1"></script>
+</body>
+</html>
