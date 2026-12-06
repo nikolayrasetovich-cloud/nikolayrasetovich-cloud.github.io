@@ -1,6 +1,6 @@
 
 import { supabase } from "./supabase.js";
-import { renderVideos, renderNewsSpotlight } from "./content.js";
+import { renderVideos, renderNewsSpotlight } from "./content.js?v=47";
 import {
   renderAuthArea,
   watchAuthChanges,
