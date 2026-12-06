@@ -17,6 +17,11 @@ let openedProfile = null;
 let activeChatUser = null;
 let messageChannel = null;
 let notificationChannel = null;
+let presenceChannel = null;
+let typingChannel = null;
+let typingTimer = null;
+let typingHideTimer = null;
+let onlineUserIds = new Set();
 let notificationsCache = [];
 let notificationFilter = "all";
 let conversationsCache = [];
@@ -496,7 +501,7 @@ async function openMessages(withUserId) {
   await loadConversations();
   if (withUserId && withUserId !== currentUser.id) await openChat(withUserId);
 }
-function closeMessages() { $("messagesModal").hidden = true; activeChatUser = null; $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"); }
+function closeMessages() { stopTypingChannel(); $("messagesModal").hidden = true; activeChatUser = null; $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"); }
 function messageOtherId(m) { return m.sender_id === currentUser.id ? m.recipient_id : m.sender_id; }
 async function loadConversations() {
   if (!currentUser || !supabase) return;
@@ -515,29 +520,44 @@ function renderConversationList() {
   const list=$("conversationList"),q=$("messageSearch").value.trim().toLowerCase();list.replaceChildren();
   const rows=conversationsCache.filter(x=>(x.profile.display_name+" "+(x.profile.username||"")).toLowerCase().includes(q));
   if(!rows.length){list.innerHTML='<p class="messages-empty">Диалогов пока нет. Найди человека и напиши первым!</p>';return;}
-  rows.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="conversation-item"+(activeChatUser===x.id?" active":"");const a=document.createElement("span");a.className="avatar";a.innerHTML=avatarHTML(x.profile);const c=document.createElement("span");c.className="conversation-copy";const n=document.createElement("strong");n.textContent=x.profile.display_name||"Пользователь";const p=document.createElement("small");p.textContent=x.message.media_type==="audio"?"🎤 Голосовое сообщение":x.message.body;c.append(n,p);const meta=document.createElement("span");meta.className="conversation-meta";meta.textContent=new Date(x.message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(x.unread?" · "+x.unread:"");b.append(a,c,meta);b.addEventListener("click",()=>openChat(x.id));list.append(b);});
+  rows.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="conversation-item"+(activeChatUser===x.id?" active":"");const a=document.createElement("span");a.className="avatar presence-avatar";a.dataset.onlineUser=x.id;a.innerHTML=avatarHTML(x.profile);const c=document.createElement("span");c.className="conversation-copy";const n=document.createElement("strong");n.textContent=x.profile.display_name||"Пользователь";const p=document.createElement("small");p.textContent=x.message.media_type==="audio"?"🎤 Голосовое сообщение":x.message.body;c.append(n,p);const meta=document.createElement("span");meta.className="conversation-meta";meta.textContent=new Date(x.message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(x.unread?" · "+x.unread:"");b.append(a,c,meta);b.addEventListener("click",()=>openChat(x.id));list.append(b);});
 }
 async function openChat(id) {
   if(!currentUser||id===currentUser.id)return;activeChatUser=id;
   const r=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").eq("id",id).maybeSingle();if(r.error||!r.data)return toast("Не удалось открыть профиль.");
-  const p=r.data;$("messagesModal").querySelector(".messages-dialog").classList.add("chat-open");
-  $("chatPanel").innerHTML='<header class="chat-header"><button class="chat-back" type="button" aria-label="Назад">‹</button><span class="avatar">'+avatarHTML(p)+'</span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong></header><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…"></textarea><button class="voice-record-button" id="voiceRecordButton" type="button" aria-label="Записать голосовое сообщение" title="Записать голосовое сообщение">🎙</button><span class="voice-record-status" id="voiceRecordStatus" aria-live="polite"></span><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
-  await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);$("voiceRecordButton").addEventListener("click",toggleVoiceRecording);$("chatPanel").querySelector(".chat-back").addEventListener("click",()=> $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"));
+  const p=r.data;stopTypingChannel();$("messagesModal").querySelector(".messages-dialog").classList.add("chat-open");
+  $("chatPanel").innerHTML='<header class="chat-header"><button class="chat-back" type="button" aria-label="Назад">‹</button><span class="avatar presence-avatar" data-online-user="'+p.id+'">'+avatarHTML(p)+'</span><span class="chat-heading-copy"><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong><small id="chatOnlineStatus">Не в сети</small></span><span class="chat-call-actions"><button type="button" class="chat-call-button" id="audioCallButton" title="Аудиозвонок">☎</button><button type="button" class="chat-call-button" id="videoCallButton" title="Видеозвонок">▣</button></span></header><div class="chat-messages" id="chatMessages"></div><div class="chat-typing-status" id="chatTypingStatus" aria-live="polite"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…"></textarea><button class="voice-record-button" id="voiceRecordButton" type="button" aria-label="Записать голосовое сообщение" title="Записать голосовое сообщение">🎙</button><span class="voice-record-status" id="voiceRecordStatus" aria-live="polite"></span><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
+  startTypingChannel(id);await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);$("voiceRecordButton").addEventListener("click",toggleVoiceRecording);
+  $("chatText").addEventListener("input",()=>{broadcastTyping(true);clearTimeout(typingTimer);typingTimer=setTimeout(()=>broadcastTyping(false),1200);});
+  $("chatPanel").querySelector(".chat-back").addEventListener("click",()=>{$("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open");stopTypingChannel();});
+  $("audioCallButton").addEventListener("click",()=>startBulbieCall("audio",p));$("videoCallButton").addEventListener("click",()=>startBulbieCall("video",p));updateOnlineIndicators();
 }
 async function loadChatMessages(id) {
   if(!id||!currentUser)return;
   const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at,media_url,media_type,duration_seconds").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
   const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
   if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
-  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
+  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");const cm=/^(📞 (?:Аудиозвонок|Видеозвонок): )(https:\/\/meet\.jit\.si\/[A-Za-z0-9_-]+(?:#\S+)?)$/.exec(m.body||"");if(cm){p.append(document.createTextNode(cm[1]));const a=document.createElement("a");a.href=cm[2];a.target="_blank";a.rel="noopener noreferrer";a.textContent="Присоединиться";p.append(a);}else p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
+  updateOnlineIndicators();
   const unread=(r.data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at).map(m=>m.id);if(unread.length){await supabase.from("bulbie_messages").update({read_at:new Date().toISOString()}).in("id",unread);await loadConversations();}
 }
 async function sendChatMessage(e) {
   e.preventDefault();const body=$("chatText").value.trim(),recipient=activeChatUser;if(!body||!recipient)return;
   const b=$("chatForm").querySelector('button[type="submit"]');b.disabled=true;
   const r=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:recipient,body:body});
-  if(r.error)toast(r.error.message);else{$("chatText").value="";await loadChatMessages(recipient);await loadConversations();}
+  if(r.error)toast(r.error.message);else{$("chatText").value="";broadcastTyping(false);await loadChatMessages(recipient);await loadConversations();}
   b.disabled=false;
+}
+async function startBulbieCall(kind,profile){
+ if(!currentUser||!profile?.id)return;
+ const room="bulbie-"+crypto.randomUUID().replace(/-/g,"");
+ const url="https://meet.jit.si/"+room+(kind==="audio"?"#config.startWithVideoMuted=true":"");
+ const win=window.open(url,"_blank","noopener,noreferrer");
+ const label=kind==="audio"?"Аудиозвонок":"Видеозвонок";
+ const {error}=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:profile.id,body:"📞 "+label+": "+url});
+ if(error)toast("Не удалось отправить приглашение: "+error.message);
+ else{await loadChatMessages(profile.id);await loadConversations();toast("Приглашение отправлено. Собеседнику нужно открыть ссылку в чате.");}
+ if(!win)toast("Браузер заблокировал новое окно. Открой ссылку из сообщения.");
 }
 let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0;
 async function toggleVoiceRecording() {
@@ -581,9 +601,28 @@ async function uploadVoiceMessage(blob,duration) {
     await loadChatMessages(recipient);await loadConversations();toast("Голосовое сообщение отправлено.");
   } catch(error){toast(error.message||"Не удалось отправить голосовое сообщение.");}
 }
-function startMessageRealtime() {
-  if(!supabase||!currentUser)return;if(messageChannel)supabase.removeChannel(messageChannel);
-  messageChannel=supabase.channel("bulbie-messages-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"bulbie_messages"},payload=>{const m=payload.new||payload.old;if(!m||(m.sender_id!==currentUser.id&&m.recipient_id!==currentUser.id))return;loadConversations();if(activeChatUser&&(m.sender_id===activeChatUser||m.recipient_id===activeChatUser))loadChatMessages(activeChatUser);}).subscribe();
+function updateOnlineIndicators() {
+ document.querySelectorAll("[data-online-user]").forEach(el=>{const on=onlineUserIds.has(el.dataset.onlineUser);el.classList.toggle("is-online",on);el.setAttribute("aria-label",on?"В сети":"Не в сети");});
+ const status=$("chatOnlineStatus");if(status&&activeChatUser){const on=onlineUserIds.has(activeChatUser);status.textContent=on?"В сети":"Не в сети";status.classList.toggle("online",on);}
+}
+function startPresence() {
+ if(presenceChannel){supabase.removeChannel(presenceChannel);presenceChannel=null;}onlineUserIds=new Set();
+ if(!supabase||!currentUser){updateOnlineIndicators();return;}
+ presenceChannel=supabase.channel("bulbie-online",{config:{presence:{key:currentUser.id}}});
+ presenceChannel.on("presence",{event:"sync"},()=>{onlineUserIds=new Set(Object.keys(presenceChannel.presenceState()));updateOnlineIndicators();}).subscribe(async status=>{if(status==="SUBSCRIBED")await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});});
+}
+function stopTypingChannel(){if(typingChannel&&supabase)supabase.removeChannel(typingChannel);typingChannel=null;clearTimeout(typingTimer);clearTimeout(typingHideTimer);}
+function startTypingChannel(otherId){
+ stopTypingChannel();if(!supabase||!currentUser||!otherId)return;
+ typingChannel=supabase.channel("bulbie-typing-"+[currentUser.id,otherId].sort().join("-"));
+ typingChannel.on("broadcast",{event:"typing"},({payload})=>{if(!payload||payload.user_id===currentUser.id)return;const el=$("chatTypingStatus");if(!el)return;el.textContent=payload.typing?"Печатает…":"";clearTimeout(typingHideTimer);if(payload.typing)typingHideTimer=setTimeout(()=>{if(el)el.textContent="";},3000);}).subscribe();
+}
+function broadcastTyping(typing){if(typingChannel&&currentUser)typingChannel.send({type:"broadcast",event:"typing",payload:{user_id:currentUser.id,typing:!!typing}});}
+function startMessageRealtime(){
+ if(messageChannel)supabase?.removeChannel(messageChannel);messageChannel=null;
+ if(!supabase||!currentUser){startPresence();return;}
+ messageChannel=supabase.channel("bulbie-messages-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"bulbie_messages"},payload=>{const m=payload.new||payload.old;if(!m||(m.sender_id!==currentUser.id&&m.recipient_id!==currentUser.id))return;loadConversations();if(activeChatUser&&(m.sender_id===activeChatUser||m.recipient_id===activeChatUser))loadChatMessages(activeChatUser);}).subscribe();
+ startPresence();
 }
 async function loadNotifications() {
   if(!currentUser||!supabase)return;
@@ -1161,6 +1200,7 @@ document.addEventListener("click", event => {
 if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   currentProfile = null;
+  stopTypingChannel();
   loadCurrentProfile();
   startMessageRealtime();
   startNotificationRealtime();
