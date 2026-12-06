@@ -14,7 +14,7 @@
   <header class="bulbie-topbar">
     <a class="bulbie-brand" href="/bulbie.html" aria-label="Bulbie — главная"><span class="brand-mark">b</span><span>bulbie<span class="brand-dot">.</span></span></a>
     <label class="top-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Поиск в Bulbie" aria-label="Поиск"></label>
-    <div class="top-actions"><a class="site-link" href="/index.html">На сайт <span>↗</span></a><button class="avatar avatar-top" aria-label="Профиль">N</button></div>
+    <div class="top-actions"><a class="site-link" href="/index.html">На сайт <span>↗</span></a><button class="auth-trigger" id="authTrigger">Войти</button><button class="avatar avatar-top" id="profileAvatar" aria-label="Профиль">?</button></div>
   </header>
 
   <main class="bulbie-layout">
@@ -80,7 +80,22 @@
       <div class="right-footer"><a href="#about">О Bulbie</a><a href="#privacy">Конфиденциальность</a><span>© 2026 Bulbie</span></div>
     </aside>
   </main>
+  <section class="auth-modal" id="authModal" hidden aria-modal="true" role="dialog" aria-labelledby="authTitle">
+    <div class="auth-backdrop" data-close-auth></div>
+    <div class="auth-dialog">
+      <button class="auth-close" type="button" data-close-auth aria-label="Закрыть">×</button>
+      <div class="auth-logo">b</div><p class="eyebrow">РАДЫ ТЕБЯ ВИДЕТЬ</p><h2 id="authTitle">Войди в Bulbie</h2><p class="auth-subtitle">Создай аккаунт или войди, чтобы публиковать и общаться.</p>
+      <div class="auth-switch"><button type="button" class="selected" data-auth-mode="login">Вход</button><button type="button" data-auth-mode="signup">Регистрация</button></div>
+      <form id="authForm" class="auth-form">
+        <label id="displayNameField" hidden>Имя<input id="authName" type="text" maxlength="60" autocomplete="name" placeholder="Как тебя зовут"></label>
+        <label>Email<input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+        <label>Пароль<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Не менее 6 символов"></label>
+        <button class="primary-button auth-submit" id="authSubmit" type="submit">Войти в аккаунт</button>
+        <p id="authMessage" class="auth-message" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/js/bulbie.js?v=1"></script>
+  <script type="module" src="/js/bulbie.js?v=2"></script>
 </body>
 </html>
