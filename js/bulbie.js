@@ -10,6 +10,7 @@ let composerObjectUrl = null;
 let activeMedia = null;
 let authMode = "login";
 let feedFilter = "all";
+let activeHashtag = "";
 let savedPostIds = new Set();
 let activeCommentPostId = null;
 let openedProfile = null;
@@ -21,6 +22,20 @@ let notificationFilter = "all";
 let conversationsCache = [];
 let toastTimer;
 
+function renderHashtags(value) {
+  return escapeHTML(value).replace(/(^|\\s)(#[A-Za-zА-Яа-яЁё0-9_]{2,30})/gu, (match, gap, tag) => gap + '<button type="button" class="hashtag-link" data-hashtag="' + tag.slice(1).toLowerCase() + '">' + tag + '</button>');
+}
+function showHashtag(tag) {
+  activeHashtag = String(tag || "").replace(/^#/, "").toLowerCase();
+  if (!/^[a-zа-яё0-9_]{2,30}$/iu.test(activeHashtag)) return;
+  feedFilter = "all";
+  document.querySelectorAll(".feed-tab").forEach(x => x.classList.remove("active"));
+  $("feedHeading").textContent = "#" + activeHashtag;
+  $("globalSearch").value = "#" + activeHashtag;
+  $("searchResults").hidden = true;
+  loadFeed();
+  $("feed").scrollIntoView({behavior:"smooth",block:"start"});
+}
 function toast(message) {
   const el = $("toast");
   if (!el) return;
@@ -131,6 +146,7 @@ async function loadFeed() {
     if (!savedIds.length) { container.innerHTML = '<div class="card post-card empty-feed"><strong>Здесь пока пусто</strong><p>Нажимай на значок закладки под публикациями, чтобы сохранить их.</p></div>'; return; }
     postQuery=postQuery.in("id",savedIds);
   }
+  if (activeHashtag) postQuery = postQuery.ilike("body", "%#" + activeHashtag + "%");
   if (feedFilter === "following") {
     if (!currentUser) { container.innerHTML = '<div class="card post-card empty-feed">Войди, чтобы видеть ленту подписок.</div>'; return; }
     const { data: follows, error: followError } = await supabase.from("bulbie_follows").select("following_id").eq("follower_id", currentUser.id);
@@ -175,7 +191,7 @@ async function loadFeed() {
   const commenterIds=[...new Set((comments||[]).map(x=>x.user_id))];
   const commenterResult=commenterIds.length?await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",commenterIds):{data:[]};
   savedPostIds=new Set((saved||[]).map(x=>x.post_id));
-  $("feedHeading").textContent=feedFilter==="saved"?"Сохранённое":"Лента";
+  $("feedHeading").textContent=activeHashtag?"#"+activeHashtag:(feedFilter==="saved"?"Сохранённое":"Лента");
   const profileMap = new Map([...(profiles || []), ...(commenterResult.data || [])].map(profile => [profile.id, profile]));
   const likeMap = new Map(), commentMap = new Map();
   (likes || []).forEach(item => likeMap.set(item.post_id, (likeMap.get(item.post_id) || []).concat(item.user_id)));
@@ -195,7 +211,7 @@ async function loadFeed() {
     card.dataset.userId = post.user_id;
     card.innerHTML = `
       <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
-      ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
+      ${post.body ? `<p class="post-copy">${renderHashtags(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? renderPostMedia(post) : ""}
       <div class="post-stats"><span>♡ ${(reactionMap.get(post.id) || []).length} реакций</span><span>${(commentMap.get(post.id) || []).length} комментариев</span></div>
       <div class="post-comments" id="comments-${post.id}" hidden>${(commentMap.get(post.id)||[]).map(comment=>{const author=profileMap.get(comment.user_id)||{display_name:"Пользователь"};return '<article class="post-comment"><span class="comment-avatar">'+avatarHTML(author)+'</span><div class="post-comment-copy"><strong>'+escapeHTML(author.display_name||"Пользователь")+'</strong><p>'+escapeHTML(comment.body).replace(/\n/g,"<br>")+'</p><time>'+new Date(comment.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</time></div></article>';}).join("")||'<p class="comments-empty">Пока нет комментариев. Будь первым!</p>'}</div>
@@ -464,7 +480,7 @@ function messageOtherId(m) { return m.sender_id === currentUser.id ? m.recipient
 async function loadConversations() {
   if (!currentUser || !supabase) return;
   const list = $("conversationList");
-  const r = await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(300);
+  const r = await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(300);
   if (r.error) { list.innerHTML = '<p class="messages-empty">Не удалось загрузить сообщения. Проверь supabase/bulbie.sql.</p>'; return; }
   const latest = new Map(), unread = new Map();
   (r.data||[]).forEach(m=>{const id=messageOtherId(m);if(!latest.has(id))latest.set(id,m);if(m.recipient_id===currentUser.id&&!m.read_at)unread.set(id,(unread.get(id)||0)+1);});
@@ -492,7 +508,7 @@ async function loadChatMessages(id) {
   const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
   const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
   if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
-  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(p,t);box.append(b);});box.scrollTop=box.scrollHeight;
+  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(p,t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;actions.append(edit,del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
   const unread=(r.data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at).map(m=>m.id);if(unread.length){await supabase.from("bulbie_messages").update({read_at:new Date().toISOString()}).in("id",unread);await loadConversations();}
 }
 async function sendChatMessage(e) {
@@ -819,6 +835,26 @@ document.querySelectorAll("[data-notification-filter]").forEach(button=>button.a
 $("openMessages").addEventListener("click",e=>{e.preventDefault();openMessages();});
 document.querySelectorAll("[data-close-messages]").forEach(el=>el.addEventListener("click",closeMessages));
 $("messageSearch").addEventListener("input",renderConversationList);
+$("chatMessages").addEventListener("click",async event=>{
+  const edit=event.target.closest("[data-edit-message]");
+  const del=event.target.closest("[data-delete-message]");
+  if(edit){
+    const bubble=edit.closest(".chat-bubble"),old=bubble?.querySelector("p")?.textContent||"";
+    const body=prompt("Измени сообщение (до 2000 символов):",old);
+    if(body===null)return;
+    const clean=body.trim();
+    if(!clean||clean.length>2000)return toast("Сообщение должно содержать от 1 до 2000 символов.");
+    const {error}=await supabase.rpc("bulbie_edit_message",{p_message_id:edit.dataset.editMessage,p_body:clean});
+    if(error)return toast(error.message);
+    await loadChatMessages(activeChatUser);toast("Сообщение изменено.");
+  }
+  if(del){
+    if(!confirm("Удалить это сообщение?"))return;
+    const {error}=await supabase.from("bulbie_messages").delete().eq("id",del.dataset.deleteMessage).eq("sender_id",currentUser.id);
+    if(error)return toast(error.message);
+    await loadChatMessages(activeChatUser);await loadConversations();toast("Сообщение удалено.");
+  }
+});
 
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuth));
 document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
@@ -931,6 +967,8 @@ $("postForm").addEventListener("submit", async event => {
 });
 
 $("posts").addEventListener("click", async event => {
+  const hashtag=event.target.closest("[data-hashtag]");
+  if(hashtag){event.preventDefault();showHashtag(hashtag.dataset.hashtag);return;}
   const card = event.target.closest("[data-post-id]");
   if (!card) return;
   const postId = card.dataset.postId;
@@ -1039,9 +1077,16 @@ $("globalSearch").addEventListener("input", () => {
   clearTimeout(searchTimer);
   const query = $("globalSearch").value.trim();
   if (query.length < 2) { $("searchResults").hidden = true; return; }
+  if (/^#[A-Za-zА-Яа-яЁё0-9_]{2,30}$/u.test(query)) {
+    const tag=query.slice(1).toLowerCase();
+    $("searchResults").innerHTML='<button type="button" class="hashtag-search-result" data-open-hashtag="'+escapeHTML(tag)+'">Показать публикации по #'+escapeHTML(tag)+'</button>';
+    $("searchResults").hidden=false;
+    return;
+  }
   searchTimer = setTimeout(() => searchProfiles(query), 260);
 });
-$("globalSearch").addEventListener("keydown", event => { if (event.key === "Escape") $("searchResults").hidden = true; });
+$("searchResults").addEventListener("click",event=>{const target=event.target.closest("[data-open-hashtag]");if(target)showHashtag(target.dataset.openHashtag);});
+$("globalSearch").addEventListener("keydown", event => { if (event.key === "Escape") $("searchResults").hidden = true; if(event.key==="Enter" && /^#[A-Za-zА-Яа-яЁё0-9_]{2,30}$/u.test($("globalSearch").value.trim())){event.preventDefault();showHashtag($("globalSearch").value.trim().slice(1));} });
 document.addEventListener("click", event => {
   if (!event.target.closest(".post-head")) document.querySelectorAll(".post-menu").forEach(menu => menu.remove());
   if (!event.target.closest(".top-search") && !event.target.closest("#searchResults")) $("searchResults").hidden = true;
