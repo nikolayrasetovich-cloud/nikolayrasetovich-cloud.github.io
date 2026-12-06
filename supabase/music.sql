@@ -149,6 +149,14 @@ create table if not exists public.music_external_play_events (
   played_at timestamptz not null default now()
 );
 create index if not exists music_external_history_user_date_idx on public.music_external_play_events(user_id,played_at desc);
+ 
+-- Keep existing Audius references working and allow new YouTube video references.
+alter table public.music_external_likes drop constraint if exists music_external_likes_source_check;
+alter table public.music_external_likes add constraint music_external_likes_source_check check(source in ('audius','youtube'));
+alter table public.music_external_playlist_tracks drop constraint if exists music_external_playlist_tracks_source_check;
+alter table public.music_external_playlist_tracks add constraint music_external_playlist_tracks_source_check check(source in ('audius','youtube'));
+alter table public.music_external_play_events drop constraint if exists music_external_play_events_source_check;
+alter table public.music_external_play_events add constraint music_external_play_events_source_check check(source in ('audius','youtube'));
 
 alter table public.music_external_likes enable row level security;
 alter table public.music_external_playlist_tracks enable row level security;
