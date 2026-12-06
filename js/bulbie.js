@@ -175,15 +175,17 @@ function avatarHTML(profile) {
 }
 async function openProfile(userId, fromTopActions = false) {
   if (!supabase) return;
-  const { data: profile, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,bio,avatar_url,cover_url").eq("id", userId).maybeSingle();
+  const { data: profile, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,bio,avatar_url,cover_url,is_private").eq("id", userId).maybeSingle();
   if (error || !profile) return toast(error?.message || "Профиль не найден.");
   openedProfile = profile;
   const own = currentUser?.id === userId;
-  const [{ count: postsCount }, { count: followersCount }, { count: followingCount }, { data: followRow }] = await Promise.all([
+  const [{ count: postsCount }, { count: followersCount }, { count: followingCount }, { data: followRow }, { data: requestRow }, { data: blockRow }] = await Promise.all([
     supabase.from("bulbie_posts").select("id", { count:"exact", head:true }).eq("user_id", userId),
     supabase.from("bulbie_follows").select("follower_id", { count:"exact", head:true }).eq("following_id", userId),
     supabase.from("bulbie_follows").select("following_id", { count:"exact", head:true }).eq("follower_id", userId),
-    currentUser && !own ? supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle() : Promise.resolve({data:null})
+    currentUser && !own ? supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle() : Promise.resolve({data:null}),
+    currentUser && !own ? supabase.from("bulbie_follow_requests").select("requester_id").eq("requester_id",currentUser.id).eq("target_id",userId).maybeSingle() : Promise.resolve({data:null}),
+    currentUser && !own ? supabase.from("bulbie_blocks").select("blocked_id").eq("blocker_id",currentUser.id).eq("blocked_id",userId).maybeSingle() : Promise.resolve({data:null})
   ]);
   $("profileModalTitle").textContent = profile.display_name || "Пользователь";
   $("profileModalUsername").textContent = "@" + (profile.username || "user");
@@ -195,9 +197,13 @@ async function openProfile(userId, fromTopActions = false) {
   $("profileFollowingCount").textContent = followingCount || 0;
   $("profileEditForm").hidden = !(own && currentUser && fromTopActions);
   $("profileEditForm").querySelectorAll("input,button").forEach(control=>control.disabled=!own);
-  $("profileFollowButton").hidden = own || !currentUser;
-  $("profileMessageButton").hidden = own || !currentUser;
-  $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : "Подписаться";
+  const blocked = !!blockRow;
+  $("profileFollowButton").hidden = own || !currentUser || blocked;
+  $("profileMessageButton").hidden = own || !currentUser || blocked;
+  $("profileBlockButton").hidden = own || !currentUser;
+  $("profileBlockButton").textContent = blocked ? "Разблокировать" : "Заблокировать";
+  $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : requestRow ? "Отменить запрос" : profile.is_private ? "Запросить подписку" : "Подписаться";
+  $("profilePrivate").checked = !!profile.is_private;
   $("profileCoverInput").value = "";
   $("profileAvatarInput").value = "";
   $("profileDisplayName").value = profile.display_name || "";
@@ -205,6 +211,7 @@ async function openProfile(userId, fromTopActions = false) {
   $("profileBio").value = profile.bio || "";
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
+  if (own && currentUser) await loadFollowRequests();
   await loadProfilePosts(userId);
   await loadProfileHighlights(userId, own);
   $("highlightCreator").hidden = true;
@@ -436,6 +443,26 @@ function startNotificationRealtime() {
   if(!supabase||!currentUser)return;if(notificationChannel)supabase.removeChannel(notificationChannel);
   notificationChannel=supabase.channel("bulbie-notifications-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"bulbie_notifications",filter:"recipient_id=eq."+currentUser.id},()=>loadNotifications()).subscribe();
 }
+async function loadFollowRequests(){
+ const box=$("followRequestsList");if(!box||!currentUser)return;
+ const {data,error}=await supabase.from("bulbie_follow_requests").select("requester_id").eq("target_id",currentUser.id);
+ if(error){box.textContent="Не удалось загрузить запросы.";return;}
+ if(!data?.length){box.textContent="Нет новых запросов.";return;}
+ const ids=data.map(x=>x.requester_id),{data:profiles}=await supabase.from("bulbie_profiles").select("id,display_name,username").in("id",ids),map=new Map((profiles||[]).map(x=>[x.id,x]));
+ box.replaceChildren();data.forEach(row=>{const p=map.get(row.requester_id);if(!p)return;const line=document.createElement("div");line.className="privacy-request-row";const label=document.createElement("span");label.textContent=(p.display_name||"Пользователь")+" · @"+p.username;const yes=document.createElement("button");yes.textContent="Принять";yes.onclick=()=>resolveFollowRequest(row.requester_id,true);const no=document.createElement("button");no.textContent="Отклонить";no.onclick=()=>resolveFollowRequest(row.requester_id,false);line.append(label,yes,no);box.append(line);});
+}
+async function resolveFollowRequest(id,accept){
+ if(accept){const {error}=await supabase.from("bulbie_follows").upsert({follower_id:id,following_id:currentUser.id});if(error)return toast(error.message);}
+ const {error}=await supabase.from("bulbie_follow_requests").delete().eq("requester_id",id).eq("target_id",currentUser.id);if(error)return toast(error.message);loadFollowRequests();
+}
+async function toggleProfileBlock(){
+ if(!currentUser||!openedProfile)return;const id=openedProfile.id;
+ const {data,error}=await supabase.from("bulbie_blocks").select("blocked_id").eq("blocker_id",currentUser.id).eq("blocked_id",id).maybeSingle();if(error)return toast(error.message);
+ const result=data?await supabase.from("bulbie_blocks").delete().eq("blocker_id",currentUser.id).eq("blocked_id",id):await supabase.from("bulbie_blocks").insert({blocker_id:currentUser.id,blocked_id:id});
+ if(result.error)return toast(result.error.message);
+ if(!data){await supabase.from("bulbie_follows").delete().eq("follower_id",currentUser.id).eq("following_id",id);await supabase.from("bulbie_follows").delete().eq("follower_id",id).eq("following_id",currentUser.id);}
+ await openProfile(id);
+}
 async function saveProfile(event) {
   event.preventDefault();
   if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id || $("profileEditForm").hidden) {
@@ -465,7 +492,7 @@ async function saveProfile(event) {
   button.disabled = true;
   $("profileEditMessage").textContent = "Сохраняю изменения…";
   try {
-    const updates = { display_name: displayName, username, bio, updated_at: new Date().toISOString() };
+    const updates = { display_name: displayName, username, bio, is_private: $("profilePrivate").checked, updated_at: new Date().toISOString() };
     for (const [file, kind] of [[avatarFile, "avatar"], [coverFile, "cover"]]) {
       if (!file) continue;
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
@@ -496,10 +523,13 @@ async function toggleProfileFollow() {
   try {
     const { data: existing, error: findError } = await supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",openedProfile.id).maybeSingle();
     if (findError) throw findError;
-    const result = existing
-      ? await supabase.from("bulbie_follows").delete().eq("follower_id",currentUser.id).eq("following_id",openedProfile.id)
-      : await supabase.from("bulbie_follows").insert({follower_id:currentUser.id,following_id:openedProfile.id});
-    if (result.error) throw result.error;
+    let result;
+    if(existing) result=await supabase.from("bulbie_follows").delete().eq("follower_id",currentUser.id).eq("following_id",openedProfile.id);
+    else if(openedProfile.is_private){
+      const {data:pending}=await supabase.from("bulbie_follow_requests").select("requester_id").eq("requester_id",currentUser.id).eq("target_id",openedProfile.id).maybeSingle();
+      result=pending?await supabase.from("bulbie_follow_requests").delete().eq("requester_id",currentUser.id).eq("target_id",openedProfile.id):await supabase.from("bulbie_follow_requests").insert({requester_id:currentUser.id,target_id:openedProfile.id});
+    } else result=await supabase.from("bulbie_follows").insert({follower_id:currentUser.id,following_id:openedProfile.id});
+    if(result.error)throw result.error;
     await openProfile(openedProfile.id);
     if (feedFilter === "following") await loadFeed();
   } catch (error) { toast(error.message || "Не удалось изменить подписку."); }
@@ -670,6 +700,7 @@ $("createHighlightButton").addEventListener("click", openHighlightCreator);
 $("cancelHighlightButton").addEventListener("click",()=>{$("highlightCreator").hidden=true;});
 $("saveHighlightButton").addEventListener("click",saveProfileHighlight);
 $("profileFollowButton").addEventListener("click", toggleProfileFollow);
+$("profileBlockButton").addEventListener("click", toggleProfileBlock);
 $("profileMessageButton").addEventListener("click",()=>{const id=openedProfile?.id;if(id){closeProfile();openMessages(id);}});
 $("openFriends").addEventListener("click", event => { event.preventDefault(); loadFriends(); });
 document.querySelectorAll("[data-close-friends]").forEach(el => el.addEventListener("click", () => { $("friendsModal").hidden = true; }));
