@@ -497,3 +497,12 @@ body.bulbie-body[data-theme="dark"] .composer-preview{background:#29253a;border-
  .post-reaction-picker button{min-width:38px;min-height:38px}
 }
 body.bulbie-body[data-theme="dark"] .main-nav{background:var(--surface);border-color:var(--line)}
+
+/* Desktop layout: no empty third column when the optional right rail is absent. */
+@media(min-width:1101px){
+ .bulbie-layout{grid-template-columns:220px minmax(0,650px);justify-content:center}
+}
+/* Keep mobile feedback visible above the fixed navigation bar. */
+@media(max-width:700px){
+ .toast{bottom:calc(88px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px);width:max-content;text-align:center}
+}
