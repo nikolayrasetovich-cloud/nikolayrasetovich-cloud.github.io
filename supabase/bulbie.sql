@@ -309,3 +309,22 @@ create policy "Users save posts as themselves" on public.bulbie_saved_posts for 
 drop policy if exists "Users unsave own Bulbie posts" on public.bulbie_saved_posts;
 create policy "Users unsave own Bulbie posts" on public.bulbie_saved_posts for delete to authenticated using (auth.uid()=user_id);
 grant select,insert,delete on public.bulbie_saved_posts to authenticated;
+
+
+-- BULBIE MEDIA EXTENSIONS / ACCESS HARDENING
+-- A restrictive policy prevents older permissive UPDATE policies from granting access to other profiles.
+drop policy if exists "Bulbie profiles update owner only (restrictive)" on public.bulbie_profiles;
+create policy "Bulbie profiles update owner only (restrictive)" on public.bulbie_profiles
+  as restrictive for update to authenticated
+  using (auth.uid() = id) with check (auth.uid() = id);
+
+alter table public.bulbie_posts add column if not exists media_type text;
+alter table public.bulbie_posts drop constraint if exists bulbie_posts_media_type_check;
+alter table public.bulbie_posts add constraint bulbie_posts_media_type_check
+  check (media_type is null or media_type in ('image','video','file'));
+update public.bulbie_posts set media_type='image' where image_url is not null and media_type is null;
+
+-- Up to 200 MiB per object; Bulbie client limits photos to 50 MiB and videos to 200 MiB.
+-- Null MIME allowlist permits uncommon image/video containers as well as browser-recognized types.
+update storage.buckets set file_size_limit=209715200, allowed_mime_types=null, public=true
+where id='bulbie-media';
