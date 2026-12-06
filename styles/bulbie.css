@@ -269,3 +269,10 @@ body.bulbie-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
  .story-viewer-top{padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
  .story-viewer-controls{padding:12px 15px calc(14px + env(safe-area-inset-bottom))}
 }
+
+/* Bulbie Web Push control */
+.push-trigger{display:inline-flex;align-items:center;gap:6px;border:1px solid #e6defd;background:#f7f4ff;color:#7250d8;border-radius:12px;padding:9px 12px;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
+.push-trigger:hover:not(:disabled){background:#eee8ff;border-color:#cfc0ff}
+.push-trigger:disabled{opacity:.55;cursor:not-allowed}
+.push-trigger.push-enabled{background:#eee9ff;border-color:#b9a6ff;color:#5e3cc6}
+@media(max-width:600px){.push-trigger{padding:9px;font-size:0}.push-trigger span{display:none}.push-trigger{font-size:12px}}
