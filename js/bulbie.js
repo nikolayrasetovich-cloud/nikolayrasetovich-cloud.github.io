@@ -505,7 +505,7 @@ async function openChat(id) {
 }
 async function loadChatMessages(id) {
   if(!id||!currentUser)return;
-  const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
+  const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
   const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
   if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
   (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(p,t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;actions.append(edit,del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
@@ -1065,9 +1065,10 @@ $("storyViewerBackdrop").addEventListener("click", closeStoryViewer);
 document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) closeStoryViewer(); if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); if(event.key==="Escape"&&!$("mediaViewer").hidden)closeMediaViewer(); });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
 $("openDiscover").addEventListener("click",event=>{event.preventDefault();$("globalSearch").focus();$("globalSearch").scrollIntoView({behavior:"smooth",block:"center"});toast("Введи имя или username, чтобы найти людей.");});
-$("savedPostsLink").addEventListener("click",event=>{event.preventDefault();feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
+$("savedPostsLink").addEventListener("click",event=>{event.preventDefault();activeHashtag="";feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".feed-tab").forEach(item => item.classList.toggle("active", item === tab));
+  activeHashtag = "";
   feedFilter = tab.dataset.filter;
   $("feedHeading").textContent="Лента";
   loadFeed();
