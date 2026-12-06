@@ -537,7 +537,7 @@ async function loadChatMessages(id) {
   const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at,media_url,media_type,duration_seconds").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
   const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
   if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
-  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");const cm=/^(📞 (?:Аудиозвонок|Видеозвонок): )(https:\/\/meet\.jit\.si\/[A-Za-z0-9_-]+(?:#\S+)?)$/.exec(m.body||"");if(cm){p.append(document.createTextNode(cm[1]));const a=document.createElement("a");a.href=cm[2];a.target="_blank";a.rel="noopener noreferrer";a.textContent="Присоединиться";p.append(a);}else p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
+  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");const cm=/^(📞 (Аудиозвонок|Видеозвонок): )(https:\/\/meet\.jit\.si\/[A-Za-z0-9_-]+(?:#\S+)?)$/.exec(m.body||"");if(cm){p.append(document.createTextNode(cm[1]));const a=document.createElement("button");a.type="button";a.className="call-join-button";a.textContent="Присоединиться";a.addEventListener("click",()=>openBulbieCall(cm[3],cm[2]));p.append(a);}else p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
   updateOnlineIndicators();
   const unread=(r.data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at).map(m=>m.id);if(unread.length){await supabase.from("bulbie_messages").update({read_at:new Date().toISOString()}).in("id",unread);await loadConversations();}
 }
@@ -548,16 +548,29 @@ async function sendChatMessage(e) {
   if(r.error)toast(r.error.message);else{$("chatText").value="";broadcastTyping(false);await loadChatMessages(recipient);await loadConversations();}
   b.disabled=false;
 }
+function openBulbieCall(url,label){
+ const modal=$("bulbieCallModal"),frame=$("bulbieCallFrame");
+ if(!modal||!frame)return toast("Окно звонка недоступно. Обнови страницу.");
+ $("bulbieCallTitle").textContent=label||"Звонок";
+ frame.src=url;
+ modal.hidden=false;
+ document.body.classList.add("call-open");
+}
+function closeBulbieCall(){
+ const modal=$("bulbieCallModal"),frame=$("bulbieCallFrame");
+ if(frame)frame.src="about:blank";
+ if(modal)modal.hidden=true;
+ document.body.classList.remove("call-open");
+}
 async function startBulbieCall(kind,profile){
  if(!currentUser||!profile?.id)return;
  const room="bulbie-"+crypto.randomUUID().replace(/-/g,"");
  const url="https://meet.jit.si/"+room+(kind==="audio"?"#config.startWithVideoMuted=true":"");
- const win=window.open(url,"_blank");
  const label=kind==="audio"?"Аудиозвонок":"Видеозвонок";
+ openBulbieCall(url,label);
  const {error}=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:profile.id,body:"📞 "+label+": "+url});
  if(error)toast("Не удалось отправить приглашение: "+error.message);
- else{await loadChatMessages(profile.id);await loadConversations();toast("Приглашение отправлено. Собеседнику нужно открыть ссылку в чате.");}
- if(!win)toast("Браузер заблокировал новое окно. Открой ссылку из сообщения.");
+ else{await loadChatMessages(profile.id);await loadConversations();toast("Звонок открыт здесь. Приглашение отправлено собеседнику.");}
 }
 let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0;
 async function toggleVoiceRecording() {
@@ -961,6 +974,8 @@ $("chatPanel").addEventListener("click",async event=>{
   }
 });
 
+$("closeBulbieCall").addEventListener("click",closeBulbieCall);
+document.querySelectorAll("[data-close-call]").forEach(el=>el.addEventListener("click",closeBulbieCall));
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuth));
 document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
 $("authForm").addEventListener("submit", async event => {
