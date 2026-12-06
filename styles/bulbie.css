@@ -419,3 +419,10 @@ body.bulbie-body[data-theme="dark"] .highlight-story-choice{background:#29253a;b
 .post-reaction-picker button:hover{background:var(--soft);border-color:var(--line);transform:scale(1.12)}
 body.bulbie-body[data-theme="dark"] .post-reaction{background:#29253a;color:var(--muted);border-color:var(--line)}
 body.bulbie-body[data-theme="dark"] .post-reaction.active{background:#393052;color:#d0c3ff;border-color:#8c72df}
+
+/* Notification filters */
+.notification-filters{display:flex;gap:8px;padding:12px 20px 4px;border-bottom:1px solid var(--line)}
+.notification-filters button{padding:8px 13px;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--muted);font:600 12px "DM Sans",sans-serif;cursor:pointer}
+.notification-filters button.active{background:#f0ebff;border-color:#e4dcff;color:#6846c5}
+body.bulbie-body[data-theme="dark"] .notification-filters{border-color:var(--line)}
+body.bulbie-body[data-theme="dark"] .notification-filters button.active{background:#393052;border-color:#554675;color:#d0c3ff}
