@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=9">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=10">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -50,7 +50,7 @@
         <a class="nav-item" href="#messages" id="openMessages"><svg class="ui-icon" aria-hidden="true"><use href="#i-message"></use></svg> Сообщения <i class="nav-count" id="unreadCount" hidden>0</i></a>
         <a class="nav-item" href="#saved" id="savedPostsLink"><svg class="ui-icon" aria-hidden="true"><use href="#i-bookmark"></use></svg> Сохранённое</a>
       </nav>
-      <div class="sidebar-note"><span class="note-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><strong>Твой мир — твои правила</strong><p>Делись моментами и оставайся на связи с теми, кто важен.</p></div>
+      <div class="sidebar-note"><span class="note-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><p>Делись моментами и оставайся на связи с теми, кто важен.</p></div>
       <div class="sidebar-foot">Bulbie · ранняя версия<br><a href="/index.html">nikolayrasetovich</a></div>
     </aside>
 
@@ -64,7 +64,7 @@
       <form class="composer card" id="postForm">
         <div class="composer-top"><div class="avatar" id="composerAvatar">?</div><label class="composer-input"><span class="sr-only">Текст публикации</span><textarea id="postText" rows="2" maxlength="500" placeholder="Поделись чем-нибудь хорошим..."></textarea></label></div>
         <div class="composer-bottom"><div class="composer-tools"><button type="button" class="tool-button" id="photoButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-image"></use></svg> <span>Фото</span></button><button type="button" class="tool-button" id="feelingButton"><svg class="ui-icon" aria-hidden="true"><use href="#i-smile"></use></svg> <span>Настроение</span></button></div><button class="primary-button" type="submit">Опубликовать <svg class="ui-icon" aria-hidden="true"><use href="#i-send"></use></svg></button></div>
-        <input id="photoInput" type="file" accept="image/*" hidden>
+        <input id="photoInput" type="file" accept="image/*,video/*" hidden>
         <p class="composer-hint" id="composerHint" aria-live="polite"></p>
       </form>
 
@@ -100,15 +100,16 @@
         <label>Имя<input id="profileDisplayName" maxlength="60" required></label>
         <label>Имя пользователя<input id="profileUsername" maxlength="24" pattern="[A-Za-z0-9_]+" required></label>
         <label>О себе<textarea id="profileBioInput" maxlength="240" rows="3" placeholder="Расскажи немного о себе"></textarea></label>
-        <label>Аватар<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        <label>Аватар<input id="profileAvatarInput" type="file" accept="image/*"></label>
         <button class="primary-button" type="submit" id="saveProfileButton">Сохранить профиль</button>
         <p class="auth-message" id="profileEditMessage" aria-live="polite"></p>
       </form>
       <button class="primary-button profile-follow-button" id="profileFollowButton" type="button" hidden>Подписаться</button><button class="primary-button profile-message-button" id="profileMessageButton" type="button" hidden>Написать сообщение</button>
     </div>
   </section>
-    <section class="comment-modal" id="commentModal" hidden aria-modal="true" role="dialog" aria-labelledby="commentModalTitle"><div class="comment-modal-backdrop" data-close-comment></div><div class="comment-dialog"><header class="comment-dialog-header"><div><p class="eyebrow">BULBIE DISCUSSION</p><h2 id="commentModalTitle">Написать комментарий</h2></div><button class="auth-close" type="button" data-close-comment aria-label="Закрыть">×</button></header><form id="commentForm" class="comment-form"><label for="commentText">Твой комментарий</label><textarea id="commentText" rows="4" maxlength="1000" placeholder="Поделись своим мнением…" required></textarea><div class="comment-form-footer"><span>До 1000 символов</span><button class="primary-button" type="submit">Отправить</button></div><p id="commentFormMessage" class="auth-message" aria-live="polite"></p></form></div></section>
-<section class="messages-modal" id="messagesModal" hidden aria-modal="true" role="dialog" aria-labelledby="messagesTitle"><div class="messages-backdrop" data-close-messages></div><div class="messages-dialog"><aside class="messages-sidebar"><div class="messages-heading"><div><p class="eyebrow">BULBIE CHAT</p><h2 id="messagesTitle">Сообщения</h2></div><button class="auth-close" type="button" data-close-messages>×</button></div><label class="messages-search"><input id="messageSearch" type="search" placeholder="Найти диалог"></label><div class="conversation-list" id="conversationList"></div></aside><section class="chat-panel" id="chatPanel"><div class="chat-placeholder"><h3>Твои сообщения</h3><p>Выбери диалог или открой профиль человека, чтобы начать общение.</p></div></section></div></section>
+    <section class="comment-modal" id="commentModal" hidden aria-modal="true" role="dialog" aria-labelledby="commentModalTitle"><div class="comment-modal-backdrop" data-close-comment></div><div class="comment-dialog"><header class="comment-dialog-header"><div><p class="eyebrow">BULBIE DISCUSSION</p><h2 id="commentModalTitle">Комментарии</h2></div><button class="auth-close" type="button" data-close-comment aria-label="Закрыть">×</button></header><div class="comment-modal-list" id="commentModalList"></div><form id="commentForm" class="comment-form"><label for="commentText">Твой комментарий</label><textarea id="commentText" rows="4" maxlength="1000" placeholder="Поделись своим мнением…" required></textarea><div class="comment-form-footer"><span>До 1000 символов</span><button class="primary-button" type="submit">Отправить</button></div><p id="commentFormMessage" class="auth-message" aria-live="polite"></p></form></div></section>
+<section class="media-viewer" id="mediaViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр медиа"><div class="media-viewer-backdrop" data-close-media></div><div class="media-viewer-dialog"><button class="auth-close" type="button" data-close-media aria-label="Закрыть">×</button><div id="mediaViewerContent"></div></div></section>
+  <section class="messages-modal" id="messagesModal" hidden aria-modal="true" role="dialog" aria-labelledby="messagesTitle"><div class="messages-backdrop" data-close-messages></div><div class="messages-dialog"><aside class="messages-sidebar"><div class="messages-heading"><div><p class="eyebrow">BULBIE CHAT</p><h2 id="messagesTitle">Сообщения</h2></div><button class="auth-close" type="button" data-close-messages>×</button></div><label class="messages-search"><input id="messageSearch" type="search" placeholder="Найти диалог"></label><div class="conversation-list" id="conversationList"></div></aside><section class="chat-panel" id="chatPanel"><div class="chat-placeholder"><h3>Твои сообщения</h3><p>Выбери диалог или открой профиль человека, чтобы начать общение.</p></div></section></div></section>
   <section class="notifications-modal" id="notificationsModal" hidden aria-modal="true" role="dialog" aria-labelledby="notificationsTitle">
     <div class="notifications-backdrop" data-close-notifications></div>
     <div class="notifications-dialog"><header class="notifications-heading"><div><p class="eyebrow">BULBIE UPDATES</p><h2 id="notificationsTitle">Уведомления</h2></div><button class="auth-close" type="button" data-close-notifications aria-label="Закрыть">×</button></header>
@@ -120,6 +121,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=10"></script>
+  <script type="module" src="/js/bulbie.js?v=11"></script>
 </body>
 </html>
