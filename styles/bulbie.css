@@ -699,3 +699,60 @@ body.call-open{overflow:hidden}
 .bulbie-call-controls #endBulbieCall{background:#c93650}
 #bulbieCallModal[hidden]{display:none!important}
 @media(max-width:680px){#bulbieCallStatus{font-size:10px;margin-right:8px}.bulbie-call-controls{padding:12px 8px calc(12px + env(safe-area-inset-bottom));gap:7px}.bulbie-call-controls button{padding:11px 12px;font-size:12px}#bulbieLocalVideo{right:10px;bottom:10px;width:32%}}
+
+
+/* BULBIE CLIPS — immersive vertical video feed */
+.bulbie-layout.clips-mode{grid-template-columns:220px minmax(0,760px);justify-content:center}
+.bulbie-layout.clips-mode .clips-column{grid-column:2;min-width:0}
+.clips-column{width:100%;max-width:760px;margin:0 auto;padding:10px 0 42px}
+.clips-column[hidden]{display:none!important}
+.clips-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:10px 0 22px;padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(125deg,#21143f,#6848bc 60%,#e65b9a);color:#fff;box-shadow:0 16px 42px #3b246a25}
+.clips-heading .eyebrow{color:#e8dcff;margin:0 0 5px}
+.clips-heading h2{margin:0;font-size:34px;letter-spacing:-1.5px}
+.clips-heading h2 span{color:#ffdc79}
+.clips-heading p:last-child{margin:5px 0 0;color:#e8e1f7;font-size:13px}
+.clips-upload-trigger{flex:none;padding:12px 16px;border:1px solid #ffffff55;border-radius:13px;background:#ffffff20;color:#fff;font:700 13px "Inter",sans-serif;cursor:pointer}
+.clips-upload-panel{padding:18px;margin-bottom:18px}
+.clips-upload-panel[hidden]{display:none!important}
+.clips-upload-top,.clips-upload-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.clips-upload-top button{width:32px;height:32px;border:0;border-radius:9px;background:var(--soft);color:var(--ink);font-size:22px;cursor:pointer}
+.clips-file-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:100px;margin:14px 0;padding:16px;border:1.5px dashed var(--purple);border-radius:16px;color:var(--purple);font-weight:750;cursor:pointer}
+.clips-file-pick small{color:var(--muted);font-size:11px;font-weight:500}
+.clip-upload-preview{display:block;width:min(100%,300px);max-height:420px;margin:0 auto 16px;border-radius:14px;background:#08070b;object-fit:contain}
+.clip-upload-preview[hidden]{display:none}
+.clips-caption-label{display:block;margin:10px 0 6px;font-size:12px;font-weight:700}
+#clipCaption{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;resize:vertical}
+.clips-upload-footer{margin-top:12px}
+.clips-upload-footer span{color:var(--muted);font-size:11px}
+.clips-feed-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 4px 12px}
+.clips-feed-toolbar>div:first-child{display:flex;flex-direction:column;gap:3px}
+.clips-feed-toolbar>div:first-child strong{font-size:14px}
+.clips-feed-toolbar>div:first-child span{color:var(--muted);font-size:11px}
+.clips-sort{display:flex;gap:5px;padding:4px;border-radius:12px;background:var(--soft)}
+.clips-sort button{padding:7px 10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.clips-sort button.active{background:var(--surface);color:var(--purple);box-shadow:0 2px 8px #0000000c}
+.clips-feed{display:flex;flex-direction:column;align-items:center;gap:18px;max-height:calc(100dvh - 220px);min-height:420px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:thin;padding:4px 8px 24px}
+.clip-card{position:relative;isolation:isolate;width:min(100%,430px);height:min(76dvh,740px);min-height:480px;flex:none;overflow:hidden;border-radius:25px;background:#09080d;scroll-snap-align:start;box-shadow:0 16px 48px #130d2426}
+.clip-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#09080d}
+.clip-video-shade{position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78));pointer-events:none}
+.clip-overlay{position:absolute;left:20px;right:58px;bottom:22px;color:#fff;pointer-events:none}
+.clip-author{display:flex;align-items:center;gap:8px;margin-bottom:12px;pointer-events:auto;cursor:pointer}
+.clip-author .avatar{width:36px;height:36px;flex:none;border:2px solid #fff}
+.clip-author strong{font-size:13px}
+.clip-author>span:last-child{font-size:11px;color:#ded9e9}
+.clip-caption{margin:0 0 12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.clip-caption .hashtag-link{color:#d9c8ff;pointer-events:auto}
+.clip-meta{display:flex;gap:12px;color:#e4deed;font-size:10px}
+.clip-play-toggle,.clip-mute-toggle,.clip-share{position:absolute;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#09080d66;color:#fff;backdrop-filter:blur(8px);cursor:pointer}
+.clip-play-toggle{top:16px;left:16px}
+.clip-mute-toggle{top:16px;right:16px}
+.clip-share{right:14px;bottom:24px;font-size:19px}
+.clips-empty{width:min(100%,430px);padding:36px 22px;text-align:center;color:var(--muted)}
+.clips-empty strong{display:block;margin-bottom:8px;color:var(--ink);font-size:18px}
+.clips-empty p{font-size:13px}
+.clips-empty .primary-button{margin-top:12px}
+body[data-theme="dark"] .clips-upload-panel{background:#211d30}
+body[data-theme="dark"] #clipCaption{background:#171421;border-color:#39334d}
+@media(max-width:900px){.bulbie-layout.clips-mode{display:block}.bulbie-layout.clips-mode .clips-column{padding:0 0 90px;max-width:100%}.clips-heading{margin:8px 10px 16px;border-radius:18px}}
+@media(max-width:700px){.clips-heading{padding:18px}.clips-heading h2{font-size:28px}.clips-heading p:last-child{font-size:11px}.clips-upload-trigger{padding:10px 11px;font-size:11px}.clips-feed-toolbar{margin:14px 12px 10px}.clips-feed{max-height:calc(100dvh - 230px);min-height:400px;padding:4px 8px 90px;gap:12px}.clip-card{width:min(100%,430px);height:min(72dvh,680px);min-height:420px;border-radius:20px}.clips-upload-panel{margin:0 10px 14px;padding:14px}.clips-upload-footer{align-items:flex-start;flex-direction:column}.clips-upload-footer .primary-button{width:100%}}
+@media(max-width:390px){.clips-heading{gap:8px;padding:14px}.clips-heading h2{font-size:25px}.clips-upload-trigger{font-size:10px}.clip-card{min-height:390px}}
