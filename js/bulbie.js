@@ -8,6 +8,9 @@ let selectedImage = null;
 let authMode = "login";
 let feedFilter = "all";
 let openedProfile = null;
+let activeChatUser = null;
+let messageChannel = null;
+let conversationsCache = [];
 let toastTimer;
 
 function toast(message) {
@@ -131,12 +134,63 @@ async function openProfile(userId) {
   $("profileFollowingCount").textContent = followingCount || 0;
   $("profileEditForm").hidden = !own;
   $("profileFollowButton").hidden = own || !currentUser;
+  $("profileMessageButton").hidden = own || !currentUser;
   $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : "Подписаться";
   $("profileDisplayName").value = profile.display_name || "";
   $("profileUsername").value = profile.username || "";
   $("profileBioInput").value = profile.bio || "";
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
+}
+async function openMessages(withUserId) {
+  if (!currentUser) return openAuth();
+  $("messagesModal").hidden = false;
+  await loadConversations();
+  if (withUserId && withUserId !== currentUser.id) await openChat(withUserId);
+}
+function closeMessages() { $("messagesModal").hidden = true; activeChatUser = null; $("messagesModal").querySelector(".messages-dialog").classList.remove("chat-open"); }
+function messageOtherId(m) { return m.sender_id === currentUser.id ? m.recipient_id : m.sender_id; }
+async function loadConversations() {
+  if (!currentUser || !supabase) return;
+  const list = $("conversationList");
+  const r = await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(300);
+  if (r.error) { list.innerHTML = '<p class="messages-empty">Не удалось загрузить сообщения. Проверь supabase/bulbie.sql.</p>'; return; }
+  const latest = new Map(), unread = new Map();
+  (r.data||[]).forEach(m=>{const id=messageOtherId(m);if(!latest.has(id))latest.set(id,m);if(m.recipient_id===currentUser.id&&!m.read_at)unread.set(id,(unread.get(id)||0)+1);});
+  const ids=[...latest.keys()];
+  const pr=ids.length?await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[]};
+  const map=new Map((pr.data||[]).map(p=>[p.id,p]));
+  conversationsCache=ids.map(id=>({id:id,profile:map.get(id)||{id:id,display_name:"Пользователь"},message:latest.get(id),unread:unread.get(id)||0}));
+  const total=[...unread.values()].reduce((a,b)=>a+b,0);$("unreadCount").textContent=total>99?"99+":String(total);$("unreadCount").hidden=!total;renderConversationList();
+}
+function renderConversationList() {
+  const list=$("conversationList"),q=$("messageSearch").value.trim().toLowerCase();list.replaceChildren();
+  const rows=conversationsCache.filter(x=>(x.profile.display_name+" "+(x.profile.username||"")).toLowerCase().includes(q));
+  if(!rows.length){list.innerHTML='<p class="messages-empty">Диалогов пока нет. Найди человека и напиши первым!</p>';return;}
+  rows.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="conversation-item"+(activeChatUser===x.id?" active":"");const a=document.createElement("span");a.className="avatar";a.innerHTML=avatarHTML(x.profile);const c=document.createElement("span");c.className="conversation-copy";const n=document.createElement("strong");n.textContent=x.profile.display_name||"Пользователь";const p=document.createElement("small");p.textContent=x.message.body;c.append(n,p);const meta=document.createElement("span");meta.className="conversation-meta";meta.textContent=new Date(x.message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(x.unread?" · "+x.unread:"");b.append(a,c,meta);b.addEventListener("click",()=>openChat(x.id));list.append(b);});
+}
+async function openChat(id) {
+  if(!currentUser||id===currentUser.id)return;activeChatUser=id;
+  const r=await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").eq("id",id).maybeSingle();if(r.error||!r.data)return toast("Не удалось открыть профиль.");
+  const p=r.data;$("messagesModal").querySelector(".messages-dialog").classList.add("chat-open");
+  $("chatPanel").innerHTML='<header class="chat-header"><span class="avatar">'+avatarHTML(p)+'</span><strong>'+escapeHTML(p.display_name||"Пользователь")+'</strong></header><div class="chat-messages" id="chatMessages"></div><form class="chat-compose" id="chatForm"><textarea id="chatText" rows="1" maxlength="2000" placeholder="Напиши сообщение…" required></textarea><button class="primary-button" type="submit">'+icon("send")+'</button></form>';
+  await loadChatMessages(id);$("chatForm").addEventListener("submit",sendChatMessage);
+}
+async function loadChatMessages(id) {
+  if(!id||!currentUser)return;
+  const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
+  const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
+  if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
+  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");p.textContent=m.body;const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(p,t);box.append(b);});box.scrollTop=box.scrollHeight;
+  const unread=(r.data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at).map(m=>m.id);if(unread.length){await supabase.from("bulbie_messages").update({read_at:new Date().toISOString()}).in("id",unread);await loadConversations();}
+}
+async function sendChatMessage(e) {
+  e.preventDefault();const body=$("chatText").value.trim(),recipient=activeChatUser;if(!body||!recipient)return;const b=$("chatForm").querySelector("button");b.disabled=true;
+  const r=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:recipient,body:body});if(r.error)toast(r.error.message);else{$("chatText").value="";await loadChatMessages(recipient);await loadConversations();}b.disabled=false;
+}
+function startMessageRealtime() {
+  if(!supabase||!currentUser)return;if(messageChannel)supabase.removeChannel(messageChannel);
+  messageChannel=supabase.channel("bulbie-messages-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"bulbie_messages"},payload=>{const m=payload.new||payload.old;if(!m||(m.sender_id!==currentUser.id&&m.recipient_id!==currentUser.id))return;loadConversations();if(activeChatUser&&(m.sender_id===activeChatUser||m.recipient_id===activeChatUser))loadChatMessages(activeChatUser);}).subscribe();
 }
 async function saveProfile(event) {
   event.preventDefault();
@@ -210,7 +264,9 @@ async function refreshSession() {
   if (error) console.error(error);
   currentUser = data?.session?.user || null;
   updateAuthUI();
+  startMessageRealtime();
   await loadFeed();
+  if(currentUser) await loadConversations();
 }
 async function ensureProfile(user, displayName) {
   const { data: existing } = await supabase.from("bulbie_profiles").select("id").eq("id", user.id).maybeSingle();
@@ -237,6 +293,10 @@ $("posts").addEventListener("click", event => {
 });
 $("profileEditForm").addEventListener("submit", saveProfile);
 $("profileFollowButton").addEventListener("click", toggleProfileFollow);
+$("profileMessageButton").addEventListener("click",()=>{const id=openedProfile?.id;if(id){closeProfile();openMessages(id);}});
+$("openMessages").addEventListener("click",e=>{e.preventDefault();openMessages();});
+document.querySelectorAll("[data-close-messages]").forEach(el=>el.addEventListener("click",closeMessages));
+$("messageSearch").addEventListener("input",renderConversationList);
 
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuth));
 document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
@@ -368,6 +428,7 @@ document.addEventListener("click", event => {
 if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthUI();
-  setTimeout(loadFeed, 0);
+  startMessageRealtime();
+  setTimeout(()=>{loadFeed();if(currentUser)loadConversations();else{$("unreadCount").hidden=true;closeMessages();}},0);
 });
 refreshSession();
