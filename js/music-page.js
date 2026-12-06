@@ -3,7 +3,8 @@ import { requireSupabase } from "./supabase.js";
 const $ = id => document.getElementById(id);
 const audio = $("tmusicAudio");
 const fallbackCover = "/images/RADIO-TTFBB.png";
-const AUDIUS_API="https://discoveryprovider.audius.co/v1";\nconst state = { client:null,user:null,tracks:[],likes:new Set(),playlists:[],current:null,queue:[],queueIndex:0,shuffle:false,repeat:0,view:"home",activePlaylist:null,history:[],wave:[],daily:[],searchToken:0 };
+const AUDIUS_API="https://discoveryprovider.audius.co/v1";
+const state = { client:null,user:null,tracks:[],likes:new Set(),playlists:[],current:null,queue:[],queueIndex:0,shuffle:false,repeat:0,view:"home",activePlaylist:null,history:[],wave:[],daily:[],searchToken:0 };
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cover = track => track.cover_url || fallbackCover;
