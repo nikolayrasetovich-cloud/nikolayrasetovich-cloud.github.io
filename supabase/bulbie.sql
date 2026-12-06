@@ -124,3 +124,17 @@ grant insert,update on public.bulbie_profiles to authenticated;
 grant insert,update,delete on public.bulbie_posts to authenticated;
 grant insert,delete on public.bulbie_likes,public.bulbie_follows to authenticated;
 grant insert,delete on public.bulbie_comments to authenticated;
+
+-- Публичные изображения публикаций. Загрузка разрешена только в личную папку пользователя.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('bulbie-media','bulbie-media',true,5242880,array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif'];
+
+drop policy if exists "Bulbie images are publicly readable" on storage.objects;
+create policy "Bulbie images are publicly readable" on storage.objects for select using (bucket_id='bulbie-media');
+drop policy if exists "Users upload own Bulbie images" on storage.objects;
+create policy "Users upload own Bulbie images" on storage.objects for insert to authenticated with check (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "Users update own Bulbie images" on storage.objects;
+create policy "Users update own Bulbie images" on storage.objects for update to authenticated using (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text) with check (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "Users delete own Bulbie images" on storage.objects;
+create policy "Users delete own Bulbie images" on storage.objects for delete to authenticated using (bucket_id='bulbie-media' and (storage.foldername(name))[1]=auth.uid()::text);
