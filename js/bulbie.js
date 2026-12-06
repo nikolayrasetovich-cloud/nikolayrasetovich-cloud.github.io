@@ -239,7 +239,7 @@ function trackVisiblePostViews(container) {
       .map(entry => { observer.unobserve(entry.target); return entry.target.dataset.postId; });
     if (visibleIds.length) supabase.rpc("bulbie_record_post_views", {p_post_ids: visibleIds})
       .then(({error}) => { if (error) console.warn("Bulbie post views:", error.message); });
-  }, {threshold: 0.5});
+  }, {threshold: 0.1});
   cards.forEach(card => observer.observe(card));
 }
 
