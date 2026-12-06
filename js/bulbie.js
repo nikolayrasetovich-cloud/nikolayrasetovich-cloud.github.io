@@ -190,7 +190,9 @@ async function toggleProfileFollow() {
 }
 async function searchProfiles(query) {
   const results = $("searchResults");
-  const { data, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").or("username.ilike.%"+query.replace(/[%_,]/g,"")+"%,display_name.ilike.%"+query.replace(/[%_,]/g,"")+"%").limit(8);
+  const safeQuery = query.replace(/[^\\p{L}\\p{N}_ -]/gu, "").trim();
+  if (!safeQuery) { results.hidden = true; return; }
+  const { data, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").or("username.ilike.%"+safeQuery+"%,display_name.ilike.%"+safeQuery+"%").limit(8);
   if (error) { results.hidden = true; return; }
   results.innerHTML = data?.length ? data.map(profile => '<button class="search-result" type="button" data-search-profile="'+profile.id+'"><span class="avatar">'+avatarHTML(profile)+'</span><span><strong>'+escapeHTML(profile.display_name)+'</strong><small>@'+escapeHTML(profile.username)+'</small></span></button>').join("") : '<p class="search-empty">Ничего не найдено</p>';
   results.hidden = false;
