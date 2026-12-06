@@ -780,3 +780,25 @@ if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   setTimeout(()=>{loadFeed();loadStories();if(currentUser){loadConversations();loadNotifications();}else{$("unreadCount").hidden=true;$("notificationCount").hidden=true;closeMessages();$("notificationsModal").hidden=true;}},0);
 });
 refreshSession();
+
+
+/* Appearance preference */
+const themeToggle = $("themeToggle");
+function applyBulbieTheme(theme) {
+  const dark = theme === "dark";
+  document.body.dataset.theme = dark ? "dark" : "light";
+  if (themeToggle) {
+    themeToggle.textContent = dark ? "☀" : "☾";
+    themeToggle.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
+    themeToggle.title = dark ? "Светлая тема" : "Тёмная тема";
+    themeToggle.setAttribute("aria-pressed", String(dark));
+  }
+}
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("bulbie-theme") === "dark" ? "dark" : "light"; } catch {}
+applyBulbieTheme(savedTheme);
+themeToggle?.addEventListener("click", () => {
+  const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
+  applyBulbieTheme(nextTheme);
+  try { localStorage.setItem("bulbie-theme", nextTheme); } catch {}
+});
