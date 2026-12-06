@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=35">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=36">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -151,7 +151,14 @@
   <input id="storyFileInput" type="file" accept="image/*,video/*" hidden>
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
+  <section class="bulbie-call-modal" id="bulbieCallModal" hidden role="dialog" aria-modal="true" aria-label="Звонок">
+    <div class="bulbie-call-backdrop" data-close-call></div>
+    <div class="bulbie-call-window">
+      <header class="bulbie-call-toolbar"><strong id="bulbieCallTitle">Звонок</strong><button type="button" id="closeBulbieCall" aria-label="Завершить звонок">✕</button></header>
+      <iframe id="bulbieCallFrame" title="Аудио- и видеозвонок" allow="camera; microphone; autoplay; fullscreen; display-capture; speaker-selection" referrerpolicy="no-referrer" allowfullscreen></iframe>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=40"></script>
+  <script type="module" src="/js/bulbie.js?v=41"></script>
 </body>
 </html>
