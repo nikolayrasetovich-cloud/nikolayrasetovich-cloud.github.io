@@ -9,6 +9,7 @@ let selectedImage = null;
 let authMode = "login";
 let feedFilter = "all";
 let savedPostIds = new Set();
+let activeCommentPostId = null;
 let openedProfile = null;
 let activeChatUser = null;
 let messageChannel = null;
@@ -118,32 +119,34 @@ async function loadFeed() {
   const [{ data: profiles }, { data: likes }, { data: comments }, { data: saved }] = await Promise.all([
     supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id", ids),
     supabase.from("bulbie_likes").select("post_id,user_id").in("post_id", postIds),
-    supabase.from("bulbie_comments").select("post_id").in("post_id", postIds),
+    supabase.from("bulbie_comments").select("id,post_id,user_id,body,created_at").in("post_id", postIds),
     currentUser ? supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id).in("post_id",postIds) : Promise.resolve({data:[]})
   ]);
+  const commenterIds=[...new Set((comments||[]).map(x=>x.user_id))];
+  const commenterResult=commenterIds.length?await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id",commenterIds):{data:[]};
   savedPostIds=new Set((saved||[]).map(x=>x.post_id));
   $("feedHeading").textContent=feedFilter==="saved"?"Сохранённое":"Лента";
-  const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
+  const profileMap = new Map([...(profiles || []), ...(commenterResult.data || [])].map(profile => [profile.id, profile]));
   const likeMap = new Map(), commentMap = new Map();
   (likes || []).forEach(item => likeMap.set(item.post_id, (likeMap.get(item.post_id) || []).concat(item.user_id)));
-  (comments || []).forEach(item => commentMap.set(item.post_id, (commentMap.get(item.post_id) || 0) + 1));
+  (comments || []).forEach(item => commentMap.set(item.post_id, (commentMap.get(item.post_id) || []).concat(item)));
   container.replaceChildren();
   posts.forEach(post => {
     const profile = profileMap.get(post.user_id) || {};
     const name = profile.display_name || "Пользователь";
     const avatarMarkup = profile.avatar_url ? `<img src="${escapeHTML(profile.avatar_url)}" alt="" class="avatar-image">` : escapeHTML(name.slice(0,1).toUpperCase());
-    const username = "@" + (profile.username || "user");
     const postLikes = likeMap.get(post.id) || [];
     const liked = currentUser && postLikes.includes(currentUser.id);
     const card = document.createElement("article");
     card.className = "post-card card";
     card.dataset.postId = post.id;
     card.innerHTML = `
-      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button><span class="post-username">${escapeHTML(username)}</span></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
+      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><div class="post-author-top"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button></div><span class="post-time">${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><button class="more-button" type="button" aria-label="Действия с публикацией">${icon("more")}</button></div>
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? `<img class="post-uploaded-image" src="${escapeHTML(post.image_url)}" alt="Изображение публикации" loading="lazy">` : ""}
-      <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${commentMap.get(post.id) || 0} комментариев</span></div>
-      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментировать</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
+      <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${(commentMap.get(post.id) || []).length} комментариев</span></div>
+      <div class="post-comments" id="comments-${post.id}" hidden>${(commentMap.get(post.id)||[]).map(comment=>{const author=profileMap.get(comment.user_id)||{display_name:"Пользователь"};return '<article class="post-comment"><span class="comment-avatar">'+avatarHTML(author)+'</span><div class="post-comment-copy"><strong>'+escapeHTML(author.display_name||"Пользователь")+'</strong><p>'+escapeHTML(comment.body).replace(/\n/g,"<br>")+'</p><time>'+new Date(comment.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</time></div></article>';}).join("")||'<p class="comments-empty">Пока нет комментариев. Будь первым!</p>'}</div>
+      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментарии (${(commentMap.get(post.id) || []).length})</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
     container.append(card);
   });
 }
@@ -594,20 +597,22 @@ $("posts").addEventListener("click", async event => {
     if(result.error) toast(result.error.message); else { toast(exists?"Удалено из сохранённого":"Публикация сохранена"); await loadFeed(); }
   }
   if (event.target.closest(".comment-button")) {
-    if (!currentUser) return openAuth();
-    const body = prompt("Твой комментарий:");
-    if (!body?.trim()) return;
-    const { error } = await supabase.from("bulbie_comments").insert({post_id:postId,user_id:currentUser.id,body:body.trim()});
-    if (error) toast(error.message); else { toast("Комментарий добавлен"); await loadFeed(); }
+    const panel=$("comments-"+postId); if(panel) panel.hidden=!panel.hidden;
+    if(!currentUser){openAuth();return;}
+    activeCommentPostId=postId; $("commentText").value=""; $("commentFormMessage").textContent=""; $("commentModal").hidden=false;
+    setTimeout(()=>$("commentText").focus(),50);
   }
   if (event.target.closest(".share-button")) {
     const url = location.origin + "/bulbie.html#post-" + postId;
     try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована"); } catch { toast(url); }
   }
 });
+function closeCommentModal(){ $("commentModal").hidden=true; activeCommentPostId=null; }
+document.querySelectorAll("[data-close-comment]").forEach(el=>el.addEventListener("click",closeCommentModal));
+$("commentForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser)return openAuth();const body=$("commentText").value.trim();if(!body||!activeCommentPostId)return;const submit=$("commentForm").querySelector('button[type="submit"]');submit.disabled=true;$("commentFormMessage").textContent="Отправляем…";const {error}=await supabase.from("bulbie_comments").insert({post_id:activeCommentPostId,user_id:currentUser.id,body});if(error){$("commentFormMessage").textContent=error.message;submit.disabled=false;return;}const postId=activeCommentPostId;closeCommentModal();await loadFeed();const panel=$("comments-"+postId);if(panel)panel.hidden=false;toast("Комментарий опубликован");submit.disabled=false;});
 $("storyInfo").addEventListener("click", () => toast("Фото и видео доступны 24 часа. Просмотр отмечается автоматически."));
 $("storyViewerBackdrop").addEventListener("click", () => { $("storyViewer").hidden = true; });
-document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; });
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; if(event.key==="Escape"&&!$("commentModal").hidden)closeCommentModal(); });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
 $("savedPostsLink").addEventListener("click",event=>{event.preventDefault();feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
