@@ -304,8 +304,10 @@ async function refreshSession() {
   currentUser = data?.session?.user || null;
   updateAuthUI();
   startMessageRealtime();
+  startNotificationRealtime();
   await loadFeed();
-  if(currentUser) await loadConversations();
+  if(currentUser) { await loadConversations(); await loadNotifications(); }
+  else { $("notificationCount").hidden = true; }
 }
 async function ensureProfile(user, displayName) {
   const { data: existing } = await supabase.from("bulbie_profiles").select("id").eq("id", user.id).maybeSingle();
