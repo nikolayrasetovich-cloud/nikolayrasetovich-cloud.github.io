@@ -426,3 +426,5 @@ body.bulbie-body[data-theme="dark"] .post-reaction.active{background:#393052;col
 .notification-filters button.active{background:#f0ebff;border-color:#e4dcff;color:#6846c5}
 body.bulbie-body[data-theme="dark"] .notification-filters{border-color:var(--line)}
 body.bulbie-body[data-theme="dark"] .notification-filters button.active{background:#393052;border-color:#554675;color:#d0c3ff}
+
+.privacy-toggle{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;font-size:13px}.privacy-toggle input{width:18px;height:18px;accent-color:var(--purple)}.privacy-requests{padding:12px;border:1px solid var(--line);border-radius:14px}.privacy-requests h3{margin:0 0 9px;font-size:14px}.privacy-request-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:12px}.privacy-request-row span{flex:1}.privacy-request-row button{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:11px;cursor:pointer}.profile-block-button{margin-top:8px;background:transparent;color:#b44;border:1px solid currentColor}
