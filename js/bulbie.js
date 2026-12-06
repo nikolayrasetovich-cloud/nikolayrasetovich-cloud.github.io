@@ -537,7 +537,7 @@ async function loadChatMessages(id) {
   const r=await supabase.from("bulbie_messages").select("id,sender_id,recipient_id,body,created_at,read_at,edited_at,media_url,media_type,duration_seconds").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+id+"),and(sender_id.eq."+id+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(200);
   const box=$("chatMessages");if(!box||activeChatUser!==id)return;if(r.error){box.textContent="Не удалось загрузить переписку.";return;}box.replaceChildren();
   if(!r.data?.length)box.innerHTML='<p class="messages-empty">Это начало вашей переписки. Поздоровайся! 👋</p>';
-  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");const cm=/^(📞 (Аудиозвонок|Видеозвонок): )(https:\/\/meet\.jit\.si\/[A-Za-z0-9_-]+(?:#\S+)?)$/.exec(m.body||"");if(cm){p.append(document.createTextNode(cm[1]));const a=document.createElement("button");a.type="button";a.className="call-join-button";a.textContent="Присоединиться";a.addEventListener("click",()=>openBulbieCall(cm[3],cm[2]));p.append(a);}else p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
+  (r.data||[]).forEach(m=>{const b=document.createElement("div");b.className="chat-bubble "+(m.sender_id===currentUser.id?"mine":"theirs");const p=document.createElement("p");const cm=/^BULBIE_CALL\|(audio|video)\|([a-f0-9-]{36})$/i.exec(m.body||"");if(cm){p.textContent=cm[1]==="audio"?"📞 Входящий аудиозвонок":"📹 Входящий видеозвонок";if(m.sender_id!==currentUser.id){const a=document.createElement("button");a.type="button";a.className="call-join-button";a.textContent="Присоединиться";a.addEventListener("click",()=>joinBulbieCall(cm[2],cm[1],m.sender_id));p.append(a);}else{const s=document.createElement("small");s.textContent="Ожидает подключения собеседника";p.append(s);}}else p.textContent=m.body;if(m.media_type==="audio"&&m.media_url){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=m.media_url;audio.className="chat-voice-audio";b.append(p,audio);}else b.append(p);const t=document.createElement("time");t.textContent=new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(m.edited_at?" · изменено":"")+(m.sender_id===currentUser.id?(m.read_at?" · Прочитано":" · Отправлено"):"");b.append(t);if(m.sender_id===currentUser.id){const actions=document.createElement("div");actions.className="chat-message-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.dataset.editMessage=m.id;const del=document.createElement("button");del.type="button";del.textContent="Удалить";del.dataset.deleteMessage=m.id;if(m.media_type!=="audio")actions.append(edit);actions.append(del);b.append(actions);}box.append(b);});box.scrollTop=box.scrollHeight;
   updateOnlineIndicators();
   const unread=(r.data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at).map(m=>m.id);if(unread.length){await supabase.from("bulbie_messages").update({read_at:new Date().toISOString()}).in("id",unread);await loadConversations();}
 }
@@ -548,29 +548,115 @@ async function sendChatMessage(e) {
   if(r.error)toast(r.error.message);else{$("chatText").value="";broadcastTyping(false);await loadChatMessages(recipient);await loadConversations();}
   b.disabled=false;
 }
-function openBulbieCall(url,label){
- const modal=$("bulbieCallModal"),frame=$("bulbieCallFrame");
- if(!modal||!frame)return toast("Окно звонка недоступно. Обнови страницу.");
- $("bulbieCallTitle").textContent=label||"Звонок";
- frame.src=url;
- modal.hidden=false;
- document.body.classList.add("call-open");
+let activeBulbieCall=null;
+const BULBIE_ICE_SERVERS=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
+function setCallStatus(message){const el=$("bulbieCallStatus");if(el)el.textContent=message;}
+function showBulbieCall(kind){
+  const modal=$("bulbieCallModal");if(!modal)return;
+  $("bulbieCallTitle").textContent=kind==="audio"?"Аудиозвонок":"Видеозвонок";
+  modal.hidden=false;document.body.classList.add("call-open");
 }
-function closeBulbieCall(){
- const modal=$("bulbieCallModal"),frame=$("bulbieCallFrame");
- if(frame)frame.src="about:blank";
- if(modal)modal.hidden=true;
- document.body.classList.remove("call-open");
+function sendCallSignal(payload){
+  if(activeBulbieCall?.channel)activeBulbieCall.channel.send({type:"broadcast",event:"signal",payload:{...payload,from:currentUser.id}});
+}
+async function createCallPeer(){
+  const call=activeBulbieCall;if(!call||call.pc)return;
+  const pc=new RTCPeerConnection({iceServers:BULBIE_ICE_SERVERS});
+  call.pc=pc;call.remoteStream=new MediaStream();
+  $("bulbieRemoteVideo").srcObject=call.remoteStream;
+  $("bulbieLocalVideo").srcObject=call.localStream;
+  $("bulbieLocalVideo").muted=true;
+  call.localStream.getTracks().forEach(track=>pc.addTrack(track,call.localStream));
+  pc.ontrack=event=>{event.streams[0]?.getTracks().forEach(track=>call.remoteStream.addTrack(track));$("bulbieRemoteVideo").play().catch(()=>{});};
+  pc.onicecandidate=event=>{if(event.candidate)sendCallSignal({type:"candidate",candidate:event.candidate});};
+  pc.onconnectionstatechange=()=>{
+    if(!activeBulbieCall||activeBulbieCall!==call)return;
+    const state=pc.connectionState;
+    if(state==="connected")setCallStatus("Соединение установлено");
+    else if(state==="connecting")setCallStatus("Подключаемся…");
+    else if(state==="failed")setCallStatus("Не удалось соединиться. Возможно, нужен TURN-сервер.");
+    else if(state==="disconnected")setCallStatus("Связь прервана…");
+  };
+}
+async function setupCallChannel(room,peerId){
+  const channel=supabase.channel("bulbie-call-"+room);
+  activeBulbieCall.channel=channel;activeBulbieCall.peerId=peerId;
+  channel.on("broadcast",{event:"signal"},async({payload})=>{
+    const call=activeBulbieCall;if(!call||call.channel!==channel||!payload||payload.from!==peerId)return;
+    try{
+      if(payload.type==="ready"&&call.role==="caller"&&!call.offerSent){
+        await createCallPeer();
+        const offer=await call.pc.createOffer();await call.pc.setLocalDescription(offer);
+        call.offerSent=true;sendCallSignal({type:"offer",description:call.pc.localDescription});
+        setCallStatus("Вызов отправлен. Ожидаем соединения…");
+      }else if(payload.type==="offer"&&call.role==="callee"){
+        await createCallPeer();await call.pc.setRemoteDescription(payload.description);
+        for(const candidate of call.pendingCandidates.splice(0))await call.pc.addIceCandidate(candidate);
+        const answer=await call.pc.createAnswer();await call.pc.setLocalDescription(answer);
+        sendCallSignal({type:"answer",description:call.pc.localDescription});
+        setCallStatus("Подключаемся к собеседнику…");
+      }else if(payload.type==="answer"&&call.role==="caller"&&call.pc){
+        await call.pc.setRemoteDescription(payload.description);
+        for(const candidate of call.pendingCandidates.splice(0))await call.pc.addIceCandidate(candidate);
+      }else if(payload.type==="candidate"&&call.pc){
+        if(call.pc.remoteDescription)await call.pc.addIceCandidate(payload.candidate);
+        else call.pendingCandidates.push(payload.candidate);
+      }else if(payload.type==="hangup"){
+        setCallStatus("Собеседник завершил звонок");setTimeout(closeBulbieCall,900);
+      }
+    }catch(error){console.error("Bulbie WebRTC signal:",error);setCallStatus("Ошибка соединения: "+(error.message||"попробуй ещё раз"));}
+  });
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error("Не удалось подключиться к каналу звонка")),12000);
+    channel.subscribe(status=>{if(status==="SUBSCRIBED"){clearTimeout(timer);resolve();}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Канал звонка недоступен: "+status));}});
+  });
+}
+async function getCallMedia(kind){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Браузер не поддерживает звонки. Открой сайт по HTTPS.");
+  return navigator.mediaDevices.getUserMedia({audio:true,video:kind==="video"?{facingMode:"user"}:false});
 }
 async function startBulbieCall(kind,profile){
- if(!currentUser||!profile?.id)return;
- const room="bulbie-"+crypto.randomUUID().replace(/-/g,"");
- const url="https://meet.jit.si/"+room+(kind==="audio"?"#config.startWithVideoMuted=true":"");
- const label=kind==="audio"?"Аудиозвонок":"Видеозвонок";
- openBulbieCall(url,label);
- const {error}=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:profile.id,body:"📞 "+label+": "+url});
- if(error)toast("Не удалось отправить приглашение: "+error.message);
- else{await loadChatMessages(profile.id);await loadConversations();toast("Звонок открыт здесь. Приглашение отправлено собеседнику.");}
+  if(!currentUser||!profile?.id||!supabase)return;
+  if(activeBulbieCall)return toast("Сначала заверши текущий звонок.");
+  const room=crypto.randomUUID();
+  try{
+    const localStream=await getCallMedia(kind);
+    activeBulbieCall={room,kind,role:"caller",localStream,pc:null,channel:null,peerId:profile.id,pendingCandidates:[],offerSent:false};
+    showBulbieCall(kind);$("bulbieLocalVideo").hidden=kind!=="video";$("bulbieRemoteVideo").hidden=kind!=="video";
+    setCallStatus("Ожидаем подключения собеседника…");
+    await setupCallChannel(room,profile.id);
+    const {error}=await supabase.from("bulbie_messages").insert({sender_id:currentUser.id,recipient_id:profile.id,body:"BULBIE_CALL|"+kind+"|"+room});
+    if(error)throw error;
+    await loadChatMessages(profile.id);await loadConversations();
+    toast("Приглашение на звонок отправлено.");
+  }catch(error){console.error("Bulbie call start:",error);toast(error.message||"Не удалось начать звонок.");closeBulbieCall();}
+}
+async function joinBulbieCall(room,kind,peerId){
+  if(!currentUser||!supabase||activeBulbieCall)return;
+  try{
+    const localStream=await getCallMedia(kind);
+    activeBulbieCall={room,kind,role:"callee",localStream,pc:null,channel:null,peerId,pendingCandidates:[],offerSent:false};
+    showBulbieCall(kind);$("bulbieLocalVideo").hidden=kind!=="video";$("bulbieRemoteVideo").hidden=kind!=="video";
+    $("bulbieLocalVideo").srcObject=localStream;setCallStatus("Соединяемся…");
+    await setupCallChannel(room,peerId);
+    sendCallSignal({type:"ready"});
+  }catch(error){console.error("Bulbie call join:",error);toast(error.message||"Не удалось присоединиться к звонку.");closeBulbieCall();}
+}
+function closeBulbieCall(){
+  const call=activeBulbieCall;activeBulbieCall=null;
+  if(call?.channel){call.channel.send({type:"broadcast",event:"signal",payload:{type:"hangup",from:currentUser?.id}}).finally(()=>supabase.removeChannel(call.channel));}
+  if(call?.pc){call.pc.ontrack=null;call.pc.close();}
+  call?.localStream?.getTracks().forEach(track=>track.stop());
+  $("bulbieLocalVideo").srcObject=null;$("bulbieRemoteVideo").srcObject=null;
+  $("bulbieCallModal").hidden=true;document.body.classList.remove("call-open");
+}
+function toggleCallMicrophone(){
+  const track=activeBulbieCall?.localStream?.getAudioTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;$("toggleCallMic").textContent=track.enabled?"Микрофон":"Включить звук";
+}
+function toggleCallCamera(){
+  const track=activeBulbieCall?.localStream?.getVideoTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;$("toggleCallCamera").textContent=track.enabled?"Камера":"Включить камеру";
 }
 let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceStartedAt=0;
 async function toggleVoiceRecording() {
@@ -975,6 +1061,9 @@ $("chatPanel").addEventListener("click",async event=>{
 });
 
 $("closeBulbieCall").addEventListener("click",closeBulbieCall);
+$("endBulbieCall").addEventListener("click",closeBulbieCall);
+$("toggleCallMic").addEventListener("click",toggleCallMicrophone);
+$("toggleCallCamera").addEventListener("click",toggleCallCamera);
 document.querySelectorAll("[data-close-call]").forEach(el=>el.addEventListener("click",closeBulbieCall));
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuth));
 document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
