@@ -45,6 +45,8 @@ function clearComposerMedia() {
   $("composerPreviewContent").replaceChildren();
 }
 function updateComposerPreview() {
+  if (composerObjectUrl) URL.revokeObjectURL(composerObjectUrl);
+  composerObjectUrl = null;
   const text = $("postText").value.trim();
   $("postTextCounter").textContent = text.length + " / 500";
   const preview = $("composerPreview");
