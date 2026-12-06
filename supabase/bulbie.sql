@@ -11,6 +11,8 @@ create table if not exists public.bulbie_profiles (
   updated_at timestamptz not null default now()
 );
 
+alter table public.bulbie_profiles add column if not exists cover_url text;
+
 create table if not exists public.bulbie_posts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
