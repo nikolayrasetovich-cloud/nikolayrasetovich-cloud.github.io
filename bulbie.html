@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/bulbie.css?v=15">
+  <link rel="stylesheet" href="/styles/bulbie.css?v=16">
 </head>
 <body class="bulbie-body">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -98,7 +98,7 @@
     <div class="profile-backdrop" data-close-profile></div>
     <div class="profile-dialog">
       <button class="auth-close" type="button" data-close-profile aria-label="Закрыть">×</button>
-      <div class="profile-cover"></div>
+      <div class="profile-cover" id="profileCover"></div>
       <div class="profile-heading"><div class="avatar profile-modal-avatar" id="profileModalAvatar">?</div><div><h2 id="profileModalTitle">Профиль</h2><p id="profileModalUsername"></p></div></div>
       <p class="profile-bio" id="profileModalBio"></p>
       <div class="profile-counts"><span><strong id="profilePostsCount">0</strong> публикаций</span><span><strong id="profileFollowersCount">0</strong> подписчиков</span><span><strong id="profileFollowingCount">0</strong> подписок</span></div><section class="profile-posts"><h3>Публикации</h3><div id="profilePostsList" class="profile-posts-list"><p class="messages-empty">Загружаем публикации…</p></div></section>
@@ -128,6 +128,6 @@
   <section class="story-viewer" id="storyViewer" hidden aria-modal="true" role="dialog" aria-label="Просмотр истории"><div class="story-viewer-backdrop" id="storyViewerBackdrop"></div><div class="story-viewer-dialog" id="storyViewerContent"></div></section>
   <div class="search-results" id="searchResults" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/js/bulbie.js?v=17"></script>
+  <script type="module" src="/js/bulbie.js?v=18"></script>
 </body>
 </html>
