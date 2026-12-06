@@ -901,7 +901,7 @@ document.querySelectorAll("[data-notification-filter]").forEach(button=>button.a
 $("openMessages").addEventListener("click",e=>{e.preventDefault();openMessages();});
 document.querySelectorAll("[data-close-messages]").forEach(el=>el.addEventListener("click",closeMessages));
 $("messageSearch").addEventListener("input",renderConversationList);
-$("chatMessages").addEventListener("click",async event=>{
+$("chatPanel").addEventListener("click",async event=>{
   const edit=event.target.closest("[data-edit-message]");
   const del=event.target.closest("[data-delete-message]");
   if(edit){
