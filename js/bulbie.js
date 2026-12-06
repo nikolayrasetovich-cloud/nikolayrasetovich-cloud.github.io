@@ -112,7 +112,9 @@ async function loadFeed() {
     return;
   }
   if (!posts?.length) {
-    container.innerHTML = '<div class="card post-card empty-feed"><strong>Пока здесь тихо ✨</strong><p>Стань первым, кто поделится новостью в Bulbie.</p></div>';
+    const emptyTitle = feedFilter === "following" ? "Пока нет публикаций от твоих подписок" : "Пока здесь тихо ✨";
+    const emptyText = feedFilter === "following" ? "Найди людей через поиск, подпишись на них — и их новые публикации появятся здесь." : "Стань первым, кто поделится новостью в Bulbie.";
+    container.innerHTML = '<div class="card post-card empty-feed"><strong>'+emptyTitle+'</strong><p>'+emptyText+'</p></div>';
     return;
   }
   const ids = posts.map(post => post.user_id);
@@ -400,7 +402,12 @@ async function searchProfiles(query) {
   const safeQuery = query.replace(/[^a-zA-Z0-9_\u00C0-\u024F\u0400-\u04FF -]/g, "").trim();
   if (!safeQuery) { results.hidden = true; return; }
   const { data, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").or("username.ilike.%"+safeQuery+"%,display_name.ilike.%"+safeQuery+"%").limit(8);
-  if (error) { results.hidden = true; return; }
+  if (error) {
+    results.innerHTML = '<p class="search-empty">Не удалось выполнить поиск. Попробуй ещё раз.</p>';
+    results.hidden = false;
+    console.warn("Bulbie profile search:", error.message);
+    return;
+  }
   results.innerHTML = data?.length ? data.map(profile => '<button class="search-result" type="button" data-search-profile="'+profile.id+'"><span class="avatar">'+avatarHTML(profile)+'</span><span><strong>'+escapeHTML(profile.display_name)+'</strong><small>@'+escapeHTML(profile.username)+'</small></span></button>').join("") : '<p class="search-empty">Ничего не найдено</p>';
   results.hidden = false;
   results.querySelectorAll("[data-search-profile]").forEach(button => button.addEventListener("click", () => {
