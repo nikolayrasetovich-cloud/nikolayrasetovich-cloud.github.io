@@ -17,7 +17,7 @@ function trackCard(track){
 }
 function renderCards(target,tracks,empty){ $(target).innerHTML=tracks.length?tracks.map(trackCard).join(""):'<div class="empty-state">'+escapeHtml(empty||"Пока нет треков.")+'</div>'; }
 function renderRows(target,tracks){
-  $(target).innerHTML=tracks.length?tracks.map((t,i)=>'<div class="track-row"><span class="row-index">'+(i+1)+'</span><img src="'+escapeHtml(cover(t))+'" alt=""><div><strong>'+escapeHtml(t.title)+'</strong><span>'+escapeHtml(t.artist)+'</span></div><span class="row-duration">'+duration(t.duration_seconds)+'</span><button class="row-like '+(state.likes.has(t.id)?"liked":"")+'" data-like="'+t.id+'" aria-label="Мне нравится"><i class="'+(state.likes.has(t.id)?"fa-solid":"fa-regular")+' fa-heart"></i></button></div>').join(""):'<div class="empty-state">Здесь пока нет треков.</div>';
+  $(target).innerHTML=tracks.length?tracks.map((t,i)=>'<div class="track-row"><span class="row-index">'+(i+1)+'</span><img src="'+escapeHtml(cover(t))+'" alt=""><div><strong>'+escapeHtml(t.title)+'</strong><span>'+escapeHtml(t.artist)+'</span></div><span class="row-duration">'+duration(t.duration_seconds)+'</span><button class="track-play" data-play="'+t.id+'" aria-label="Слушать"><i class="fa-solid fa-play"></i></button><button class="row-like '+(state.likes.has(t.id)?"liked":"")+'" data-like="'+t.id+'" aria-label="Мне нравится"><i class="'+(state.likes.has(t.id)?"fa-solid":"fa-regular")+' fa-heart"></i></button></div>').join(""):'<div class="empty-state">Здесь пока нет треков.</div>';
 }
 function switchView(view){
   const changed=state.view!==view;
