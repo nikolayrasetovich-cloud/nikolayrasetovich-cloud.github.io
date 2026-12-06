@@ -193,6 +193,48 @@ async function openProfile(userId) {
   $("profileBioInput").value = profile.bio || "";
   $("profileEditMessage").textContent = "";
   $("profileModal").hidden = false;
+  await loadProfilePosts(userId);
+}
+async function loadProfilePosts(userId) {
+  const box = $("profilePostsList");
+  if (!box) return;
+  box.innerHTML = '<p class="messages-empty">Загружаем публикации…</p>';
+  const { data, error } = await supabase.from("bulbie_posts").select("id,body,image_url,media_type,created_at").eq("user_id", userId).order("created_at", { ascending:false }).limit(30);
+  if (error) { box.innerHTML = '<p class="messages-empty">Не удалось загрузить публикации.</p>'; return; }
+  if (!data?.length) { box.innerHTML = '<p class="messages-empty">У этого пользователя пока нет публикаций.</p>'; return; }
+  box.replaceChildren();
+  data.forEach(post => {
+    const card = document.createElement("article"); card.className = "profile-post-card";
+    const date = document.createElement("time"); date.textContent = new Date(post.created_at).toLocaleString("ru-RU", { day:"numeric", month:"long", year:"numeric" }); card.append(date);
+    if (post.body) { const body = document.createElement("p"); body.textContent = post.body; card.append(body); }
+    if (post.image_url) { const media = document.createElement(post.media_type === "video" ? "video" : "img"); media.src = post.image_url; media.className = "profile-post-media"; if (media.tagName === "VIDEO") { media.controls = true; media.playsInline = true; } else media.alt = "Медиа публикации"; card.append(media); }
+    box.append(card);
+  });
+}
+async function loadFriends() {
+  if (!currentUser) return openAuth();
+  const box = $("friendsList"); box.innerHTML = '<p class="messages-empty">Загружаем подписки…</p>';
+  $("friendsModal").hidden = false;
+  const { data: follows, error } = await supabase.from("bulbie_follows").select("following_id").eq("follower_id", currentUser.id).order("created_at", { ascending:false });
+  if (error) { box.innerHTML = '<p class="messages-empty">Не удалось загрузить подписки. Попробуй ещё раз.</p>'; return; }
+  const ids = [...new Set((follows || []).map(row => row.following_id).filter(Boolean))];
+  if (!ids.length) { box.innerHTML = '<div class="friends-empty"><strong>Пока здесь никого нет</strong><p>Найди интересных людей через поиск и подпишись на них — они появятся здесь.</p></div>'; return; }
+  const { data: profiles, error: profilesError } = await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url,bio").in("id", ids);
+  if (profilesError) { box.innerHTML = '<p class="messages-empty">Не удалось загрузить профили.</p>'; return; }
+  const map = new Map((profiles || []).map(profile => [profile.id, profile])); box.replaceChildren();
+  ids.forEach(id => {
+    const profile = map.get(id); if (!profile) return;
+    const row = document.createElement("article"); row.className = "friend-row";
+    const main = document.createElement("button"); main.type = "button"; main.className = "friend-main";
+    const avatar = document.createElement("span"); avatar.className = "avatar"; avatar.innerHTML = avatarHTML(profile);
+    const info = document.createElement("span"); info.className = "friend-info";
+    const name = document.createElement("strong"); name.textContent = profile.display_name || "Пользователь";
+    const username = document.createElement("small"); username.textContent = "@" + (profile.username || "user");
+    const bio = document.createElement("span"); bio.className = "friend-bio"; bio.textContent = profile.bio || "Профиль Bulbie"; info.append(name, username, bio); main.append(avatar, info);
+    main.addEventListener("click", () => { $("friendsModal").hidden = true; openProfile(id); });
+    const message = document.createElement("button"); message.type = "button"; message.className = "friend-message"; message.textContent = "Написать"; message.addEventListener("click", () => { $("friendsModal").hidden = true; openMessages(id); });
+    row.append(main, message); box.append(row);
+  });
 }
 async function openMessages(withUserId) {
   if (!currentUser) return openAuth();
@@ -489,6 +531,8 @@ $("posts").addEventListener("click", event => {
 $("profileEditForm").addEventListener("submit", saveProfile);
 $("profileFollowButton").addEventListener("click", toggleProfileFollow);
 $("profileMessageButton").addEventListener("click",()=>{const id=openedProfile?.id;if(id){closeProfile();openMessages(id);}});
+$("openFriends").addEventListener("click", event => { event.preventDefault(); loadFriends(); });
+document.querySelectorAll("[data-close-friends]").forEach(el => el.addEventListener("click", () => { $("friendsModal").hidden = true; }));
 $("openNotifications").addEventListener("click",async()=>{if(!currentUser)return openAuth();$("notificationsModal").hidden=false;await loadNotifications();});
 document.querySelectorAll("[data-close-notifications]").forEach(x=>x.addEventListener("click",()=> $("notificationsModal").hidden=true));
 $("markAllNotifications").addEventListener("click",markAllNotificationsRead);
