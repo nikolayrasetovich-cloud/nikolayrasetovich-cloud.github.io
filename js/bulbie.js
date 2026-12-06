@@ -23,7 +23,7 @@ let conversationsCache = [];
 let toastTimer;
 
 function renderHashtags(value) {
-  return escapeHTML(value).replace(/(^|\\s)(#[A-Za-zА-Яа-яЁё0-9_]{2,30})/gu, (match, gap, tag) => gap + '<button type="button" class="hashtag-link" data-hashtag="' + tag.slice(1).toLowerCase() + '">' + tag + '</button>');
+  return escapeHTML(value).replace(/(^|\s)(#[A-Za-zА-Яа-яЁё0-9_]{2,30})/gu, (match, gap, tag) => gap + '<button type="button" class="hashtag-link" data-hashtag="' + tag.slice(1).toLowerCase() + '">' + tag + '</button>');
 }
 function showHashtag(tag) {
   activeHashtag = String(tag || "").replace(/^#/, "").toLowerCase();
