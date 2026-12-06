@@ -23,7 +23,7 @@ let currentSearch = "";
 
 function coverUrl(path) {
   if (!path) return "/images/TTFBB-MUSIC.png";
-  if (/^(https?:\\/\\/|\\/)/i.test(path)) return path;
+  if (path.startsWith("/") || /^https?:\/\//i.test(path)) return path;
 
   const { data } = requireSupabase()
     .storage
