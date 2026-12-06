@@ -7,6 +7,7 @@ let currentUser = null;
 let selectedImage = null;
 let authMode = "login";
 let feedFilter = "all";
+let savedPostIds = new Set();
 let openedProfile = null;
 let activeChatUser = null;
 let messageChannel = null;
@@ -59,6 +60,14 @@ async function loadFeed() {
     return;
   }
   let postQuery = supabase.from("bulbie_posts").select("id,user_id,body,image_url,created_at");
+  if (feedFilter === "saved") {
+    if (!currentUser) { container.innerHTML = '<div class="card post-card empty-feed">Войди, чтобы сохранять публикации.</div>'; return; }
+    const { data: savedRows, error: savedError } = await supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id);
+    if (savedError) { toast(savedError.message); return; }
+    const savedIds=(savedRows||[]).map(x=>x.post_id);
+    if (!savedIds.length) { container.innerHTML = '<div class="card post-card empty-feed"><strong>Здесь пока пусто</strong><p>Нажимай на значок закладки под публикациями, чтобы сохранить их.</p></div>'; return; }
+    postQuery=postQuery.in("id",savedIds);
+  }
   if (feedFilter === "following") {
     if (!currentUser) { container.innerHTML = '<div class="card post-card empty-feed">Войди, чтобы видеть ленту подписок.</div>'; return; }
     const { data: follows, error: followError } = await supabase.from("bulbie_follows").select("following_id").eq("follower_id", currentUser.id);
@@ -79,11 +88,14 @@ async function loadFeed() {
   }
   const ids = posts.map(post => post.user_id);
   const postIds = posts.map(post => post.id);
-  const [{ data: profiles }, { data: likes }, { data: comments }] = await Promise.all([
+  const [{ data: profiles }, { data: likes }, { data: comments }, { data: saved }] = await Promise.all([
     supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").in("id", ids),
     supabase.from("bulbie_likes").select("post_id,user_id").in("post_id", postIds),
-    supabase.from("bulbie_comments").select("post_id").in("post_id", postIds)
+    supabase.from("bulbie_comments").select("post_id").in("post_id", postIds),
+    currentUser ? supabase.from("bulbie_saved_posts").select("post_id").eq("user_id",currentUser.id).in("post_id",postIds) : Promise.resolve({data:[]})
   ]);
+  savedPostIds=new Set((saved||[]).map(x=>x.post_id));
+  $("feedHeading").textContent=feedFilter==="saved"?"Сохранённое":"Лента";
   const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
   const likeMap = new Map(), commentMap = new Map();
   (likes || []).forEach(item => likeMap.set(item.post_id, (likeMap.get(item.post_id) || []).concat(item.user_id)));
@@ -104,7 +116,7 @@ async function loadFeed() {
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? `<img class="post-uploaded-image" src="${escapeHTML(post.image_url)}" alt="Изображение публикации" loading="lazy">` : ""}
       <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${commentMap.get(post.id) || 0} комментариев</span></div>
-      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментировать</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button></div>`;
+      <div class="post-actions"><button class="like-button ${liked ? "liked" : ""}" type="button">${icon("heart")} <span>Нравится</span></button><button class="comment-button" type="button">${icon("message-square")} <span>Комментировать</span></button><button class="share-button" type="button">${icon("share")} <span>Поделиться</span></button><button class="save-post-button ${savedPostIds.has(post.id)?"saved":""}" type="button" aria-label="${savedPostIds.has(post.id)?"Убрать из сохранённого":"Сохранить"}">${icon("bookmark")} <span>${savedPostIds.has(post.id)?"Сохранено":"Сохранить"}</span></button></div>`;
     container.append(card);
   });
 }
@@ -519,6 +531,12 @@ $("posts").addEventListener("click", async event => {
       : await supabase.from("bulbie_likes").insert({post_id:postId,user_id:currentUser.id});
     if (result.error) toast(result.error.message); else await loadFeed();
   }
+  if (event.target.closest(".save-post-button")) {
+    if (!currentUser) return openAuth();
+    const exists=savedPostIds.has(postId);
+    const result=exists ? await supabase.from("bulbie_saved_posts").delete().eq("post_id",postId).eq("user_id",currentUser.id) : await supabase.from("bulbie_saved_posts").insert({post_id:postId,user_id:currentUser.id});
+    if(result.error) toast(result.error.message); else { toast(exists?"Удалено из сохранённого":"Публикация сохранена"); await loadFeed(); }
+  }
   if (event.target.closest(".comment-button")) {
     if (!currentUser) return openAuth();
     const body = prompt("Твой комментарий:");
@@ -540,9 +558,11 @@ $("storyInfo").addEventListener("click", () => toast("Фото и видео д�
 $("storyViewerBackdrop").addEventListener("click", () => { $("storyViewer").hidden = true; });
 document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("storyViewer").hidden) $("storyViewer").hidden = true; });
 $("storyFileInput").addEventListener("change", async () => { const file=$("storyFileInput").files?.[0]; $("storyFileInput").value=""; if(file) await uploadStory(file); });
+$("savedPostsLink").addEventListener("click",event=>{event.preventDefault();feedFilter="saved";document.querySelectorAll(".feed-tab").forEach(x=>x.classList.remove("active"));$("feedHeading").textContent="Сохранённое";loadFeed();$("feed").scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".feed-tab").forEach(item => item.classList.toggle("active", item === tab));
   feedFilter = tab.dataset.filter;
+  $("feedHeading").textContent="Лента";
   loadFeed();
 }));
 let searchTimer;
