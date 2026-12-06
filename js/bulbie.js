@@ -5,6 +5,8 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&"
 let currentUser = null;
 let selectedImage = null;
 let authMode = "login";
+let feedFilter = "all";
+let openedProfile = null;
 let toastTimer;
 
 function toast(message) {
@@ -41,6 +43,7 @@ function setAuthMode(mode) {
 function updateAuthUI() {
   $("authTrigger").textContent = currentUser ? "Выйти" : "Войти";
   $("profileAvatar").textContent = currentUser ? (currentUser.email?.[0] || "U").toUpperCase() : "?";
+  $("profileAvatar").title = currentUser ? "Мой профиль" : "Войти";
   setComposerEnabled(!!currentUser);
 }
 async function loadFeed() {
@@ -49,7 +52,16 @@ async function loadFeed() {
     container.innerHTML = '<div class="card post-card">Supabase не настроен. Проверь файл js/config.js.</div>';
     return;
   }
-  const { data: posts, error } = await supabase.from("bulbie_posts").select("id,user_id,body,image_url,created_at").order("created_at", { ascending: false }).limit(40);
+  let postQuery = supabase.from("bulbie_posts").select("id,user_id,body,image_url,created_at");
+  if (feedFilter === "following") {
+    if (!currentUser) { container.innerHTML = '<div class="card post-card empty-feed">Войди, чтобы видеть ленту подписок.</div>'; return; }
+    const { data: follows, error: followError } = await supabase.from("bulbie_follows").select("following_id").eq("follower_id", currentUser.id);
+    if (followError) { toast(followError.message); return; }
+    const followedIds = (follows || []).map(item => item.following_id);
+    if (!followedIds.length) { container.innerHTML = '<div class="card post-card empty-feed"><strong>Пока нет подписок</strong><p>Найди людей через поиск и подпишись на них.</p></div>'; return; }
+    postQuery = postQuery.in("user_id", followedIds);
+  }
+  const { data: posts, error } = await postQuery.order("created_at", { ascending: false }).limit(40);
   if (error) {
     container.innerHTML = '<div class="card post-card">Не удалось загрузить ленту. Выполни миграцию supabase/bulbie.sql в Supabase SQL Editor.</div>';
     console.error("Bulbie feed:", error);
@@ -74,6 +86,7 @@ async function loadFeed() {
   posts.forEach(post => {
     const profile = profileMap.get(post.user_id) || {};
     const name = profile.display_name || "Пользователь";
+    const avatarMarkup = profile.avatar_url ? `<img src="${escapeHTML(profile.avatar_url)}" alt="" class="avatar-image">` : escapeHTML(name.slice(0,1).toUpperCase());
     const username = profile.username ? "@" + profile.username : "@bulbie-user";
     const postLikes = likeMap.get(post.id) || [];
     const liked = currentUser && postLikes.includes(currentUser.id);
@@ -81,7 +94,7 @@ async function loadFeed() {
     card.className = "post-card card";
     card.dataset.postId = post.id;
     card.innerHTML = `
-      <div class="post-head"><div class="avatar">${escapeHTML(name.slice(0,1).toUpperCase())}</div><div class="post-author"><strong>${escapeHTML(name)}</strong><span>${escapeHTML(username)} · ${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>${currentUser?.id === post.user_id ? '<button class="more-button delete-post" type="button" aria-label="Удалить публикацию">•••</button>' : ""}</div>
+      <div class="post-head"><button class="avatar post-profile-link" type="button" data-profile-id="${post.user_id}">${avatarMarkup}</button><div class="post-author"><button class="author-name post-profile-link" type="button" data-profile-id="${post.user_id}">${escapeHTML(name)}</button><strong>${escapeHTML(name)}</strong><span>${escapeHTML(username)} · ${new Date(post.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>${currentUser?.id === post.user_id ? '<button class="more-button delete-post" type="button" aria-label="Удалить публикацию">•••</button>' : ""}</div>
       ${post.body ? `<p class="post-copy">${escapeHTML(post.body).replace(/\n/g,"<br>")}</p>` : ""}
       ${post.image_url ? `<img class="post-uploaded-image" src="${escapeHTML(post.image_url)}" alt="Изображение публикации" loading="lazy">` : ""}
       <div class="post-stats"><span>♡ ${postLikes.length} отметок</span><span>${commentMap.get(post.id) || 0} комментариев</span></div>
@@ -89,6 +102,105 @@ async function loadFeed() {
     container.append(card);
   });
 }
+
+function closeProfile() { $("profileModal").hidden = true; openedProfile = null; }
+function avatarHTML(profile) {
+  return profile.avatar_url
+    ? '<img class="avatar-image" src="' + escapeHTML(profile.avatar_url) + '" alt="">'
+    : escapeHTML((profile.display_name || "?").slice(0,1).toUpperCase());
+}
+async function openProfile(userId) {
+  if (!supabase) return;
+  const { data: profile, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,bio,avatar_url").eq("id", userId).maybeSingle();
+  if (error || !profile) return toast(error?.message || "Профиль не найден.");
+  openedProfile = profile;
+  const own = currentUser?.id === userId;
+  const [{ count: postsCount }, { count: followersCount }, { count: followingCount }, { data: followRow }] = await Promise.all([
+    supabase.from("bulbie_posts").select("id", { count:"exact", head:true }).eq("user_id", userId),
+    supabase.from("bulbie_follows").select("follower_id", { count:"exact", head:true }).eq("following_id", userId),
+    supabase.from("bulbie_follows").select("following_id", { count:"exact", head:true }).eq("follower_id", userId),
+    currentUser && !own ? supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle() : Promise.resolve({data:null})
+  ]);
+  $("profileModalTitle").textContent = profile.display_name || "Пользователь";
+  $("profileModalUsername").textContent = "@" + (profile.username || "user");
+  $("profileModalBio").textContent = profile.bio || "Пока ничего не рассказал о себе.";
+  $("profileModalAvatar").innerHTML = avatarHTML(profile);
+  $("profilePostsCount").textContent = postsCount || 0;
+  $("profileFollowersCount").textContent = followersCount || 0;
+  $("profileFollowingCount").textContent = followingCount || 0;
+  $("profileEditForm").hidden = !own;
+  $("profileFollowButton").hidden = own || !currentUser;
+  $("profileFollowButton").textContent = followRow ? "Вы подписаны ✓" : "Подписаться";
+  $("profileDisplayName").value = profile.display_name || "";
+  $("profileUsername").value = profile.username || "";
+  $("profileBioInput").value = profile.bio || "";
+  $("profileEditMessage").textContent = "";
+  $("profileModal").hidden = false;
+}
+async function saveProfile(event) {
+  event.preventDefault();
+  if (!currentUser || !openedProfile || openedProfile.id !== currentUser.id) return;
+  const button = $("saveProfileButton");
+  button.disabled = true;
+  $("profileEditMessage").textContent = "Сохраняю…";
+  try {
+    let avatarUrl = openedProfile.avatar_url;
+    const file = $("profileAvatarInput").files?.[0];
+    if (file) {
+      if (!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size > 5*1024*1024) throw new Error("Выбери JPG, PNG, WebP или GIF до 5 МБ.");
+      const ext = file.type.split("/")[1].replace("jpeg","jpg");
+      const path = currentUser.id + "/avatar-" + crypto.randomUUID() + "." + ext;
+      const { error: uploadError } = await supabase.storage.from("bulbie-media").upload(path,file,{contentType:file.type,upsert:false});
+      if (uploadError) throw uploadError;
+      avatarUrl = supabase.storage.from("bulbie-media").getPublicUrl(path).data.publicUrl;
+    }
+    const update = {
+      display_name: $("profileDisplayName").value.trim(),
+      username: $("profileUsername").value.trim().toLowerCase(),
+      bio: $("profileBioInput").value.trim(),
+      avatar_url: avatarUrl,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await supabase.from("bulbie_profiles").update(update).eq("id",currentUser.id);
+    if (error) throw error;
+    $("profileAvatarInput").value = "";
+    toast("Профиль обновлён");
+    await openProfile(currentUser.id);
+    await loadFeed();
+  } catch (error) {
+    $("profileEditMessage").textContent = error.message || "Не удалось сохранить профиль.";
+  } finally { button.disabled = false; }
+}
+async function toggleProfileFollow() {
+  if (!currentUser) return openAuth();
+  if (!openedProfile || openedProfile.id === currentUser.id) return;
+  const button = $("profileFollowButton");
+  button.disabled = true;
+  try {
+    const { data: existing, error: findError } = await supabase.from("bulbie_follows").select("follower_id").eq("follower_id",currentUser.id).eq("following_id",openedProfile.id).maybeSingle();
+    if (findError) throw findError;
+    const result = existing
+      ? await supabase.from("bulbie_follows").delete().eq("follower_id",currentUser.id).eq("following_id",openedProfile.id)
+      : await supabase.from("bulbie_follows").insert({follower_id:currentUser.id,following_id:openedProfile.id});
+    if (result.error) throw result.error;
+    await openProfile(openedProfile.id);
+    if (feedFilter === "following") await loadFeed();
+  } catch (error) { toast(error.message || "Не удалось изменить подписку."); }
+  finally { button.disabled = false; }
+}
+async function searchProfiles(query) {
+  const results = $("searchResults");
+  const { data, error } = await supabase.from("bulbie_profiles").select("id,username,display_name,avatar_url").or("username.ilike.%"+query.replace(/[%_,]/g,"")+"%,display_name.ilike.%"+query.replace(/[%_,]/g,"")+"%").limit(8);
+  if (error) { results.hidden = true; return; }
+  results.innerHTML = data?.length ? data.map(profile => '<button class="search-result" type="button" data-search-profile="'+profile.id+'"><span class="avatar">'+avatarHTML(profile)+'</span><span><strong>'+escapeHTML(profile.display_name)+'</strong><small>@'+escapeHTML(profile.username)+'</small></span></button>').join("") : '<p class="search-empty">Ничего не найдено</p>';
+  results.hidden = false;
+  results.querySelectorAll("[data-search-profile]").forEach(button => button.addEventListener("click", () => {
+    $("searchResults").hidden = true;
+    $("globalSearch").value = "";
+    openProfile(button.dataset.searchProfile);
+  }));
+}
+
 async function refreshSession() {
   if (!supabase) { updateAuthUI(); return; }
   const { data, error } = await supabase.auth.getSession();
@@ -114,7 +226,15 @@ $("authTrigger").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   if (error) toast(error.message); else toast("Ты вышел из Bulbie");
 });
-$("profileAvatar").addEventListener("click", () => currentUser ? toast(currentUser.email || "Аккаунт Bulbie") : openAuth());
+$("profileAvatar").addEventListener("click", () => currentUser ? openProfile(currentUser.id) : openAuth());
+document.querySelectorAll("[data-close-profile]").forEach(el => el.addEventListener("click", closeProfile));
+$("posts").addEventListener("click", event => {
+  const target = event.target.closest("[data-profile-id]");
+  if (target) openProfile(target.dataset.profileId);
+});
+$("profileEditForm").addEventListener("submit", saveProfile);
+$("profileFollowButton").addEventListener("click", toggleProfileFollow);
+
 document.querySelectorAll("[data-close-auth]").forEach(el => el.addEventListener("click", closeAuth));
 document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
 $("authForm").addEventListener("submit", async event => {
@@ -228,10 +348,20 @@ $("addStory").addEventListener("click", () => toast("Истории — след
 $("storyInfo").addEventListener("click", () => toast("Истории добавим после запуска профилей."));
 document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll(".feed-tab").forEach(item => item.classList.toggle("active", item === tab));
-  if (tab.dataset.filter === "following") toast("Лента подписок появится после следующего обновления.");
-  else loadFeed();
+  feedFilter = tab.dataset.filter;
+  loadFeed();
 }));
-$("globalSearch").addEventListener("keydown", event => { if (event.key === "Enter" && event.target.value.trim()) toast("Поиск пользователей — следующий этап."); });
+let searchTimer;
+$("globalSearch").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  const query = $("globalSearch").value.trim();
+  if (query.length < 2) { $("searchResults").hidden = true; return; }
+  searchTimer = setTimeout(() => searchProfiles(query), 260);
+});
+$("globalSearch").addEventListener("keydown", event => { if (event.key === "Escape") $("searchResults").hidden = true; });
+document.addEventListener("click", event => {
+  if (!event.target.closest(".top-search") && !event.target.closest("#searchResults")) $("searchResults").hidden = true;
+});
 if (supabase) supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthUI();
