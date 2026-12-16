@@ -60,3 +60,20 @@ Send a text message or a photo with a caption to the bot (private-chat mode), or
 - The Edge Function checks Telegram's webhook secret header and allow-lists either the configured owner ID or channel ID.
 - The public site can only read rows where \`is_published = true\`; browser clients cannot insert, update, or delete posts.
 - Current implementation imports text and photos/photo captions. It does not import Telegram video, documents, polls, or album grouping as a single post.
+
+
+## 6. Enable the website author panel
+
+The author panel is available at `/blog-admin.html`. It uses Supabase Auth email/password and Row Level Security; the browser never receives the service-role key.
+
+1. In Supabase Dashboard open **Authentication → Users → Add user** and create the blog owner's account. Confirm the email if your Auth settings require it.
+2. Copy that user's UUID from the Users list.
+3. Open SQL Editor and run `supabase/ttfbb-blog-owner.sql`.
+4. In that SQL file, replace `REPLACE_WITH_AUTH_USER_UUID` with the UUID and run the commented UPDATE statement to assign earlier Telegram posts to this account.
+5. In **Edge Functions → Secrets**, add `BLOG_OWNER_USER_ID` with the same UUID.
+6. Redeploy the `telegram-blog` Edge Function so future Telegram posts are assigned to the owner.
+7. Open `/blog-admin.html` and sign in with the account you created.
+
+Each authenticated user can only create, edit, and delete posts whose `owner_id` matches their own Auth UUID. Public readers can still see published posts. The editor supports long text and multiple images (JPEG, PNG, WEBP, GIF up to 20 MB each).
+
+Telegram albums containing multiple photos are combined into one blog entry. Telegram itself limits the length of a single text message; for longer articles, use the website editor.
