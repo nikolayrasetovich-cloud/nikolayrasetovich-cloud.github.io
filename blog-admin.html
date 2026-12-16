@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>Управление блогом — TTFBB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/blog-admin.css">
+</head>
+<body>
+  <header class="admin-topbar">
+    <a class="admin-brand" href="/blog.html"><span class="brand-mark">TT</span><span>TTFBB <small>JOURNAL</small></span></a>
+    <div class="top-actions"><a href="/blog.html">Открыть блог ↗</a><button id="signOut" class="quiet-button" hidden>Выйти</button></div>
+  </header>
+  <main class="admin-wrap">
+    <section id="loginPanel" class="login-panel">
+      <div class="login-aside"><span class="overline">TTFBB / PRIVATE SPACE</span><h1>Твоя история.<br><em>Твои правила.</em></h1><p>Управляй публикациями, добавляй фотографии и редактируй большие тексты в одном месте.</p><div class="login-decoration">JOURNAL<span>01</span></div></div>
+      <form id="loginForm" class="login-form">
+        <span class="overline">ПАНЕЛЬ АВТОРА</span><h2>Вход в аккаунт</h2><p>Используй аккаунт автора, созданный в Supabase.</p>
+        <label>Email<input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+        <label>Пароль<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Твой пароль"></label>
+        <button class="primary-button" type="submit">Войти в редактор <span>→</span></button>
+        <p id="loginMessage" class="form-message" role="status"></p>
+      </form>
+    </section>
+    <section id="editorPanel" hidden>
+      <div class="dashboard-heading"><div><span class="overline">AUTHOR WORKSPACE</span><h1>Мои публикации</h1><p>Создавай, обновляй и публикуй материалы блога.</p></div><button id="newPost" class="primary-button">＋ Новая запись</button></div>
+      <div class="dashboard-grid">
+        <aside class="post-list-panel"><div class="panel-heading"><h2>Записи</h2><span id="postTotal">0</span></div><div id="postList" class="post-list"><p class="muted">Загрузка…</p></div></aside>
+        <section class="editor-panel">
+          <div class="editor-heading"><div><span class="overline">EDITOR / LONG-FORM</span><h2 id="editorTitle">Новая публикация</h2></div><span id="saveState" class="save-state">Черновик</span></div>
+          <form id="postForm">
+            <input id="postId" type="hidden">
+            <label class="field-label">Заголовок<input id="postTitle" maxlength="180" required placeholder="Название публикации"></label>
+            <label class="field-label">Текст публикации<textarea id="postBody" rows="16" placeholder="Пиши сколько нужно — длинные тексты поддерживаются."></textarea></label>
+            <div class="media-heading"><div><strong>Фотографии</strong><p>Можно выбрать сразу несколько изображений.</p></div><label class="upload-button">＋ Добавить фото<input id="postImages" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>
+            <div id="imagePreview" class="image-preview"></div>
+            <label class="publish-toggle"><input id="postPublished" type="checkbox" checked><span><b>Опубликовать</b><small>Если выключено, запись будет видна только в редакторе.</small></span></label>
+            <div class="editor-actions"><button type="submit" class="primary-button">Сохранить публикацию <span>→</span></button><button type="button" id="deletePost" class="danger-button" hidden>Удалить</button></div>
+            <p id="editorMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/blog-admin.js"></script>
+</body>
+</html>
