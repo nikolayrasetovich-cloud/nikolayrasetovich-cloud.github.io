@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
       if (!downloadResponse.ok) throw new Error("Telegram media download failed");
       const bytes = new Uint8Array(await downloadResponse.arrayBuffer());
       if (textDocument) {
-        text = new TextDecoder("utf-8").decode(bytes).replace(/^\\uFEFF/, "").trim();
+        text = new TextDecoder("utf-8").decode(bytes).replace(String.fromCharCode(0xfeff), "").trim();
       } else {
         const contentType = downloadResponse.headers.get("content-type") || "application/octet-stream";
         const ext = (fileInfo.result.file_path.split(".").pop() || "jpg").replace(/[^a-z0-9]/gi,"").toLowerCase();
