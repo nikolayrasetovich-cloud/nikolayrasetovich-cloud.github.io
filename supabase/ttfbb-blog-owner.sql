@@ -4,6 +4,10 @@
 alter table public.ttfbb_blog_posts
   add column if not exists owner_id uuid references auth.users(id) on delete set null;
 
+-- Manual editor-created posts do not have Telegram identifiers.
+alter table public.ttfbb_blog_posts alter column telegram_chat_id drop not null;
+alter table public.ttfbb_blog_posts alter column telegram_message_id drop not null;
+
 -- Existing imported posts can be assigned to the owner once their Auth account exists:
 -- update public.ttfbb_blog_posts
 -- set owner_id = 'REPLACE_WITH_AUTH_USER_UUID'
