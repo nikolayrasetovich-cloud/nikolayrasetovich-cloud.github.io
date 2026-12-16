@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const text = rawText.trim();
   const photos = Array.isArray(message.photo) ? message.photo : [];
   const imageDocument = message.document && (message.document.mime_type || "").startsWith("image/") ? message.document : null;
-  const textDocument = message.document && ((message.document.mime_type || "").startsWith("text/") || /\\.(txt|md)$/i.test(message.document.file_name || "")) ? message.document : null;
+  const textDocument = message.document && ((message.document.mime_type || "").startsWith("text/") || /\.(txt|md)$/i.test(message.document.file_name || "")) ? message.document : null;
   const file = photos.length ? photos[photos.length - 1] : imageDocument;
   if (!text && !file && !textDocument) return json({ ok: true, skipped: "empty message" });
 
