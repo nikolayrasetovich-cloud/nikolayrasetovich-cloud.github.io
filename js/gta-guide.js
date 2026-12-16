@@ -52,6 +52,8 @@
   $$('input[type="checkbox"][data-key]').forEach(input=>{input.checked=checked(input.dataset.key);input.addEventListener("change",()=>setFlag(input.dataset.key,input.checked));});
   function renderCollection(){
     const info=meta[activeCollection], total=totals[activeCollection], arr=data.items[activeCollection]||[];
+    const mapLink=$("#openMapLink");
+    if(mapLink) mapLink.href = (activeCollection==="letters" || activeCollection==="spaceship") ? "https://maps.tildrix.dev/ru/gta-5" : "https://maps.tildrix.dev/ru/gta-online";
     $("#collectionMode").textContent=info.mode; $("#collectionTitle").textContent=info.title; $("#collectionDescription").textContent=info.description;
     const count=countItems(activeCollection), pct=Math.round(count/total*100);
     $("#collectionCount").textContent=count+" / "+total; $("#collectionBar").style.width=pct+"%";
