@@ -1,2 +1,5 @@
 [functions.bulbie-push]
 verify_jwt = false
+
+[functions.telegram-blog]
+verify_jwt = false
