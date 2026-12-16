@@ -79,3 +79,35 @@
 @media(max-width:700px){.marker-detail{gap:10px}.marker-detail-content{flex-basis:calc(100% - 35px)}.marker-detail button{margin-left:28px}.marker-location-copy p{font-size:10px}}
 
 .art-snowmen{background:radial-gradient(circle at 50% 30%,rgba(190,230,255,.26),transparent 48%),linear-gradient(135deg,#243d50,#111c2a)}
+
+/* Expanded Franklin side-mission checklist */
+.strangers-explainer{margin:12px 0 16px;max-width:100%;font-size:11px;line-height:1.75}
+.stranger-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.stranger-group{padding:14px;border:1px solid var(--gta-line);border-radius:10px;background:rgba(5,10,5,.25)}
+.stranger-group header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--gta-line)}
+.stranger-group header b{font-size:12px;color:#eef3e8}.stranger-group header small{font-size:9px;color:var(--gta-green);text-align:right}
+.stranger-group .gta-check{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.035);font-size:10px}
+.stranger-group .gta-check:last-child{border-bottom:0}
+.stranger-group .gta-check>span:last-child{display:flex;flex-direction:column;gap:4px}
+.stranger-group .gta-check b{font-size:10px;color:#eaf1e4}
+.stranger-group .gta-check small{font-size:9px;line-height:1.55;color:var(--gta-muted)}
+.stranger-group em{font-style:normal;color:#e5c27a}
+.stranger-summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 15px;margin-top:13px;border:1px solid rgba(184,243,74,.2);border-radius:9px;background:rgba(184,243,74,.055)}
+.stranger-summary strong{font-size:18px;color:var(--gta-green)}.stranger-summary span{font-size:9px;color:var(--gta-muted);margin-right:15px}
+.detailed-misc-grid .gta-check{align-items:flex-start}.detailed-misc-grid .gta-check>span:last-child{display:flex;flex-direction:column;gap:4px}
+.detailed-misc-grid .gta-check small{font-size:9px;line-height:1.55;color:var(--gta-muted);text-decoration:none}
+.detailed-misc-grid .gta-check input:checked~span:last-child small{text-decoration:none;color:#899581}
+.own-map-panel{margin:22px 0 28px;padding:17px;border:1px solid var(--gta-line);border-radius:14px;background:rgba(15,22,17,.92)}
+.own-map-heading{display:flex;justify-content:space-between;gap:15px;align-items:flex-end;margin-bottom:13px}
+.own-map-heading h3{font-size:21px;margin:5px 0}.own-map-heading p{font-size:10px;color:var(--gta-muted);line-height:1.6}
+.own-map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:9px;color:#aab5a5}.own-map-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend-dot{width:8px;height:8px;border-radius:50%;background:#ffcf70;box-shadow:0 0 8px #ffcf70}.legend-dot.done{background:var(--gta-green);box-shadow:0 0 8px var(--gta-green)}
+.own-map{position:relative;overflow:hidden;aspect-ratio:1000/620;border:1px solid rgba(180,205,160,.2);border-radius:11px;background:#132d35;isolation:isolate}
+.own-map-art{position:absolute;inset:0;width:100%;height:100%}.own-map-pins{position:absolute;inset:0}
+.own-map-pin{position:absolute;transform:translate(-50%,50%);width:23px;height:23px;border:1px solid #e6b45e;border-radius:50% 50% 50% 4px;rotate:-45deg;background:#a66b2b;color:#fff;font-size:8px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px #0009;display:grid;place-items:center;padding:0;line-height:1}
+.own-map-pin.done{background:#83b73d;border-color:#d6ff9a;color:#10170b}.own-map-pin.active{outline:3px solid #fff;outline-offset:3px;z-index:5;scale:1.25}
+.own-map-compass{position:absolute;right:14px;top:13px;display:grid;place-items:center;gap:3px;color:#e8f0dc;font-size:10px;font-weight:900;text-shadow:0 1px 5px #000}.own-map-compass i{color:var(--gta-green);font-size:18px}
+.own-map-scale{position:absolute;left:13px;bottom:12px;padding:6px 9px;border:1px solid #ffffff30;border-radius:5px;background:#09110dcc;color:#c7d4be;font-size:8px;letter-spacing:1.5px}
+.own-map-empty{position:absolute;inset:0;display:grid;place-items:center;padding:25px;text-align:center;color:#e1ead9;font-size:12px;background:#101b1a99}
+.own-map-note{margin-top:9px;color:var(--gta-muted);font-size:9px;line-height:1.6}
+@media(max-width:700px){.stranger-groups{grid-template-columns:1fr}.own-map-panel{padding:10px}.own-map-heading{align-items:flex-start;flex-direction:column}.own-map{min-height:290px;aspect-ratio:4/5}.own-map-pin{width:20px;height:20px;font-size:7px}.stranger-summary{gap:7px}.stranger-summary span{margin-right:5px}}
