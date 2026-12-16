@@ -42,9 +42,7 @@
     const collectDone = Object.keys(totals).reduce((n,k)=>n+countItems(k),0);
     const totalCollect = Object.values(totals).reduce((a,b)=>a+b,0);
     const onlineDone = onlineKeys.filter(checked).length;
-    const total = storyKeys.length + totalCollect + onlineKeys.length;
-    const done = storyDone + collectDone + onlineDone;
-    const percent = Math.round(done/total*100);
+    const percent = Math.round(((storyDone/storyKeys.length)+(collectDone/totalCollect)+(onlineDone/onlineKeys.length))/3*100);
     $("#overallPercent").textContent=percent+"%"; $("#ringPercent").textContent=percent+"%"; $("#overallRing").style.setProperty("--progress",percent+"%");
     $("#storyDone").textContent=storyDone+"/"+storyKeys.length; $("#collectDone").textContent=collectDone+"/"+totalCollect; $("#onlineDone").textContent=onlineDone+"/"+onlineKeys.length;
     const sp = Math.round(storyDone/storyKeys.length*100); $("#storyPercent").textContent=sp+"%"; $("#storyBar").style.width=sp+"%"; $("#storyCount").textContent=storyDone+" из "+storyKeys.length+" пунктов отмечено";
