@@ -1,8 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = { "Content-Type": "application/json" };
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, error: "POST only" }, 405);
@@ -16,6 +15,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+  const ownerUserId = Deno.env.get("BLOG_OWNER_USER_ID") || "";
   if (!supabaseUrl || !serviceKey || !botToken) {
     console.error("Missing required Edge Function secrets");
     return json({ ok: false, error: "Server is not configured" }, 500);
@@ -39,9 +39,8 @@ Deno.serve(async (req) => {
   const rawText = message.text || message.caption || "";
   const text = rawText.trim();
   const photos = Array.isArray(message.photo) ? message.photo : [];
-  const video = message.video || null;
-  const document = message.document && (message.document.mime_type || "").startsWith("image/") ? message.document : null;
-  const file = photos.length ? photos[photos.length - 1] : (video || document);
+  const imageDocument = message.document && (message.document.mime_type || "").startsWith("image/") ? message.document : null;
+  const file = photos.length ? photos[photos.length - 1] : imageDocument;
   if (!text && !file) return json({ ok: true, skipped: "empty message" });
 
   let mediaUrl: string | null = null;
@@ -53,9 +52,13 @@ Deno.serve(async (req) => {
       const downloadResponse = await fetch("https://api.telegram.org/file/bot" + botToken + "/" + fileInfo.result.file_path);
       if (!downloadResponse.ok) throw new Error("Telegram media download failed");
       const bytes = new Uint8Array(await downloadResponse.arrayBuffer());
-      const contentType = downloadResponse.headers.get("content-type") || "application/octet-stream";
-      const ext = (fileInfo.result.file_path.split(".").pop() || "bin").replace(/[^a-z0-9]/gi,"").toLowerCase();
-      const objectPath = "telegram/" + chatId.replace(/[^0-9-]/g,"") + "/" + message.message_id + "." + ext;
+      if (bytes.byteLength > 20 * 1024 * 1024) throw new Error("Image exceeds the 20 MB blog upload limit");
+      const contentType = downloadResponse.headers.get("content-type") || "image/jpeg";
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(contentType)) {
+        throw new Error("Unsupported image format");
+      }
+      const ext = (fileInfo.result.file_path.split(".").pop() || "jpg").replace(/[^a-z0-9]/gi, "").toLowerCase();
+      const objectPath = "telegram/" + chatId.replace(/[^0-9-]/g, "") + "/" + message.message_id + "-" + crypto.randomUUID() + "." + ext;
       const uploadResponse = await fetch(supabaseUrl + "/storage/v1/object/ttfbb-blog-media/" + objectPath, {
         method: "POST",
         headers: {
@@ -72,36 +75,59 @@ Deno.serve(async (req) => {
       }
       mediaUrl = supabaseUrl + "/storage/v1/object/public/ttfbb-blog-media/" + objectPath;
     } catch (error) {
-      console.error("Telegram media processing error:", error);
-      return json({ ok: false, error: "Could not import Telegram media" }, 502);
+      console.error("Telegram image processing error:", error);
+      return json({ ok: false, error: "Could not import Telegram image" }, 502);
     }
   }
 
+  const messageDate = message.date ? new Date(message.date * 1000).toISOString() : new Date().toISOString();
   const lines = text.split("\n").map((line: string) => line.trim()).filter(Boolean);
   const firstLine = lines[0] || "";
-  const title = (firstLine.length > 90 ? firstLine.slice(0,87) + "…" : firstLine) || "Новая публикация";
-  const body = text || (mediaUrl ? "Фотография из Telegram." : "");
-  const excerpt = body.replace(/\s+/g," ").slice(0,220);
-  const messageDate = message.date ? new Date(message.date * 1000).toISOString() : new Date().toISOString();
+  const proposedTitle = (firstLine.length > 90 ? firstLine.slice(0, 87) + "…" : firstLine) || "Новая публикация";
+  const mediaGroupId = message.media_group_id || null;
+
+  // Telegram sends each album photo as a separate update. Fold them into one blog post.
+  let existing: any = null;
+  if (mediaGroupId) {
+    const { data } = await supabase.from("ttfbb_blog_posts")
+      .select("id,title,body,excerpt,cover_url,media_urls,published_at")
+      .eq("telegram_chat_id", chatId).eq("telegram_media_group_id", mediaGroupId).limit(1).maybeSingle();
+    existing = data;
+  }
+
+  const previousMedia: string[] = Array.isArray(existing?.media_urls) ? existing.media_urls : [];
+  const mediaUrls = mediaUrl && !previousMedia.includes(mediaUrl) ? [...previousMedia, mediaUrl] : previousMedia;
+  const body = text || existing?.body || (mediaUrls.length ? "Фотографии из Telegram." : "");
+  const title = text ? proposedTitle : (existing?.title || proposedTitle);
   const payload = {
-    title, body, excerpt,
-    cover_url: mediaUrl,
-    media_urls: mediaUrl ? [mediaUrl] : [],
+    title,
+    body,
+    excerpt: body.replace(/\s+/g, " ").slice(0, 220),
+    cover_url: existing?.cover_url || mediaUrl || null,
+    media_urls: mediaUrls,
+    owner_id: ownerUserId || null,
     telegram_chat_id: chatId,
-    telegram_message_id: message.message_id,
-    telegram_media_group_id: message.media_group_id || null,
+    telegram_message_id: existing?.id ? undefined : message.message_id,
+    telegram_media_group_id: mediaGroupId,
     telegram_author: message.from?.username || message.sender_chat?.title || "",
     telegram_message_date: messageDate,
-    published_at: messageDate,
+    published_at: existing?.published_at || messageDate,
     is_published: true,
     updated_at: new Date().toISOString()
   };
 
-  const { error } = await supabase.from("ttfbb_blog_posts")
-    .upsert(payload, { onConflict: "telegram_chat_id,telegram_message_id" });
-  if (error) {
-    console.error("Blog insert failed:", error);
+  let write;
+  if (existing?.id) {
+    delete payload.telegram_message_id;
+    write = await supabase.from("ttfbb_blog_posts").update(payload).eq("id", existing.id);
+  } else {
+    write = await supabase.from("ttfbb_blog_posts").upsert(payload, {
+      onConflict: "telegram_chat_id,telegram_message_id"
+    });
+  }
+  if (write.error) {
+    console.error("Blog insert/update failed:", write.error);
     return json({ ok: false, error: "Database write failed" }, 500);
   }
-  return json({ ok: true });
+  return json({ ok: true, album: Boolean(mediaGroupId), images: mediaUrls.length });
 });
