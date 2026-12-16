@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const STORE = "ttfbb_gta_guide_v1";
-  const totals = { letters:50, spaceship:50, cards:54, figures:100, jammers:50, ld:100, props:10, media:9 };
+  const totals = { letters:50, spaceship:50, cards:54, figures:100, jammers:50, ld:100, props:10, media:9, snowmen:25 };
   const meta = {
     letters:{title:"50 обрывков письма",mode:"STORY MODE",description:"Собери все 50 обрывков, чтобы открыть финальную цепочку задания «Звезда Вайнвуда».",singular:"Обрывок письма"},
     spaceship:{title:"50 частей космического корабля",mode:"STORY MODE",description:"Собери все 50 частей и заверши цепочку Омеги. Искать можно любым героем.",singular:"Часть корабля"},
@@ -10,7 +10,8 @@
     jammers:{title:"50 глушителей сигнала",mode:"GTA ONLINE",description:"Найди и уничтожь все Signal Jammers.",singular:"Глушитель"},
     ld:{title:"100 предметов LD Organics",mode:"GTA ONLINE",description:"Собери все 100 спрятанных предметов коллекции LD Organics.",singular:"Предмет LD Organics"},
     props:{title:"10 предметов реквизита",mode:"GTA ONLINE",description:"Найди весь реквизит Соломона: фиксированные места и транспорт.",singular:"Предмет реквизита"},
-    media:{title:"9 медианосителей",mode:"GTA ONLINE",description:"Найди все медианосители для Media Player.",singular:"Медианоситель"}
+    media:{title:"9 медианосителей",mode:"GTA ONLINE",description:"Найди все медианосители для Media Player.",singular:"Медианоситель"},
+    snowmen:{title:"25 снеговиков",mode:"GTA ONLINE / SEASONAL",description:"Сезонная коллекция: снеговики появляются только во время праздничного события.",singular:"Снеговик"}
   };
   const locations = {
     letters: [
@@ -126,11 +127,12 @@
     jammers:"https://gtadb.net/gta-online-map/interactive/",
     ld:"https://gtadb.net/gta-online-map/interactive/",
     props:"https://gtadb.net/gta-online-map/interactive/",
-    media:"https://gtadb.net/gta-online-map/interactive/"
+    media:"https://gtadb.net/gta-online-map/interactive/",
+    snowmen:"https://gtadb.net/gta-online-map/interactive/"
   };
   const mapNames = {
     cards:"Playing Cards",figures:"Action Figures",jammers:"Signal Jammers",
-    ld:"LD Organics",props:"Movie Props",media:"Media Sticks"
+    ld:"LD Organics",props:"Movie Props",media:"Media Sticks",snowmen:"Snowmen"
   };
   let data = {};
   let activeCollection = "letters";
@@ -147,7 +149,7 @@
   const onlineKeys = ["online-playing-cards","online-figures","online-jammers","online-ld","online-props","online-media","online-treasure","online-slashers","online-shipwreck","online-stunts","online-career","online-awards"];
   const countItems = key => (data.items[key] || []).filter(Boolean).length;
   function syncCollectionFlags(){
-    const links = {letters:"misc-letters",spaceship:"misc-spaceship",cards:"online-playing-cards",figures:"online-figures",jammers:"online-jammers",ld:"online-ld",props:"online-props",media:"online-media"};
+    const links = {letters:"misc-letters",spaceship:"misc-spaceship",cards:"online-playing-cards",figures:"online-figures",jammers:"online-jammers",ld:"online-ld",props:"online-props",media:"online-media",snowmen:"online-snowmen"};
     let changed=false;
     for(const [collection,key] of Object.entries(links)){
       const complete=countItems(collection)===totals[collection];
