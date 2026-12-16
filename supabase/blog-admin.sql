@@ -23,6 +23,8 @@ insert into public.ttfbb_blog_settings(singleton,owner_user_id)
 values (true,'OWNER_AUTH_USER_UUID')
 on conflict (singleton) do update set owner_user_id=excluded.owner_user_id,updated_at=now();
 
+grant insert, update, delete on public.ttfbb_blog_posts to authenticated;
+
 drop policy if exists "TTFBB owner can read all blog posts" on public.ttfbb_blog_posts;
 create policy "TTFBB owner can read all blog posts" on public.ttfbb_blog_posts for select to authenticated using (public.is_ttfbb_blog_owner());
 drop policy if exists "TTFBB owner can create blog posts" on public.ttfbb_blog_posts;
