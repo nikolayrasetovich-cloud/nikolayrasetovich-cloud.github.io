@@ -250,7 +250,7 @@
   $("#markerSearch").addEventListener("input",renderCollection);
   const exportButton=$("#exportProgress"), importInput=$("#importProgressFile");
   if(exportButton) exportButton.addEventListener("click",()=>{
-    const payload={version:1,exportedAt:new Date().toISOString(),flags:data.flags,items:data.items};
+    const payload={version:1,exportedAt:new Date().toISOString(),flags:data.flags,items:data.items,strangers:sfDone};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="ttfbb-gta-progress.json";a.click();URL.revokeObjectURL(url);
@@ -267,14 +267,16 @@
         if(Array.isArray(arr))next.items[key]=Array.from({length:total},(_,i)=>arr[i]===true);
       }
       data=next;save();
+      sfDone={};if(parsed.strangers&&typeof parsed.strangers==="object")for(const [key,value] of Object.entries(parsed.strangers))if(typeof value==="boolean")sfDone[key]=value;
+      localStorage.setItem(sfStoreKey,JSON.stringify(sfDone));sfInputs.forEach(input=>input.checked=!!sfDone[input.dataset.sf]);
       $('input[type="checkbox"][data-key]').forEach(input=>input.checked=checked(input.dataset.key));
-      selectedMarker=null;updateStats();renderCollection();
+      updateStrangerProgress();selectedMarker=null;updateStats();renderCollection();
       alert("Прогресс успешно импортирован.");
     }catch(_){alert("Не удалось импортировать файл. Выбери резервную копию GTA-гайда TTFBB.");}
     importInput.value="";
   });
   $("#markAll").addEventListener("click",()=>{data.items[activeCollection]=Array(totals[activeCollection]).fill(true);save();updateStats();renderCollection();});
   $("#clearCollection").addEventListener("click",()=>{if(!confirm("Сбросить отметки только для этого набора?"))return;data.items[activeCollection]=[];save();updateStats();renderCollection();});
-  $("#resetProgress").addEventListener("click",()=>{if(!confirm("Сбросить весь прогресс GTA V и GTA Online на этом устройстве?"))return;data={flags:{},items:{}};save();$$('input[type="checkbox"][data-key]').forEach(i=>i.checked=false);selectedMarker=null;updateStats();renderCollection();});
+  $("#resetProgress").addEventListener("click",()=>{if(!confirm("Сбросить весь прогресс GTA V и GTA Online на этом устройстве?"))return;data={flags:{},items:{}};save();sfDone={};localStorage.removeItem(sfStoreKey);sfInputs.forEach(i=>i.checked=false);$("#strangerDone").textContent="0 / 24";$("#strangerCounted").textContent="0 / 20";$('input[type="checkbox"][data-key]').forEach(i=>i.checked=false);selectedMarker=null;updateStats();renderCollection();});
   updateStats();renderCollection();
 })();
