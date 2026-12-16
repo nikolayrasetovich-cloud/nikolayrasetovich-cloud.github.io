@@ -18,16 +18,19 @@ function dateLabel(value) {
   if (!value) return "";
   return new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value));
 }
-function excerpt(text = "", max = 170) {
+function excerpt(text = "", max = 190) {
   const clean = String(text).replace(/\s+/g," ").trim();
   return clean.length > max ? clean.slice(0,max).trimEnd() + "…" : clean;
 }
 function showState(title, message = "") {
   grid.innerHTML = '<div class="blog-state"><p>' + escapeHTML(title) + '</p><small>' + escapeHTML(message) + '</small></div>';
 }
-function postUrl(post) {
-  return "/blog.html?id=" + encodeURIComponent(post.id);
+function mediaOf(post) {
+  const urls = Array.isArray(post.media_urls) ? post.media_urls.filter(Boolean) : [];
+  if (post.cover_url && !urls.includes(post.cover_url)) urls.unshift(post.cover_url);
+  return urls;
 }
+function postUrl(post) { return "/blog.html?id=" + encodeURIComponent(post.id); }
 function openPost(post) {
   history.pushState({}, "", postUrl(post));
   renderArticle(post);
@@ -37,13 +40,13 @@ function renderArticle(post) {
   grid.hidden = true;
   pagination.hidden = true;
   article.hidden = false;
-  const images = Array.isArray(post.media_urls) ? post.media_urls : [];
+  const images = mediaOf(post);
   const cover = post.cover_url || images[0] || "";
-  const gallery = images.filter(url => url && url !== cover).map(url => '<img loading="lazy" src="' + escapeHTML(url) + '" alt="">').join("");
+  const gallery = images.filter(url => url !== cover).map(url => '<img loading="lazy" src="' + escapeHTML(url) + '" alt="Фотография публикации">').join("");
   article.innerHTML =
-    (cover ? '<img class="blog-article-cover" src="' + escapeHTML(cover) + '" alt="">' : "") +
+    (cover ? '<img class="blog-article-cover" src="' + escapeHTML(cover) + '" alt="Обложка публикации">' : "") +
     '<div class="blog-article-body"><a class="blog-back" href="/blog.html">← ВСЕ ПУБЛИКАЦИИ</a>' +
-    '<div class="blog-kicker">TTFBB JOURNAL · TELEGRAM</div><h1>' + escapeHTML(post.title || "Без заголовка") + '</h1>' +
+    '<div class="blog-kicker">TTFBB JOURNAL</div><h1>' + escapeHTML(post.title || "Без заголовка") + '</h1>' +
     '<div class="blog-date">' + escapeHTML(dateLabel(post.published_at)) + '</div>' +
     '<div class="blog-article-text">' + escapeHTML(post.body || "") + '</div>' +
     (gallery ? '<div class="blog-article-gallery">' + gallery + '</div>' : "") +
@@ -57,7 +60,6 @@ function renderArticle(post) {
 }
 function renderList() {
   article.hidden = true;
-  featured.hidden = false;
   grid.hidden = false;
   pagination.hidden = false;
   const filtered = posts.filter(post => {
@@ -67,9 +69,10 @@ function renderList() {
   postCount.textContent = String(posts.length);
   const first = filtered[0];
   if (first && !query && page === 1) {
-    const image = first.cover_url || (Array.isArray(first.media_urls) ? first.media_urls[0] : "") || "";
-    featured.innerHTML = '<div class="blog-featured-image" style="' + (image ? 'background-image:url(&quot;' + escapeHTML(image) + '&quot;)' : '') + '"></div>' +
+    const image = mediaOf(first)[0] || "";
+    featured.innerHTML = '<div class="blog-featured-image">' + (image ? '<img src="' + escapeHTML(image) + '" alt="">' : "") + '</div>' +
       '<div class="blog-featured-copy"><span class="blog-kicker">СВЕЖАЯ ПУБЛИКАЦИЯ</span><h2>' + escapeHTML(first.title || "Без заголовка") + '</h2><p>' + escapeHTML(excerpt(first.excerpt || first.body || "")) + '</p><span class="blog-date">' + escapeHTML(dateLabel(first.published_at)) + ' · ОТКРЫТЬ ЗАПИСЬ ↗</span></div>';
+    featured.hidden = false;
     featured.onclick = () => openPost(first);
   } else {
     featured.hidden = true;
@@ -77,12 +80,12 @@ function renderList() {
   }
   const visible = filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
   if (!visible.length) {
-    showState(posts.length ? "Ничего не найдено" : "Пока нет публикаций", posts.length ? "Попробуй изменить поисковый запрос." : "Отправь сообщение своему Telegram-боту — оно появится здесь после настройки интеграции.");
+    showState(posts.length ? "Ничего не найдено" : "Пока нет публикаций", posts.length ? "Попробуй изменить поисковый запрос." : "Отправь сообщение Telegram-боту или создай запись в панели автора.");
   } else {
     grid.innerHTML = visible.map(post => {
-      const image = post.cover_url || (Array.isArray(post.media_urls) ? post.media_urls[0] : "") || "";
+      const image = mediaOf(post)[0] || "";
       return '<article class="blog-card" data-id="' + escapeHTML(post.id) + '">' +
-        '<div class="blog-card-image ' + (image ? '' : 'no-image') + '" ' + (image ? 'style="background-image:url(&quot;' + escapeHTML(image) + '&quot;)"' : '') + '></div>' +
+        '<div class="blog-card-image ' + (image ? '' : 'no-image') + '">' + (image ? '<img loading="lazy" src="' + escapeHTML(image) + '" alt="">' : "") + '</div>' +
         '<div class="blog-card-copy"><span class="blog-card-date">' + escapeHTML(dateLabel(post.published_at)) + '</span>' +
         '<h3>' + escapeHTML(post.title || "Без заголовка") + '</h3><p>' + escapeHTML(excerpt(post.excerpt || post.body || "")) + '</p><span class="blog-read">ЧИТАТЬ ЗАПИСЬ ↗</span></div></article>';
     }).join("");
@@ -105,7 +108,7 @@ async function loadPosts() {
     .eq("is_published",true).order("published_at",{ascending:false});
   if (error) {
     console.error("TTFBB blog:",error);
-    showState("Не удалось загрузить блог","Проверь, что SQL-миграция блога выполнена в Supabase.");
+    showState("Не удалось загрузить блог","Проверь подключение Supabase.");
     return;
   }
   posts = data || [];
@@ -116,8 +119,7 @@ async function loadPosts() {
     else renderList();
   } else renderList();
 }
-search.addEventListener("input",()=>{query=search.value.trim().toLocaleLowerCase("ru");page=1;renderList();});
+search?.addEventListener("input",()=>{query=search.value.trim().toLocaleLowerCase("ru");page=1;renderList();});
 window.addEventListener("popstate",()=>{const id=new URLSearchParams(location.search).get("id");const post=posts.find(item=>item.id===id);if(post)renderArticle(post);else renderList();});
-const burger=document.querySelector(".burger");
-burger?.addEventListener("click",()=>document.querySelector(".nav-menu")?.classList.toggle("active"));
+document.querySelector(".burger")?.addEventListener("click",()=>document.querySelector(".nav-menu")?.classList.toggle("active"));
 loadPosts();
