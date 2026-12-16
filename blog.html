@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Личный блог TTFBB — публикации, заметки и фотографии из Telegram.">
+  <title>Блог — TTFBB</title>
+  <link rel="icon" href="/images/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/blog.css">
+</head>
+<body>
+  <div class="background"></div>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="logo"><img src="/images/TTF.png" alt="TTFBB"></a>
+      <nav><ul class="nav-menu">
+        <li><a href="/newswire.html">НОВОСТИ</a></li>
+        <li><a href="/blog.html" aria-current="page">БЛОГ</a></li>
+        <li><a href="/videos.html">ВИДЕО</a></li>
+        <li><a href="/bulbie.html">BULBIE</a></li>
+      </ul></nav>
+      <button class="burger" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="blog-shell">
+    <section class="blog-hero">
+      <div class="blog-hero-copy">
+        <span class="blog-eyebrow"><i></i> TTFBB JOURNAL</span>
+        <h1>Мой <span>блог.</span></h1>
+        <p>Мысли, события, фотографии и заметки. Новые публикации появляются здесь автоматически из Telegram.</p>
+        <div class="blog-hero-meta"><span><b id="postCount">—</b> публикаций</span><span class="meta-dot"></span><span>Обновляется автоматически</span></div>
+      </div>
+      <div class="blog-hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-core"><span>TT</span><small>JOURNAL / 01</small></div>
+        <div class="art-chip chip-one">LIVE FEED</div><div class="art-chip chip-two">TELEGRAM ↗</div>
+      </div>
+    </section>
+
+    <section class="blog-toolbar">
+      <div class="blog-section-label"><span>01</span><div><h2>Последние записи</h2><p>Все публикации в одном месте</p></div></div>
+      <label class="blog-search"><i>⌕</i><input id="blogSearch" type="search" placeholder="Найти в блоге..." autocomplete="off"></label>
+    </section>
+
+    <section id="blogFeatured" class="blog-featured" hidden></section>
+    <section id="blogGrid" class="blog-grid" aria-live="polite">
+      <div class="blog-state"><span class="blog-spinner"></span><p>Загружаем публикации…</p></div>
+    </section>
+    <div id="blogPagination" class="blog-pagination"></div>
+    <section id="blogArticle" class="blog-article" hidden></section>
+
+    <footer class="blog-footer"><span>TTFBB JOURNAL</span><span>Сделано с вниманием к деталям · <a href="/index.html">На главную ↗</a></span></footer>
+  </main>
+  <script type="module" src="/js/blog.js"></script>
+</body>
+</html>
