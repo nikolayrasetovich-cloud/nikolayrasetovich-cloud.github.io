@@ -37,11 +37,14 @@ Deno.serve(async (req) => {
   }
 
   const rawText = message.text || message.caption || "";
-  const text = rawText.trim();
+  let text = rawText.trim();
   const photos = Array.isArray(message.photo) ? message.photo : [];
-  const video = message.video || null;
-  const document = message.document && (message.document.mime_type || "").startsWith("image/") ? message.document : null;
-  const file = photos.length ? photos[photos.length - 1] : (video || document);
+  const imageDocument = message.document && (message.document.mime_type || "").startsWith("image/") ? message.document : null;
+  const textDocument = message.document && (
+    message.document.mime_type === "text/plain" ||
+    (message.document.file_name || "").toLowerCase().endsWith(".txt")
+  ) ? message.document : null;
+  const file = photos.length ? photos[photos.length - 1] : (imageDocument || textDocument);
   if (!text && !file) return json({ ok: true, skipped: "empty message" });
 
   let mediaUrl: string | null = null;
@@ -53,29 +56,35 @@ Deno.serve(async (req) => {
       const downloadResponse = await fetch("https://api.telegram.org/file/bot" + botToken + "/" + fileInfo.result.file_path);
       if (!downloadResponse.ok) throw new Error("Telegram media download failed");
       const bytes = new Uint8Array(await downloadResponse.arrayBuffer());
-      const contentType = downloadResponse.headers.get("content-type") || "application/octet-stream";
-      const ext = (fileInfo.result.file_path.split(".").pop() || "bin").replace(/[^a-z0-9]/gi,"").toLowerCase();
-      const objectPath = "telegram/" + chatId.replace(/[^0-9-]/g,"") + "/" + message.message_id + "." + ext;
-      const uploadResponse = await fetch(supabaseUrl + "/storage/v1/object/ttfbb-blog-media/" + objectPath, {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + serviceKey,
-          "apikey": serviceKey,
-          "Content-Type": contentType,
-          "x-upsert": "true"
-        },
-        body: bytes
-      });
-      if (!uploadResponse.ok) {
-        console.error("Storage upload failed:", await uploadResponse.text());
-        throw new Error("Supabase media upload failed");
+      if (textDocument) {
+        text = new TextDecoder("utf-8").decode(bytes).replace(/^\\uFEFF/, "").trim();
+      } else {
+        const contentType = downloadResponse.headers.get("content-type") || "application/octet-stream";
+        const ext = (fileInfo.result.file_path.split(".").pop() || "jpg").replace(/[^a-z0-9]/gi,"").toLowerCase();
+        const objectPath = "telegram/" + chatId.replace(/[^0-9-]/g,"") + "/" + message.message_id + "." + ext;
+        const uploadResponse = await fetch(supabaseUrl + "/storage/v1/object/ttfbb-blog-media/" + objectPath, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + serviceKey,
+            "apikey": serviceKey,
+            "Content-Type": contentType,
+            "x-upsert": "true"
+          },
+          body: bytes
+        });
+        if (!uploadResponse.ok) {
+          console.error("Storage upload failed:", await uploadResponse.text());
+          throw new Error("Supabase media upload failed");
+        }
+        mediaUrl = supabaseUrl + "/storage/v1/object/public/ttfbb-blog-media/" + objectPath;
       }
-      mediaUrl = supabaseUrl + "/storage/v1/object/public/ttfbb-blog-media/" + objectPath;
     } catch (error) {
       console.error("Telegram media processing error:", error);
       return json({ ok: false, error: "Could not import Telegram media" }, 502);
     }
   }
+
+  if (!text && !mediaUrl) return json({ ok: true, skipped: "empty text document" });
 
   const lines = text.split("\n").map((line: string) => line.trim()).filter(Boolean);
   const firstLine = lines[0] || "";
