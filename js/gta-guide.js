@@ -169,7 +169,20 @@
     $("#storyDone").textContent=storyDone+"/"+storyKeys.length; $("#collectDone").textContent=collectDone+"/"+totalCollect; $("#onlineDone").textContent=onlineDone+"/"+onlineKeys.length;
     const sp = Math.round(storyDone/storyKeys.length*100); $("#storyPercent").textContent=sp+"%"; $("#storyBar").style.width=sp+"%"; $("#storyCount").textContent=storyDone+" из "+storyKeys.length+" пунктов отмечено";
   }
-  $$('input[type="checkbox"][data-key]').forEach(input=>{input.checked=checked(input.dataset.key);input.addEventListener("change",()=>setFlag(input.dataset.key,input.checked));});
+  $('input[type="checkbox"][data-key]').forEach(input=>{input.checked=checked(input.dataset.key);input.addEventListener("change",()=>setFlag(input.dataset.key,input.checked));});
+  const sfInputs=$('input[type="checkbox"][data-sf]');
+  const sfCounted=new Set(["tonya-1","tonya-2","tonya-3","tonya-4","tonya-5","bev-2","bev-3","bev-4","bev-6","dom-1","dom-2","dom-3","dom-4","hao","mary","barry-1","barry-4","omega-1","omega-2","dreyfuss"]);
+  const sfStoreKey="ttfbb_gta_sf_v1";
+  let sfDone={};try{sfDone=JSON.parse(localStorage.getItem(sfStoreKey)||"{}");}catch(_){sfDone={};}
+  function updateStrangerProgress(){
+    const done=sfInputs.filter(i=>!!sfDone[i.dataset.sf]).length;
+    const counted=sfInputs.filter(i=>sfCounted.has(i.dataset.sf)&&!!sfDone[i.dataset.sf]).length;
+    $("#strangerDone").textContent=done+" / 24";
+    $("#strangerCounted").textContent=counted+" / 20";
+    data.flags["story-strangers"]=done===24;save();updateStats();
+  }
+  sfInputs.forEach(input=>{input.checked=!!sfDone[input.dataset.sf];input.addEventListener("change",()=>{sfDone[input.dataset.sf]=input.checked;localStorage.setItem(sfStoreKey,JSON.stringify(sfDone));updateStrangerProgress();});});
+  updateStrangerProgress();
   function renderCollection(){
     const info=meta[activeCollection], total=totals[activeCollection], arr=data.items[activeCollection]||[];
     const mapLink=$("#openMapLink");
@@ -193,6 +206,26 @@
     }
     if(!grid.children.length){grid.innerHTML='<p class="empty-markers">Ничего не найдено.</p>';}
     renderDetail();
+    renderOwnMap();
+  }
+  function renderOwnMap(){
+    const layer=$("#ownMapPins"); if(!layer) return;
+    layer.innerHTML="";
+    const list=locations[activeCollection]||[];
+    if(!list.length){layer.innerHTML='<div class="own-map-empty">Для этой коллекции открой внешнюю карту с точками. Локальный трекер сохранит отметки отдельно.</div>';return;}
+    const arr=data.items[activeCollection]||[];
+    list.forEach((loc,index)=>{
+      const parts=loc[3].split(",").map(Number);
+      const x=Math.max(4,Math.min(96,((parts[0]+170)/150)*92+4));
+      const y=Math.max(5,Math.min(94,((parts[1]-15)/100)*88+5));
+      const pin=document.createElement("button");pin.type="button";
+      pin.className="own-map-pin"+(arr[index]?" done":"")+(selectedMarker===index+1?" active":"");
+      pin.style.left=x+"%";pin.style.top=(100-y)+"%";
+      pin.textContent=String(index+1);pin.title=loc[0];
+      pin.setAttribute("aria-label",meta[activeCollection].singular+" "+(index+1)+": "+loc[0]);
+      pin.addEventListener("click",()=>{selectedMarker=index+1;renderCollection();});
+      layer.append(pin);
+    });
   }
   function renderDetail(){
     const box=$("#markerDetail");
