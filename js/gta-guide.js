@@ -146,7 +146,7 @@
   const checked = key => !!data.flags[key];
   const setFlag = (key,value) => { data.flags[key]=!!value; save(); updateStats(); };
   const storyKeys = ["story-main","story-strangers","story-hobbies","story-random",...Array.from({length:16},(_,i)=>"misc-"+["properties","vehicle","chop","booty","service","store","cinema","friend-bar","friend-cinema","friend-club","friend-darts","letters","spaceship","stunts","bridges","knife"][i])];
-  const onlineKeys = ["online-playing-cards","online-figures","online-jammers","online-ld","online-props","online-media","online-treasure","online-slashers","online-shipwreck","online-stunts","online-career","online-awards"];
+  const onlineKeys = ["online-playing-cards","online-figures","online-jammers","online-ld","online-props","online-media","online-snowmen","online-treasure","online-slashers","online-shipwreck","online-stunts","online-career","online-awards"];
   const countItems = key => (data.items[key] || []).filter(Boolean).length;
   function syncCollectionFlags(){
     const links = {letters:"misc-letters",spaceship:"misc-spaceship",cards:"online-playing-cards",figures:"online-figures",jammers:"online-jammers",ld:"online-ld",props:"online-props",media:"online-media",snowmen:"online-snowmen"};
@@ -154,7 +154,7 @@
     for(const [collection,key] of Object.entries(links)){
       const complete=countItems(collection)===totals[collection];
       if(complete && !data.flags[key]){data.flags[key]=true;changed=true;}
-      if(!complete && data.flags[key] && (collection==="letters"||collection==="spaceship"||collection==="cards"||collection==="figures"||collection==="jammers"||collection==="ld"||collection==="props"||collection==="media")){data.flags[key]=false;changed=true;}
+      if(!complete && data.flags[key] && (collection==="letters"||collection==="spaceship"||collection==="cards"||collection==="figures"||collection==="jammers"||collection==="ld"||collection==="props"||collection==="media"||collection==="snowmen")){data.flags[key]=false;changed=true;}
     }
     if(changed) save();
   }
