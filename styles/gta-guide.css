@@ -77,3 +77,5 @@
 .marker-map-link:hover{text-decoration:underline}
 .marker-detail button{align-self:center;flex-shrink:0}
 @media(max-width:700px){.marker-detail{gap:10px}.marker-detail-content{flex-basis:calc(100% - 35px)}.marker-detail button{margin-left:28px}.marker-location-copy p{font-size:10px}}
+
+.art-snowmen{background:radial-gradient(circle at 50% 30%,rgba(190,230,255,.26),transparent 48%),linear-gradient(135deg,#243d50,#111c2a)}
