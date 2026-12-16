@@ -74,6 +74,6 @@ The author panel is available at `/blog-admin.html`. It uses Supabase Auth email
 6. Redeploy the `telegram-blog` Edge Function so future Telegram posts are assigned to the owner.
 7. Open `/blog-admin.html` and sign in with the account you created.
 
-Only the single account saved in `ttfbb_blog_settings` can create, edit, and delete blog posts. Other signed-in users cannot create posts or upload blog images. Public readers can still see published posts. The editor supports long text and multiple images (JPEG, PNG, WEBP, GIF up to 20 MB each).
+Only the single account saved in `ttfbb_blog_settings` can create, edit, and delete blog posts. Other signed-in users cannot create posts or upload blog images. Public readers can still see published posts. The editor supports long text and multiple images (JPEG, PNG, WEBP, GIF up to 20 MB each). The Telegram importer also accepts `.txt` and `.md` files up to 1 MB as long-form posts; the first non-empty line becomes the title.
 
 Telegram albums containing multiple photos are combined into one blog entry. Telegram itself limits a single text message to 4096 characters. For longer articles, paste the complete text into the website editor; it does not impose a short-message limit.
