@@ -181,7 +181,9 @@
     const grid=$("#markerGrid"); grid.innerHTML="";
     for(let i=1;i<=total;i++){
       const label=String(i).padStart(2,"0");
-      if(query && !label.includes(query) && !String(i).includes(query)) continue;
+      const loc=(locations[activeCollection]||[])[i-1];
+      const haystack=loc?loc.join(" ").toLowerCase():"";
+      if(query && !label.includes(query) && !String(i).includes(query) && !haystack.includes(query.toLowerCase())) continue;
       const done=!!arr[i-1];
       const btn=document.createElement("button"); btn.type="button"; btn.className="marker-pin"+(done?" collected":"")+(selectedMarker===i?" selected":"");
       btn.setAttribute("aria-label",info.singular+" №"+i+(done?", собрано":", не собрано"));
@@ -213,6 +215,31 @@
     activeCollection=tab.dataset.collection;selectedMarker=null;$("#markerSearch").value="";renderCollection();
   }));
   $("#markerSearch").addEventListener("input",renderCollection);
+  const exportButton=$("#exportProgress"), importInput=$("#importProgressFile");
+  if(exportButton) exportButton.addEventListener("click",()=>{
+    const payload={version:1,exportedAt:new Date().toISOString(),flags:data.flags,items:data.items};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="ttfbb-gta-progress.json";a.click();URL.revokeObjectURL(url);
+  });
+  if(importInput) importInput.addEventListener("change",async()=>{
+    const file=importInput.files&&importInput.files[0];if(!file)return;
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(!parsed||typeof parsed!=="object"||!parsed.flags||!parsed.items)throw new Error("invalid");
+      const next={flags:{},items:{}};
+      for(const [key,value] of Object.entries(parsed.flags))if(typeof value==="boolean")next.flags[key]=value;
+      for(const [key,total] of Object.entries(totals)){
+        const arr=parsed.items[key];
+        if(Array.isArray(arr))next.items[key]=Array.from({length:total},(_,i)=>arr[i]===true);
+      }
+      data=next;save();
+      $('input[type="checkbox"][data-key]').forEach(input=>input.checked=checked(input.dataset.key));
+      selectedMarker=null;updateStats();renderCollection();
+      alert("Прогресс успешно импортирован.");
+    }catch(_){alert("Не удалось импортировать файл. Выбери резервную копию GTA-гайда TTFBB.");}
+    importInput.value="";
+  });
   $("#markAll").addEventListener("click",()=>{data.items[activeCollection]=Array(totals[activeCollection]).fill(true);save();updateStats();renderCollection();});
   $("#clearCollection").addEventListener("click",()=>{if(!confirm("Сбросить отметки только для этого набора?"))return;data.items[activeCollection]=[];save();updateStats();renderCollection();});
   $("#resetProgress").addEventListener("click",()=>{if(!confirm("Сбросить весь прогресс GTA V и GTA Online на этом устройстве?"))return;data={flags:{},items:{}};save();$$('input[type="checkbox"][data-key]').forEach(i=>i.checked=false);selectedMarker=null;updateStats();renderCollection();});
