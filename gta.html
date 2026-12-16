@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10130f">
+  <meta name="description" content="Полный гид по GTA V и GTA Online: прохождение на 100%, коллекционные предметы, карты и трекер прогресса.">
+  <title>GTA V / Online — Гид и карта | TTFBB</title>
+  <link rel="icon" href="/images/TTF.png" type="image/png">
+  <link rel="stylesheet" href="/styles/style.css">
+  <link rel="stylesheet" href="/styles/games-nav.css">
+  <link rel="stylesheet" href="/styles/gta-guide.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="gta-page">
+  <div class="background"></div>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="logo"><img src="/images/TTF.png" alt="TTFBB"></a>
+      <nav><ul class="nav-menu">
+        <li><a href="/newswire.html">НОВОСТНАЯ ЛЕНТА</a></li>
+        <li><a href="/videos.html">ВИДЕОРОЛИКИ</a></li>
+        <li><a href="/music.html">МУЗЫКА</a></li>
+        <li><a href="/bulbie.html">BULBIE</a></li>
+        <li><a href="/schedule.html">РАСПИСАНИЕ</a></li>
+        <li class="nav-games-item"><a href="/games.html" class="nav-games-link">ИГРЫ <i class="fas fa-chevron-down"></i></a>
+          <div class="nav-games-dropdown" aria-label="Игры">
+            <a href="/ttfboom.html"><span class="nav-game-icon clicker">🪙</span><span><strong>TTFBB Clicker</strong><small>Кликай и развивайся</small></span></a>
+            <a href="/farm.html"><span class="nav-game-icon farm">🌱</span><span><strong>Моя ферма</strong><small>Сажай и собирай урожай</small></span></a>
+            <a href="/gta.html"><span class="nav-game-icon">🚗</span><span><strong>GTA V / Online</strong><small>Гид и коллекции</small></span></a>
+            <a class="nav-games-all" href="/games.html">Все игры <span>→</span></a>
+          </div>
+        </li>
+      </ul></nav>
+      <div id="authArea" class="auth-area"><a class="auth-link" href="/character.html">Войти</a></div>
+      <button class="burger" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main class="gta-shell">
+    <section class="gta-hero">
+      <div class="gta-hero-shade"></div>
+      <div class="gta-hero-inner">
+        <div class="gta-eyebrow"><span class="live-dot"></span> TTFBB GAME GUIDE <span class="eyebrow-line"></span> LOS SANTOS, SAN ANDREAS</div>
+        <div class="gta-title-lockup"><span class="gta-title-small">THE ULTIMATE</span><h1>GRAND<br><em>THEFT</em> AUTO <b>V</b></h1><span class="gta-title-sub">STORY MODE <i>+</i> ONLINE</span></div>
+        <p class="gta-hero-copy">Твой личный навигатор по Сан-Андреасу. Собирай предметы, закрывай испытания, следи за процентами и ничего не пропускай.</p>
+        <div class="gta-hero-actions"><a class="gta-btn gta-btn-green" href="#tracker"><i class="fa-solid fa-list-check"></i> МОЙ ПРОГРЕСС</a><a class="gta-btn gta-btn-glass" href="#collectibles"><i class="fa-solid fa-map-location-dot"></i> КОЛЛЕКЦИИ И КАРТЫ</a></div>
+        <div class="gta-hero-foot"><span><i class="fa-solid fa-location-dot"></i> LOS SANTOS</span><span><i class="fa-solid fa-compass"></i> BLAINE COUNTY</span><span><i class="fa-solid fa-cloud"></i> ONLINE</span></div>
+      </div>
+      <div class="hero-index">V<span> / </span>ONLINE</div>
+    </section>
+
+    <section class="gta-stats" aria-label="Общий прогресс">
+      <div class="gta-stat-main"><div><span class="gta-label">ТВОЙ ПРОГРЕСС</span><strong id="overallPercent">0%</strong></div><div class="overall-ring" id="overallRing"><span id="ringPercent">0%</span></div></div>
+      <div class="gta-stat"><span class="stat-icon"><i class="fa-solid fa-flag-checkered"></i></span><strong id="storyDone">0</strong><span>отмечено в сюжете</span></div>
+      <div class="gta-stat"><span class="stat-icon"><i class="fa-solid fa-magnifying-glass"></i></span><strong id="collectDone">0</strong><span>предметов найдено</span></div>
+      <div class="gta-stat"><span class="stat-icon"><i class="fa-solid fa-cloud"></i></span><strong id="onlineDone">0</strong><span>целей Online</span></div>
+      <button class="gta-reset" id="resetProgress" type="button" title="Сбросить весь прогресс"><i class="fa-solid fa-rotate-left"></i><span>Сбросить</span></button>
+    </section>
+
+    <nav class="gta-tabs" aria-label="Разделы гида">
+      <button class="gta-tab active" data-tab="story"><i class="fa-solid fa-user-secret"></i> СЮЖЕТНЫЙ РЕЖИМ</button>
+      <button class="gta-tab" data-tab="online"><i class="fa-solid fa-users"></i> GTA ONLINE</button>
+      <button class="gta-tab" data-tab="collectibles"><i class="fa-solid fa-map"></i> КОЛЛЕКЦИИ И КАРТЫ</button>
+      <button class="gta-tab" data-tab="tips"><i class="fa-solid fa-lightbulb"></i> СОВЕТЫ</button>
+    </nav>
+
+    <section class="gta-panel active" id="panel-story">
+      <div class="section-intro"><div><span class="gta-label">STORY MODE / 100% CHECKLIST</span><h2>Закрой игру на <i>100%</i></h2><p>Отмечай выполненные цели. В игре можно сверяться с меню паузы → Статистика → 100%.</p></div><div class="intro-chip"><i class="fa-solid fa-trophy"></i> 161 пункт в чек-листе</div></div>
+      <div class="story-progress-card"><div class="progress-top"><div><strong>Общий чек-лист сюжетного режима</strong><span>Считаем отмеченные задачи из пяти категорий</span></div><b id="storyPercent">0%</b></div><div class="progress-track"><span id="storyBar"></span></div><div class="progress-bottom"><span id="storyCount">0 из 5 разделов закрыто</span><span>Прогресс сохраняется автоматически</span></div></div>
+      <div class="guide-grid">
+        <article class="guide-card"><div class="guide-card-head"><span class="guide-icon"><i class="fa-solid fa-film"></i></span><div><h3>Сюжетные миссии</h3><p>Основная история трёх героев</p></div><b>55%</b></div><div class="count-row"><span>69 миссий</span><span>Обязательно все</span></div><label class="gta-check"><input type="checkbox" data-key="story-main"><span class="checkmark"></span><span>Все 69 сюжетных миссий завершены</span></label><p class="card-hint">Включая задания Лестера. Для 100% не требуется получать золото за каждую миссию. Любая из трёх концовок подходит.</p></article>
+        <article class="guide-card"><div class="guide-card-head"><span class="guide-icon"><i class="fa-solid fa-person-walking"></i></span><div><h3>Незнакомцы и чудаки</h3><p>Задания Франклина</p></div><b>10%</b></div><div class="count-row"><span>20 заданий</span><span>Нужны именно задания Франклина</span></div><label class="gta-check"><input type="checkbox" data-key="story-strangers"><span class="checkmark"></span><span>Все 20 нужных заданий выполнены</span></label><p class="card-hint">В зачёт идут определённые цепочки Франклина: Тоня, Беверли, Хао, Барри, Дом, Омега и Дрейфусс.</p></article>
+        <article class="guide-card"><div class="guide-card-head"><span class="guide-icon"><i class="fa-solid fa-medal"></i></span><div><h3>Хобби и развлечения</h3><p>Спорт, гонки и испытания</p></div><b>10%</b></div><div class="count-row"><span>42 активности</span><span>Из доступного списка</span></div><label class="gta-check"><input type="checkbox" data-key="story-hobbies"><span class="checkmark"></span><span>Все 42 необходимые активности выполнены</span></label><p class="card-hint">Школа пилотов, тир, гонки, триатлоны, парашюты, гольф, теннис, дартс и приватный танец. Обычно достаточно бронзовой медали или минимального результата.</p></article>
+        <article class="guide-card"><div class="guide-card-head"><span class="guide-icon"><i class="fa-solid fa-car-burst"></i></span><div><h3>Случайные события</h3><p>Встречи на дорогах и в округе</p></div><b>5%</b></div><div class="count-row"><span>14 событий</span><span>Из всех доступных</span></div><label class="gta-check"><input type="checkbox" data-key="story-random"><span class="checkmark"></span><span>Выполнено минимум 14 случайных событий</span></label><p class="card-hint">События отмечаются точками на мини-карте. Можно выбрать любые 14 — не обязательно проходить абсолютно все.</p></article>
+        <article class="guide-card wide-card"><div class="guide-card-head"><span class="guide-icon"><i class="fa-solid fa-list-check"></i></span><div><h3>Дополнительные задания</h3><p>Мелкие цели, покупки и активности</p></div><b>20%</b></div><div class="misc-grid">
+          <label class="gta-check"><input type="checkbox" data-key="misc-properties"><span class="checkmark"></span><span>Купить 5 объектов недвижимости (приносящих доход)</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-vehicle"><span class="checkmark"></span><span>Купить любое транспортное средство через игровой сайт</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-chop"><span class="checkmark"></span><span>Погулять с Чопом и поиграть с ним в мяч</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-booty"><span class="checkmark"></span><span>Завершить booty call</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-service"><span class="checkmark"></span><span>Воспользоваться услугами проститутки</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-store"><span class="checkmark"></span><span>Ограбить любой магазин</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-cinema"><span class="checkmark"></span><span>Посетить кинотеатр в одиночку</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-friend-bar"><span class="checkmark"></span><span>С другом сходить в бар</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-friend-cinema"><span class="checkmark"></span><span>С другом сходить в кино</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-friend-club"><span class="checkmark"></span><span>С другом посетить стрип-клуб</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-friend-darts"><span class="checkmark"></span><span>С другом сыграть в дартс</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-letters"><span class="checkmark"></span><span>Собрать все 50 обрывков письма</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-spaceship"><span class="checkmark"></span><span>Собрать все 50 частей космического корабля</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-stunts"><span class="checkmark"></span><span>Выполнить любые 25 из 50 каскадёрских прыжков</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-bridges"><span class="checkmark"></span><span>Пролететь под любыми 25 из 50 мостов</span></label>
+          <label class="gta-check"><input type="checkbox" data-key="misc-knife"><span class="checkmark"></span><span>Выполнить 8 из 15 полётов «на ноже»</span></label>
+        </div><p class="card-hint">Важно: для 100% нужны все 50 обрывков и все 50 частей корабля, но только 25 прыжков, 25 пролётов под мостами и 8 полётов «на ноже».</p></article>
+      </div>
+      <div class="note-banner"><i class="fa-solid fa-circle-info"></i><div><strong>Не путай 100% прохождения и полное закрытие игры.</strong><p>Золотые медали во всех миссиях, все случайные события, все прыжки, все полёты и часть дополнительных коллекций не требуются для внутриигровых 100%.</p></div></div>
+    </section>
+
+    <section class="gta-panel" id="panel-online">
+      <div class="section-intro"><div><span class="gta-label">GTA ONLINE / CAREER TRACKER</span><h2>Твоя жизнь в <i>Лос-Сантосе</i></h2><p>У GTA Online нет единого сюжетного чек-листа «100%» как в одиночной игре. Здесь собраны коллекции, активности и долгосрочные цели.</p></div><div class="intro-chip"><i class="fa-solid fa-globe"></i> ONLINE</div></div>
+      <div class="online-warning"><i class="fa-solid fa-circle-info"></i><span>Состав событий и наград может меняться с обновлениями Rockstar. Отмечай только то, что действительно выполнил в своей версии игры.</span></div>
+      <div class="online-grid">
+        <article class="online-card"><div class="online-art art-cards"><i class="fa-solid fa-clone"></i><span>54</span></div><div class="online-card-body"><span class="gta-label">CASINO COLLECTION</span><h3>Игральные карты</h3><p>54 карты по всему штату. Собери полный набор, чтобы получить награды коллекции и фишки казино.</p><label class="gta-check"><input type="checkbox" data-key="online-playing-cards"><span class="checkmark"></span><span>Все 54 карты собраны</span></label></div></article>
+        <article class="online-card"><div class="online-art art-figures"><i class="fa-solid fa-person"></i><span>100</span></div><div class="online-card-body"><span class="gta-label">ACTION FIGURES</span><h3>Фигурки</h3><p>100 фигурок спрятаны по карте. За полный комплект полагаются деньги, RP и тематические предметы.</p><label class="gta-check"><input type="checkbox" data-key="online-figures"><span class="checkmark"></span><span>Все 100 фигурок собраны</span></label></div></article>
+        <article class="online-card"><div class="online-art art-jammers"><i class="fa-solid fa-satellite-dish"></i><span>50</span></div><div class="online-card-body"><span class="gta-label">SIGNAL JAMMERS</span><h3>Глушители сигнала</h3><p>50 устройств на крышах, зданиях и других объектах. Поиск связан с разблокировкой Ави Шварцмана.</p><label class="gta-check"><input type="checkbox" data-key="online-jammers"><span class="checkmark"></span><span>Все 50 глушителей уничтожены</span></label></div></article>
+        <article class="online-card"><div class="online-art art-ld"><i class="fa-solid fa-leaf"></i><span>100</span></div><div class="online-card-body"><span class="gta-label">LD ORGANICS</span><h3>Продукция LD Organics</h3><p>100 спрятанных упаковок. Коллекция связана с Ламаром и тематическими наградами.</p><label class="gta-check"><input type="checkbox" data-key="online-ld"><span class="checkmark"></span><span>Все 100 упаковок собраны</span></label></div></article>
+        <article class="online-card"><div class="online-art art-movie"><i class="fa-solid fa-clapperboard"></i><span>10</span></div><div class="online-card-body"><span class="gta-label">MOVIE PROPS</span><h3>Реквизит Соломона</h3><p>10 предметов реквизита: часть лежит в фиксированных местах, часть появляется в транспортных средствах.</p><label class="gta-check"><input type="checkbox" data-key="online-props"><span class="checkmark"></span><span>Все 10 предметов найдены</span></label></div></article>
+        <article class="online-card"><div class="online-art art-media"><i class="fa-solid fa-compact-disc"></i><span>9</span></div><div class="online-card-body"><span class="gta-label">MEDIA PLAYER</span><h3>Медианосители</h3><p>Флешки и медианосители открывают новые миксы для Media Player в меню взаимодействия.</p><label class="gta-check"><input type="checkbox" data-key="online-media"><span class="checkmark"></span><span>Все 9 медианосителей найдены</span></label></div></article>
+      </div>
+      <div class="section-subheading"><div><span class="gta-label">ЕЩЁ ЦЕЛИ ДЛЯ ONLINE</span><h3>Активности и испытания</h3></div></div>
+      <div class="online-goals">
+        <label class="gta-check"><input type="checkbox" data-key="online-treasure"><span class="checkmark"></span><span><b>Охота за сокровищами</b><small>Найти подсказки и завершить цепочку с Double-Action Revolver.</small></span></label>
+        <label class="gta-check"><input type="checkbox" data-key="online-slashers"><span class="checkmark"></span><span><b>Охота на маньяка / Los Santos Slasher</b><small>Найти улики и завершить встречу с маньяком.</small></span></label>
+        <label class="gta-check"><input type="checkbox" data-key="online-shipwreck"><span class="checkmark"></span><span><b>Обломки кораблекрушения</b><small>Ежедневная коллекция на побережье, если доступна в текущей ротации.</small></span></label>
+        <label class="gta-check"><input type="checkbox" data-key="online-stunts"><span class="checkmark"></span><span><b>Каскадёрские прыжки и испытания</b><small>Закрыть доступные испытания и награды по мере прохождения.</small></span></label>
+        <label class="gta-check"><input type="checkbox" data-key="online-career"><span class="checkmark"></span><span><b>Career Progress</b><small>Проверять уровни карьеры, награды и задания обновлений.</small></span></label>
+        <label class="gta-check"><input type="checkbox" data-key="online-awards"><span class="checkmark"></span><span><b>Награды и достижения</b><small>Завершать испытания в меню статистики и наград.</small></span></label>
+      </div>
+      <div class="note-banner"><i class="fa-solid fa-rotate"></i><div><strong>Еженедельные обновления</strong><p>Еженедельные бонусы, скидки, временные коллекции и события меняются. Для актуального расписания проверяй официальный <a href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener">Rockstar Newswire</a>.</p></div></div>
+    </section>
+
+    <section class="gta-panel" id="panel-collectibles">
+      <div class="section-intro"><div><span class="gta-label">COLLECTIBLES / LOCATION TRACKER</span><h2>Найди <i>каждый предмет</i></h2><p>Выбери набор, открой внешнюю интерактивную карту и отмечай найденные номера прямо здесь.</p></div><div class="intro-chip"><i class="fa-solid fa-map-location-dot"></i> SAN ANDREAS MAPS</div></div>
+      <div class="map-callout"><div class="map-callout-icon"><i class="fa-solid fa-map"></i></div><div><strong>Интерактивная карта с точными координатами</strong><p>Для реального расположения меток используй карту GTA Lens. Наш трекер хранит твои отметки отдельно и не подменяет координаты условными точками.</p></div><a href="https://gtalens.com/map/regular-collectibles" target="_blank" rel="noopener" class="gta-btn gta-btn-green">ОТКРЫТЬ КАРТУ <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+      <div class="collectible-switcher">
+        <button class="collectible-tab active" data-collection="letters">Обрывки письма <b>50</b></button>
+        <button class="collectible-tab" data-collection="spaceship">Части корабля <b>50</b></button>
+        <button class="collectible-tab" data-collection="cards">Игральные карты <b>54</b></button>
+        <button class="collectible-tab" data-collection="figures">Фигурки <b>100</b></button>
+        <button class="collectible-tab" data-collection="jammers">Глушители <b>50</b></button>
+        <button class="collectible-tab" data-collection="ld">LD Organics <b>100</b></button>
+        <button class="collectible-tab" data-collection="props">Реквизит <b>10</b></button>
+        <button class="collectible-tab" data-collection="media">Медианосители <b>9</b></button>
+      </div>
+      <div class="collection-heading"><div><span class="gta-label" id="collectionMode">STORY MODE</span><h3 id="collectionTitle">50 обрывков письма</h3><p id="collectionDescription">Собери все 50 обрывков, чтобы открыть финальную цепочку задания «Звезда Вайнвуда».</p></div><div class="collection-progress"><strong id="collectionCount">0 / 50</strong><span>СОБРАНО</span></div></div>
+      <div class="collection-progress-track"><span id="collectionBar"></span></div>
+      <div class="marker-toolbar"><label class="marker-search"><i class="fa-solid fa-magnifying-glass"></i><input id="markerSearch" type="search" placeholder="Найти номер метки…"></label><button id="markAll" class="mini-action"><i class="fa-solid fa-check-double"></i> Отметить все</button><button id="clearCollection" class="mini-action"><i class="fa-solid fa-eraser"></i> Очистить набор</button></div>
+      <div class="marker-grid" id="markerGrid" aria-live="polite"></div>
+      <div class="marker-detail" id="markerDetail"><i class="fa-solid fa-location-crosshairs"></i><span>Выбери номер метки, чтобы открыть карточку предмета.</span></div>
+      <div class="map-links"><a href="https://www.gtabase.com/grand-theft-auto-v/guides/gta-5-100-completion-guide-checklist" target="_blank" rel="noopener">Гайд по 100% GTA V <i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="https://gtalens.com/map/regular-collectibles" target="_blank" rel="noopener">Карта коллекций GTA Online <i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="https://www.powerpyx.com/gta-v-100-completion-checklist-guide/" target="_blank" rel="noopener">Подробный чек-лист PowerPyx <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+    </section>
+
+    <section class="gta-panel" id="panel-tips">
+      <div class="section-intro"><div><span class="gta-label">FIELD NOTES / PRO TIPS</span><h2>Полезно знать <i>перед стартом</i></h2><p>Короткие подсказки, которые экономят время и помогают не запутаться в требованиях.</p></div></div>
+      <div class="tips-grid">
+        <article class="tip-card"><span>01</span><i class="fa-solid fa-chart-line"></i><h3>Проверяй проценты в игре</h3><p>Пауза → Статистика → 100% Checklist. Это главный источник подтверждения зачёта активности.</p></article>
+        <article class="tip-card"><span>02</span><i class="fa-solid fa-envelope"></i><h3>Обрывки письма</h3><p>Все 50 обязательны. После сбора полного комплекта откроется цепочка, ведущая к заданию Дрейфусса.</p></article>
+        <article class="tip-card"><span>03</span><i class="fa-solid fa-satellite"></i><h3>Части космического корабля</h3><p>Собери все 50. Искать можно любым героем, но начать и завершить связанную миссию должен Франклин.</p></article>
+        <article class="tip-card"><span>04</span><i class="fa-solid fa-medal"></i><h3>Не гонись за золотом</h3><p>Для сюжетных 100% золото во всех миссиях не требуется. В большинстве активностей достаточно минимального зачётного результата.</p></article>
+        <article class="tip-card"><span>05</span><i class="fa-solid fa-helicopter"></i><h3>Испытания с транспортом</h3><p>Для пролёта под мостом используй самолёт или вертолёт. Для полёта «на ноже» нужен самолёт и точный боковой проход.</p></article>
+        <article class="tip-card"><span>06</span><i class="fa-solid fa-floppy-disk"></i><h3>Сохрани свой прогресс</h3><p>Отметки хранятся локально в браузере этого устройства. Очистка данных сайта или другой браузер могут их удалить.</p></article>
+      </div>
+      <div class="faq-list">
+        <details><summary>Нужно ли собирать все 50 каскадёрских прыжков?</summary><p>Нет. Для внутриигровых 100% достаточно выполнить любые 25 из 50. Все 50 нужны для отдельного полного испытания/награды.</p></details>
+        <details><summary>Нужно ли собирать все дополнительные предметы в сюжетном режиме?</summary><p>Нет. Например, ядерные отходы, части подлодки, растения пейот и мозаики обезьян не входят в обязательный список 100%.</p></details>
+        <details><summary>Можно ли закончить 100% после финала сюжета?</summary><p>Да. Большинство незавершённых требований можно закрыть после прохождения основной истории.</p></details>
+        <details><summary>Синхронизируются ли отметки с аккаунтом TTFBB?</summary><p>Пока нет — текущая версия сохраняет прогресс в локальном хранилище браузера. Не очищай данные сайта, если хочешь сохранить отметки.</p></details>
+      </div>
+    </section>
+
+    <footer class="gta-footer"><div><strong>TTFBB <span>×</span> GTA GUIDE</strong><p>Твой маршрут к 100% в Сан-Андреасе.</p></div><a href="/games.html"><i class="fa-solid fa-arrow-left"></i> Вернуться к играм</a><small>Grand Theft Auto является товарным знаком Rockstar Games. Неофициальный фанатский справочник.</small></footer>
+  </main>
+  <script src="/js/gta-guide.js?v=1"></script>
+</body>
+</html>
