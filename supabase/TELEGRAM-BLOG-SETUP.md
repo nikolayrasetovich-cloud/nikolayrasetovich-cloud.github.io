@@ -69,11 +69,11 @@ The author panel is available at `/blog-admin.html`. It uses Supabase Auth email
 1. In Supabase Dashboard open **Authentication → Users → Add user** and create the blog owner's account. Confirm the email if your Auth settings require it.
 2. Copy that user's UUID from the Users list.
 3. Open SQL Editor and run `supabase/ttfbb-blog-owner.sql`.
-4. In that SQL file, replace `REPLACE_WITH_AUTH_USER_UUID` with the UUID and run the commented UPDATE statement to assign earlier Telegram posts to this account.
+4. In `supabase/ttfbb-blog-owner.sql`, replace `REPLACE_WITH_AUTH_USER_UUID` with the UUID in the INSERT statement, then run the entire file. It assigns earlier Telegram posts to this one owner and restricts editing to that account.
 5. In **Edge Functions → Secrets**, add `BLOG_OWNER_USER_ID` with the same UUID.
 6. Redeploy the `telegram-blog` Edge Function so future Telegram posts are assigned to the owner.
 7. Open `/blog-admin.html` and sign in with the account you created.
 
-Each authenticated user can only create, edit, and delete posts whose `owner_id` matches their own Auth UUID. Public readers can still see published posts. The editor supports long text and multiple images (JPEG, PNG, WEBP, GIF up to 20 MB each).
+Only the single account saved in `ttfbb_blog_settings` can create, edit, and delete blog posts. Other signed-in users cannot create posts or upload blog images. Public readers can still see published posts. The editor supports long text and multiple images (JPEG, PNG, WEBP, GIF up to 20 MB each).
 
-Telegram albums containing multiple photos are combined into one blog entry. Telegram itself limits the length of a single text message; for longer articles, use the website editor.
+Telegram albums containing multiple photos are combined into one blog entry. Telegram itself limits a single text message to 4096 characters. For longer articles, paste the complete text into the website editor; it does not impose a short-message limit.
