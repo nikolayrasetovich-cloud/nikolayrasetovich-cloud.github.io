@@ -34,7 +34,7 @@ function showLogin() {
 async function loadPosts() {
   postList.innerHTML = '<p class="muted">Загружаем записи…</p>';
   const { data, error } = await supabase.from("ttfbb_blog_posts")
-    .select("id,title,body,excerpt,cover_url,media_urls,published_at,is_published,created_at")
+    .select("id,title,body,excerpt,cover_url,media_urls,published_at,is_published,created_at,updated_at")
     .eq("owner_id", currentUser.id).order("updated_at", {ascending:false});
   if (error) {
     postList.innerHTML = '<p class="muted">Не удалось загрузить записи. Проверь SQL-миграцию прав владельца.</p>';
@@ -112,7 +112,7 @@ postForm.addEventListener("submit", async event => {
       title, body, excerpt: body.replace(/\s+/g," ").trim().slice(0,220),
       cover_url: mediaUrls[0] || null, media_urls: mediaUrls,
       owner_id: currentUser.id, is_published: $("#postPublished").checked,
-      published_at: $("#postPublished").checked ? new Date().toISOString() : null,
+      published_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
     const id = $("#postId").value;
