@@ -64,3 +64,16 @@
 @media(max-width:1000px){.gta-stats{grid-template-columns:repeat(4,1fr)}.gta-stat-main{grid-column:span 2}.gta-reset{grid-column:span 4;min-height:48px;flex-direction:row}.online-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.marker-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:700px){.gta-page{padding-top:70px}.gta-shell{width:94%}.gta-hero{min-height:530px;margin-top:14px;border-radius:15px;background-position:60% center}.gta-hero-inner{padding:39px 22px 30px}.gta-title-lockup h1{font-size:65px;letter-spacing:-5px}.gta-hero-copy{font-size:12px}.gta-hero-foot{gap:12px;margin-top:30px;font-size:8px}.hero-index{font-size:24px}.gta-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gta-stat-main{grid-column:span 2}.gta-stat{min-height:86px}.gta-reset{grid-column:span 2}.gta-tabs{top:70px}.gta-tab{padding:12px 13px;font-size:9px}.gta-panel{padding-top:25px}.section-intro{align-items:flex-start;flex-direction:column}.section-intro p{font-size:11px}.guide-grid,.misc-grid,.online-goals{grid-template-columns:1fr}.wide-card{grid-column:auto}.online-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.online-art{height:100px}.online-card-body{padding:12px}.online-card-body p{min-height:78px;font-size:9px}.map-callout{align-items:flex-start;flex-wrap:wrap}.map-callout .gta-btn{margin-left:60px}.collection-heading h3{font-size:19px}.marker-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.marker-pin{min-height:49px}.marker-toolbar{flex-wrap:wrap}.marker-search{max-width:none;flex-basis:100%}.mini-action{flex:1}.marker-detail{align-items:flex-start;flex-wrap:wrap}.marker-detail button{margin-left:29px}.tips-grid{grid-template-columns:1fr 1fr}.tip-card{min-height:175px;padding:15px}.tip-card h3{font-size:12px}.tip-card p{font-size:9px}.intro-chip{font-size:9px}.progress-bottom{align-items:flex-start;flex-direction:column;gap:4px}}
 @media(max-width:420px){.online-grid{grid-template-columns:1fr}.online-art{height:115px}.online-card-body p{min-height:0}.tips-grid{grid-template-columns:1fr}.gta-title-lockup h1{font-size:55px}.gta-btn{font-size:9px;padding:12px}.gta-hero-actions{gap:7px}}
+
+/* Detailed location cards */
+.marker-detail{align-items:flex-start}
+.marker-detail-content{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
+.marker-location-copy{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border:1px solid rgba(184,243,74,.16);border-radius:8px;background:rgba(184,243,74,.045)}
+.marker-location-copy b{font-size:13px;color:#f2f6ec}
+.marker-location-copy small{font-size:9px;color:#9da996;letter-spacing:.25px}
+.marker-location-copy p{font-size:11px;line-height:1.65;color:#c0c8ba;margin:2px 0}
+.marker-status{font-size:10px;color:#9da996}
+.marker-map-link{align-self:flex-start;margin-top:3px;color:var(--gta-green);font-size:9px;font-weight:900;letter-spacing:.8px;text-decoration:none}
+.marker-map-link:hover{text-decoration:underline}
+.marker-detail button{align-self:center;flex-shrink:0}
+@media(max-width:700px){.marker-detail{gap:10px}.marker-detail-content{flex-basis:calc(100% - 35px)}.marker-detail button{margin-left:28px}.marker-location-copy p{font-size:10px}}
