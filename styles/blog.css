@@ -65,3 +65,33 @@ body.blog-page .blog-article-gallery img{width:100%;height:auto;max-height:620px
 .blog-article-text{overflow-wrap:anywhere}
 .blog-author-link{display:inline-flex;align-items:center;gap:8px;margin-left:10px;color:#c5e7ae;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.08em}
 @media(max-width:600px){body.blog-page .blog-article-text{font-size:14px;line-height:1.85}}
+
+/* TTFBB Journal — clean light editorial finish */
+body.blog-page{background:#f4f6f1!important;color:#253024!important}
+body.blog-page .navbar{background:rgba(248,250,246,.92);border-bottom:1px solid #e4e9e1;box-shadow:0 6px 24px rgba(37,48,36,.035)}
+body.blog-page .nav-menu a{color:#4d5a48}
+body.blog-page .nav-menu a:hover{color:#668d52}
+body.blog-page .blog-shell{padding-top:46px}
+body.blog-page .blog-hero{background:linear-gradient(120deg,#fff 0%,#f0f5eb 58%,#e7efdf 100%);border-color:#e4e9df;box-shadow:0 18px 55px rgba(34,54,30,.07)}
+body.blog-page .blog-hero h1{color:#20291f}
+body.blog-page .blog-hero h1 span{color:#63894e}
+body.blog-page .blog-hero p{color:#687365}
+body.blog-page .blog-eyebrow{color:#60745a}
+body.blog-page .blog-hero-meta{color:#7a8575}
+body.blog-page .blog-hero-meta b{color:#253323}
+body.blog-page .blog-toolbar .blog-section-label h2{color:#273126}
+body.blog-page .blog-toolbar .blog-section-label p{color:#788078}
+body.blog-page .blog-search{background:#fff;border-color:#e6e9e2;color:#899386}
+body.blog-page .blog-search input{color:#263025}
+body.blog-page .blog-featured,body.blog-page .blog-card,body.blog-page .blog-article{background:#fff;border-color:#e5e9e1;box-shadow:0 10px 28px rgba(31,47,26,.045)}
+body.blog-page .blog-featured h2,body.blog-page .blog-card h3,body.blog-page .blog-article-body h1{color:#273126}
+body.blog-page .blog-featured p,body.blog-page .blog-card p,body.blog-page .blog-article-text{color:#566151}
+body.blog-page .blog-card-date,body.blog-page .blog-date{color:#879083}
+body.blog-page .blog-article-text{font-size:16px;line-height:1.95;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
+body.blog-page .blog-article-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+body.blog-page .blog-article-gallery img{width:100%;height:auto;max-height:620px;object-fit:contain;background:#f1f4ee}
+body.blog-page .blog-pagination button{background:#fff;border-color:#e2e7dd;color:#52604c}
+body.blog-page .blog-pagination button.active{background:#668d52;border-color:#668d52;color:#fff}
+body.blog-page .blog-footer{border-color:#e3e8df;color:#8a9385}
+body.blog-page .blog-footer a,body.blog-page .blog-read,body.blog-page .blog-back{color:#648a50}
+@media(max-width:600px){body.blog-page .blog-shell{padding-top:26px}body.blog-page .blog-article-text{font-size:14px;line-height:1.85}}
