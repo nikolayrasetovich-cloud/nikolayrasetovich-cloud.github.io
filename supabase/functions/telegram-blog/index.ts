@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
   const ownerUserId = Deno.env.get("BLOG_OWNER_USER_ID") || "";
-  if (!supabaseUrl || !serviceKey || !botToken) {
+  if (!supabaseUrl || !serviceKey || !botToken || !ownerUserId) {
     console.error("Missing required Edge Function secrets");
     return json({ ok: false, error: "Server is not configured" }, 500);
   }
@@ -40,8 +40,9 @@ Deno.serve(async (req) => {
   const text = rawText.trim();
   const photos = Array.isArray(message.photo) ? message.photo : [];
   const imageDocument = message.document && (message.document.mime_type || "").startsWith("image/") ? message.document : null;
+  const textDocument = message.document && ((message.document.mime_type || "").startsWith("text/") || /\\.(txt|md)$/i.test(message.document.file_name || "")) ? message.document : null;
   const file = photos.length ? photos[photos.length - 1] : imageDocument;
-  if (!text && !file) return json({ ok: true, skipped: "empty message" });
+  if (!text && !file && !textDocument) return json({ ok: true, skipped: "empty message" });
 
   let mediaUrl: string | null = null;
   if (file?.file_id) {
@@ -97,8 +98,8 @@ Deno.serve(async (req) => {
 
   const previousMedia: string[] = Array.isArray(existing?.media_urls) ? existing.media_urls : [];
   const mediaUrls = mediaUrl && !previousMedia.includes(mediaUrl) ? [...previousMedia, mediaUrl] : previousMedia;
-  const body = text || existing?.body || (mediaUrls.length ? "Фотографии из Telegram." : "");
-  const title = text ? proposedTitle : (existing?.title || proposedTitle);
+  const body = fullText || existing?.body || (mediaUrls.length ? "Фотографии из Telegram." : "");
+  const title = fullText ? proposedTitle : (existing?.title || proposedTitle);
   const payload = {
     title,
     body,
