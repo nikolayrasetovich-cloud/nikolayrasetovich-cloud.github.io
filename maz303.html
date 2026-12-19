@@ -68,7 +68,7 @@ const rubberMap=makeCanvasTexture((c,w,h)=>{
  for(let x=-h;x<w+h;x+=34){c.save();c.translate(x,0);c.fillStyle='#42484b';c.beginPath();c.moveTo(0,0);c.lineTo(12,0);c.lineTo(h+12,h);c.lineTo(h,h);c.closePath();c.fill();c.restore();}
 });
 const fabricMap=makeCanvasTexture((c,w,h)=>{c.fillStyle='#176b68';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){c.fillStyle='rgba(210,245,235,.10)';c.fillRect(0,y,w,1);}for(let x=0;x<w;x+=5){c.fillStyle='rgba(0,20,25,.13)';c.fillRect(x,0,1,h);}});
-const paint= new THREE.MeshStandardMaterial({color:'#e6edf0',map:paintMap,roughnessMap:paintRoughness,roughness:.3,metalness:.48,metalnessMap:paintRoughness});
+const paint= new THREE.MeshStandardMaterial({color:'#e6edf0',map:paintMap,roughnessMap:paintRoughness,roughness:.3,metalness:.42});
 const dark=standard('#111a22',.65,.25),rubber=new THREE.MeshStandardMaterial({color:'#777b7e',map:rubberMap,roughness:.96,metalness:0}),steel=standard('#84949f',.28,.82),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',map:fabricMap,roughness:.9,metalness:0}),floorMat=standard('#252f38',.85,.02);
 const glassMap=makeCanvasTexture((c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#d7f0f8');g.addColorStop(.38,'#6e9eaf');g.addColorStop(.72,'#203c50');g.addColorStop(1,'#b4d2df');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.20)';c.fillRect(w*.08,0,w*.025,h);c.fillRect(w*.78,0,w*.012,h);});
 const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,map:glassMap,roughness:.12,metalness:.12,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,clearcoat:1,clearcoatRoughness:.08});
