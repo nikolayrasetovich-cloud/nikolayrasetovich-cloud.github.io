@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Инженерная реконструкция МАЗ 303-047 по открытым заводским характеристикам. Не является оригинальной CAD-моделью МАЗ.">
+<title>МАЗ 303-047 — инженерная 3D-реконструкция | TTFBB</title>
+<style>
+:root{color-scheme:dark;--bg:#08111b;--panel:rgba(9,18,29,.84);--line:#b9d3eb2b;--txt:#edf5fc;--muted:#91a5ba;--mint:#6de3c2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Inter,"Roboto Condensed",system-ui,sans-serif}#stage{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:clamp(12px,2vw,26px);display:flex;flex-direction:column;justify-content:space-between;gap:12px}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top>* ,.bottom>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1px solid var(--mint);border-radius:12px;display:grid;place-items:center;color:var(--mint);font-size:12px;font-weight:900;box-shadow:0 0 25px #6de3c222}.brand b{display:block;font-size:12px;letter-spacing:.17em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.13em;margin-top:4px}.pill,.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 18px 55px #0005}.pill{padding:9px 13px;border-radius:99px;color:#c5d5e5;font-size:9px;letter-spacing:.12em}.panel{pointer-events:auto;border-radius:16px;padding:15px}
+.side{position:absolute;right:clamp(12px,2vw,26px);top:82px;width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 158px);overflow:auto}
+h1{font-size:29px;letter-spacing:-.04em;margin:0 0 4px}.sub{color:var(--muted);font-size:11px;line-height:1.5;margin-bottom:14px}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.label{display:flex;justify-content:space-between;color:#9eb0c3;font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:10px}.swatches{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.swatch{width:27px;height:27px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer;box-shadow:inset 0 0 0 2px #07111b}.swatch.active{outline:2px solid var(--mint);outline-offset:3px}input[type=color]{width:32px;height:28px;padding:0;border:0;background:transparent;cursor:pointer}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn{border:1px solid var(--line);background:#ffffff09;color:var(--txt);border-radius:9px;padding:10px 8px;font-size:10px;cursor:pointer;transition:.2s}.btn:hover,.btn.active{border-color:#6de3c2aa;background:#6de3c21a;color:#cffff1}.toggleline{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin:9px 0;color:#d7e3ef}.switch{appearance:none;width:36px;height:20px;border-radius:20px;background:#334253;position:relative;cursor:pointer;transition:.2s;margin:0}.switch:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:#dce7f1;transition:.2s}.switch:checked{background:#318e78}.switch:checked:before{transform:translateX(16px);background:white}input[type=range]{width:100%;accent-color:var(--mint)}.rangeval{color:var(--mint);font-variant-numeric:tabular-nums}.hint{font-size:9px;color:var(--muted);line-height:1.5;margin-top:7px}
+.bottom{align-items:flex-end}.bottom .panel{max-width:330px}.specs{display:flex;gap:20px}.spec strong{display:block;font-size:16px}.spec small{color:var(--muted);font-size:9px;letter-spacing:.1em}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;transition:.25s;z-index:5;background:#0b1c28;border:1px solid #6de3c266;padding:10px 15px;border-radius:99px;font-size:11px;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.loading{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#08111b;transition:opacity .45s}.loading.hide{opacity:0;pointer-events:none}.loader{text-align:center;color:#b9c9d8;font-size:10px;letter-spacing:.16em}.bar{height:2px;width:160px;background:#263a49;margin:15px auto;overflow:hidden}.bar:after{content:"";display:block;width:45%;height:100%;background:var(--mint);animation:load 1s infinite ease-in-out}@keyframes load{to{transform:translateX(250%)}}
+@media(max-width:700px){.hud{padding:10px}.side{top:auto;bottom:67px;left:10px;right:10px;width:auto;max-height:47vh;padding:11px}.top{align-items:center}.brand b{font-size:10px}.brand small{font-size:8px}.pill{font-size:8px;padding:8px}.bottom .panel{padding:9px}.bottom .specs{gap:12px}.bottom .spec strong{font-size:13px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.170.0","three/addons/":"https://esm.sh/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="loading" id="loading"><div class="loader">MAZ 303 / PROCEDURAL 3D<div class="bar"></div>СОЗДАНИЕ МОДЕЛИ И СЦЕНЫ</div></div>
+<div class="hud">
+ <div class="top"><div class="brand"><div class="logo">303</div><div><b>TTFBB / VEHICLE LAB</b><small>URBAN BUS CONFIGURATOR</small></div></div><div class="pill">МАЗ 303-047 · ENGINEERING RECONSTRUCTION</div></div>
+ <aside class="panel side">
+  <h1>МАЗ 303-047</h1><div class="sub">МАЗ 303-047 · окрашенный металл, стекло с отражениями, фактурные шины и фирменные акцентные полосы.</div>
+  <div class="section"><div class="label">Окраска кузова <span>303-047</span></div><div class="swatches">
+   <button class="swatch active" data-color="#e6edf0" style="background:#e6edf0" aria-label="Светлый"></button><button class="swatch" data-color="#d9b52e" style="background:#d9b52e" aria-label="Жёлтый"></button><button class="swatch" data-color="#176b9b" style="background:#176b9b" aria-label="Синий"></button><button class="swatch" data-color="#b92d36" style="background:#b92d36" aria-label="Красный"></button><button class="swatch" data-color="#28634d" style="background:#28634d" aria-label="Зелёный"></button><button class="swatch" data-color="#252a33" style="background:#252a33" aria-label="Графит"></button><input id="customColor" type="color" value="#e6edf0" aria-label="Свой цвет">
+  </div></div>
+  <div class="section"><div class="label">Ракурс камеры</div><div class="btnrow"><button class="btn active" data-camera="overview">Общий вид</button><button class="btn" data-camera="front">Кабина и фары</button><button class="btn" data-camera="wheels">Шасси и колёса</button><button class="btn" data-camera="top">Вид сверху</button></div></div>
+  <div class="section"><div class="label">Системы</div><label class="toggleline">Фары и подсветка <input class="switch" id="lightsToggle" type="checkbox" checked></label><label class="toggleline">Открыть двери <input class="switch" id="doorsToggle" type="checkbox"></label><label class="toggleline">Режим движения <input class="switch" id="driveToggle" type="checkbox"></label></div>
+  <div class="section"><div class="label">Взрыв-схема <span class="rangeval" id="explodeValue">0%</span></div><input id="explode" type="range" min="0" max="100" value="0"><div class="hint">Плавно раздвигает крышу, кузов, интерьер и колёсные модули для демонстрации компоновки. Модель имеет три двустворчатых дверных проёма.</div></div>
+ </aside>
+ <div class="bottom"><div class="panel"><div class="label">Заводские габариты МАЗ-303-047</div><div class="specs"><div class="spec"><strong>12.43 м</strong><small>ДЛИНА</small></div><div class="spec"><strong>2.55 м</strong><small>ШИРИНА</small></div><div class="spec"><strong>3.15 м</strong><small>ВЫСОТА</small></div></div><div class="hint">Открытые характеристики МАЗ; форма деталей и их координаты реконструированы, не заводской CAD.</div></div><div class="pill">DRAG — ORBIT · SCROLL — ZOOM</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+let scene,camera,renderer,controls,root,bodyGroup,roofGroup,interiorGroup,doorGroup;
+const wheels=[],doorLeaves=[],headLamps=[],tailLamps=[],spots=[];
+let lightsOn=true,doorsOpen=false,driving=false,explodeTarget=0,explode=0,wheelTurn=0;
+const clock=new THREE.Clock();
+const cameraViews={
+ overview:[new THREE.Vector3(14,7.8,15),new THREE.Vector3(0,2,0)],
+ front:[new THREE.Vector3(11,4.1,2.4),new THREE.Vector3(4.3,2.1,0)],
+ wheels:[new THREE.Vector3(7,2.3,7.2),new THREE.Vector3(1.7,.8,0)],
+ top:[new THREE.Vector3(1,17,5),new THREE.Vector3(0,0,0)]
+};
+let cameraGoal=cameraViews.overview[0].clone(),targetGoal=cameraViews.overview[1].clone();
+const standard=(c,r=.45,m=.15)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function makeCanvasTexture(draw,w=512,h=512,repeatX=1,repeatY=1){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');draw(ctx,w,h);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(repeatX,repeatY);tex.anisotropy=8;return tex;
+}
+const paintMap=makeCanvasTexture((c,w,h)=>{
+ c.fillStyle='#eeeeeb';c.fillRect(0,0,w,h);
+ for(let i=0;i<11500;i++){const v=190+Math.random()*65;c.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.12)+')';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1);}
+ for(let y=0;y<h;y+=32){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,y,w,1);}
+ for(let i=0;i<220;i++){const x=Math.random()*w,y=Math.random()*h;c.fillStyle='rgba(70,85,95,.10)';c.fillRect(x,y,1,1);}
+});
+const paintRoughness=makeCanvasTexture((c,w,h)=>{c.fillStyle='#b8b8b8';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=155+Math.random()*90;c.fillStyle='rgb('+v+','+v+','+v+')';c.fillRect(Math.random()*w,Math.random()*h,1,1);}});
+const rubberMap=makeCanvasTexture((c,w,h)=>{
+ c.fillStyle='#24282b';c.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=16){c.fillStyle=y%32?'#30363a':'#171c20';c.fillRect(0,y,w,5);}
+ for(let x=-h;x<w+h;x+=34){c.save();c.translate(x,0);c.fillStyle='#42484b';c.beginPath();c.moveTo(0,0);c.lineTo(12,0);c.lineTo(h+12,h);c.lineTo(h,h);c.closePath();c.fill();c.restore();}
+});
+const fabricMap=makeCanvasTexture((c,w,h)=>{c.fillStyle='#176b68';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){c.fillStyle='rgba(210,245,235,.10)';c.fillRect(0,y,w,1);}for(let x=0;x<w;x+=5){c.fillStyle='rgba(0,20,25,.13)';c.fillRect(x,0,1,h);}});
+const paint= new THREE.MeshStandardMaterial({color:'#e6edf0',map:paintMap,roughnessMap:paintRoughness,roughness:.3,metalness:.42});
+const dark=standard('#111a22',.65,.25),rubber=new THREE.MeshStandardMaterial({color:'#777b7e',map:rubberMap,roughness:.96,metalness:0}),steel=standard('#84949f',.28,.82),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',map:fabricMap,roughness:.9,metalness:0}),floorMat=standard('#252f38',.85,.02);
+const glassMap=makeCanvasTexture((c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#d7f0f8');g.addColorStop(.38,'#6e9eaf');g.addColorStop(.72,'#203c50');g.addColorStop(1,'#b4d2df');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.20)';c.fillRect(w*.08,0,w*.025,h);c.fillRect(w*.78,0,w*.012,h);});
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,map:glassMap,roughness:.12,metalness:.12,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,clearcoat:1,clearcoatRoughness:.08});
+const glow=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.25});
+const headMat=glow(0xe4f8ff,2.4),tailMat=glow(0xff263c,1.8),markerMat=glow(0xffc75c,1.5);
+function addBox(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function addCylinder(parent,r,len,material,x,y,z,axis='y'){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,32),material);if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+function initScene(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x08111b);scene.fog=new THREE.FogExp2(0x08111b,.021);
+ camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.copy(cameraGoal);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#stage').appendChild(renderer.domElement);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=5;controls.maxDistance=32;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,2,0);
+ scene.add(new THREE.HemisphereLight(0xc5e0f6,0x26303b,1.9));
+ const key=new THREE.DirectionalLight(0xffefdc,3.2);key.position.set(-7,13,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-15;key.shadow.camera.right=15;key.shadow.camera.top=15;key.shadow.camera.bottom=-15;key.shadow.bias=-.0002;scene.add(key);
+ const fill=new THREE.DirectionalLight(0x83baff,1.5);fill.position.set(9,7,-8);scene.add(fill);
+ const rim=new THREE.DirectionalLight(0x6de3c2,2);rim.position.set(-2,8,-12);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(80,96),standard('#101d29',.95,.05));floor.rotation.x=-Math.PI/2;floor.position.y=-.14;floor.receiveShadow=true;scene.add(floor);
+ const podium=new THREE.Mesh(new THREE.CylinderGeometry(7.5,7.7,.28,96),standard('#172633',.4,.58));podium.position.y=.02;podium.receiveShadow=true;podium.castShadow=true;scene.add(podium);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(7.15,.025,8,128),glow(0x2d9d8a,1.2));ring.rotation.x=Math.PI/2;ring.position.y=.17;scene.add(ring);
+ const grid=new THREE.GridHelper(100,100,0x263b4a,0x172938);grid.position.y=-.105;scene.add(grid);
+}
+function makeWheel(x,z){
+ const pivot=new THREE.Group();pivot.position.set(x,.52,z);root.add(pivot);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,40),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
+ addCylinder(pivot,.43,.38,steel,0,0,0,'x');addCylinder(pivot,.25,.4,standard('#c7d2d9',.22,.9),0,0,0,'x');addCylinder(pivot,.11,.42,dark,0,0,0,'x');
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const tread=addBox(pivot,.18,.055,.12,dark,Math.cos(a)*.477,Math.sin(a)*.477,0);tread.rotation.z=a;}
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;addCylinder(pivot,.025,.42,steel,0,Math.cos(a)*.24,Math.sin(a)*.24,'x');}
+ wheels.push(pivot);
+}
+function makeSeat(parent,x,z,rotation=0){
+ const g=new THREE.Group();g.position.set(x,1.58,z);g.rotation.y=rotation;parent.add(g);
+ addBox(g,.48,.12,.48,seatMat,0,.42,0);const back=addBox(g,.48,.68,.13,seatMat,0,.79,-.17);back.rotation.x=-.08;
+ addBox(g,.055,.42,.5,steel,-.29,.63,0);addBox(g,.055,.42,.5,steel,.29,.63,0);
+}
+function buildVehicle(){
+ root=new THREE.Group();scene.add(root);
+ const chassis=new THREE.Group();root.add(chassis);
+ addBox(chassis,10.6,.34,1.95,dark,0,.62,0);addBox(chassis,10.2,.18,.16,steel,0,.85,-.78);addBox(chassis,10.2,.18,.16,steel,0,.85,.78);
+ for(let x=-4.5;x<=4.51;x+=1.5)addBox(chassis,.13,.26,1.55,steel,x,.65,0);
+ for(const x of [-2.75,2.75]){addCylinder(chassis,.11,2.25,steel,x,.77,0,'z');for(const z of [-.68,.68]){addCylinder(chassis,.22,.28,dark,x,.98,z);addCylinder(chassis,.15,.3,steel,x,.98,z);}}
+ addBox(chassis,2.7,.48,1.15,standard('#263b48',.65,.5),-.2,.98,0);addBox(chassis,1.2,.34,1.4,standard('#354b58',.55,.55),2.6,.94,0);
+ for(let i=0;i<5;i++)addBox(chassis,.12,.24,1.3,steel,-1.7+i*.72,.99,0);
+ [[-2.75,.98],[-2.75,-.98],[2.75,.98],[2.75,-.98]].forEach(v=>makeWheel(v[0],v[1]));
+ bodyGroup=new THREE.Group();root.add(bodyGroup);
+ addBox(bodyGroup,10.7,2.42,2.48,paint,0,2.34,0);addBox(bodyGroup,10.35,.18,2.5,dark,0,1.16,0);
+ addBox(bodyGroup,.16,1.72,2.27,paint,5.32,2.72,0);
+ const windshield=addBox(bodyGroup,.035,1.27,2.02,glass,5.415,3.02,0);windshield.rotation.z=-.12;
+ addBox(bodyGroup,.06,.12,2.2,dark,5.42,2.22,0);addBox(bodyGroup,.035,1.05,1.9,glass,-5.415,3,0);
+ for(const side of [-1,1]){
+  const z=side*1.253;
+  // Layered lower-body accent graphics and a restrained model badge.
+  addBox(bodyGroup,10.05,.075,.035,standard('#102c3b',.42,.35),0,1.72,side*1.258);
+  addBox(bodyGroup,9.45,.026,.04,glow(0x43cbb0,.38),-.12,1.79,side*1.262);
+  const badgeTexture=makeCanvasTexture((c,w,h)=>{
+   c.clearRect(0,0,w,h);c.fillStyle='rgba(7,24,36,.94)';c.beginPath();c.roundRect(4,4,w-8,h-8,14);c.fill();
+   c.strokeStyle='#65d8bf';c.lineWidth=5;c.stroke();
+   c.fillStyle='#f0f7fa';c.font='bold 54px Arial';c.fillText('MAZ 303-047',24,68);
+   c.fillStyle='#83b9c5';c.font='22px Arial';c.fillText('LOW FLOOR  ·  CITY BUS',27,101);
+  },512,128);
+  const badge=new THREE.Mesh(new THREE.PlaneGeometry(1.48,.37),new THREE.MeshStandardMaterial({map:badgeTexture,transparent:true,roughness:.55,metalness:.18,side:THREE.DoubleSide}));
+  badge.position.set(-3.55,1.98,side*1.282);if(side<0)badge.rotation.y=Math.PI;bodyGroup.add(badge);
+  addBox(bodyGroup,8.85,1.08,.035,glass,-.25,3.12,z);
+  for(let x=-4.45;x<=4.46;x+=1.48)addBox(bodyGroup,.035,1.08,.055,steel,x,3.12,z+side*.025);
+  addBox(bodyGroup,9,.07,.07,dark,-.25,2.54,z+side*.035);
+  addBox(bodyGroup,.58,.055,.055,steel,4.82,3.35,side*1.42);addBox(bodyGroup,.24,.34,.12,dark,4.55,3.36,side*1.66);
+  for(const x of [-3.65,3.7]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.79,.095,10,40,Math.PI),dark);arch.position.set(x,1.22,side*1.26);arch.rotation.z=Math.PI;arch.castShadow=true;bodyGroup.add(arch);}
+  addBox(bodyGroup,9.9,.055,.06,steel,0,1.55,side*1.27);
+ }
+ addBox(bodyGroup,.22,.34,2.3,dark,5.39,1.34,0);addBox(bodyGroup,.04,.32,1.15,dark,5.51,3.88,0);addBox(bodyGroup,.05,.22,.92,glow(0x8be4c8,.35),5.54,3.89,0);
+ for(let i=0;i<7;i++)addBox(bodyGroup,.035,.035,1,steel,5.52,1.55+i*.055,0);
+ for(const z of [-.82,.82]){
+  addBox(bodyGroup,.12,.28,.42,dark,5.48,1.9,z);headLamps.push(addBox(bodyGroup,.14,.16,.29,headMat,5.56,1.94,z));
+  const spot=new THREE.SpotLight(0xd9f4ff,3.2,12,Math.PI/7,.45,1.4);spot.position.set(5.65,1.95,z);spot.target.position.set(11,1.1,z);scene.add(spot,spot.target);spots.push(spot);
+  addBox(bodyGroup,.12,.72,.28,dark,-5.48,2.15,z);tailLamps.push(addBox(bodyGroup,.14,.58,.18,tailMat,-5.56,2.15,z));
+ }
+ for(const side of [-1,1])addBox(bodyGroup,.08,.12,.16,markerMat,4.75,2.1,side*1.29);
+ roofGroup=new THREE.Group();root.add(roofGroup);addBox(roofGroup,8.5,.18,2.2,paint,-.2,3.62,0);
+ addBox(roofGroup,2.5,.48,1.45,standard('#657985',.55,.5),-1.6,3.98,0);
+ for(let i=0;i<8;i++)addBox(roofGroup,.06,.28,1.25,steel,-2.6+i*.28,4,0);
+ addBox(roofGroup,2,.36,1.35,standard('#293c48',.5,.65),2.2,3.9,0);
+ for(let i=0;i<5;i++)addBox(roofGroup,.08,.42,1.15,steel,1.55+i*.28,3.93,0);
+ interiorGroup=new THREE.Group();root.add(interiorGroup);addBox(interiorGroup,9.9,.12,2.1,floorMat,0,1.52,0);
+ for(let x=-3.6;x<=3.2;x+=1.45){makeSeat(interiorGroup,x,-.68,0);makeSeat(interiorGroup,x,.68,Math.PI);}
+ addBox(interiorGroup,1.35,.18,.9,dark,4.25,1.8,-.52);addBox(interiorGroup,.75,.52,.65,standard('#263c4b',.45,.35),4.6,2.12,-.55);
+ const steering=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,10,32),dark);steering.position.set(4.85,2.3,.05);steering.rotation.y=Math.PI/2;interiorGroup.add(steering);
+ for(const z of [-.92,.92]){for(let x=-4.1;x<4.2;x+=1.25)addCylinder(interiorGroup,.025,1.45,steel,x,2.28,z);addCylinder(interiorGroup,.025,8.3,steel,0,2.95,z,'x');}
+ doorGroup=new THREE.Group();root.add(doorGroup);
+ for(const x of [3.75,.05,-3.65]){const pair=new THREE.Group();pair.position.set(x,2.27,1.255);doorGroup.add(pair);
+  for(const sign of [-1,1]){const leaf=new THREE.Group();leaf.position.x=sign*.38;pair.add(leaf);addBox(leaf,.72,1.72,.075,paint,0,0,0);addBox(leaf,.58,1.08,.025,glass,0,.26,.05);addBox(leaf,.035,.12,.03,steel,0,-.7,.055);doorLeaves.push({leaf,sign});}}
+ for(const side of [-1,1])for(let i=0;i<3;i++){addBox(bodyGroup,.48,.34,.025,dark,-2.5+i*.62,1.9,side*1.27);addBox(bodyGroup,.035,.22,.03,steel,-2.28+i*.62,1.9,side*1.3);}
+}
+function setPaint(color,button){paint.color.set(color);document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b===button));document.querySelector('#customColor').value=color;}
+function updateLights(){headLamps.forEach(m=>m.material=lightsOn?headMat:standard('#53616a'));tailLamps.forEach(m=>m.material=lightsOn?tailMat:standard('#4b2027'));spots.forEach(s=>s.intensity=lightsOn?3.2:0);}
+function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1500);}
+function setupUI(){
+ document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setPaint(b.dataset.color,b)));
+ document.querySelector('#customColor').addEventListener('input',e=>setPaint(e.target.value,null));
+ document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>{const v=cameraViews[b.dataset.camera];cameraGoal.copy(v[0]);targetGoal.copy(v[1]);document.querySelectorAll('[data-camera]').forEach(x=>x.classList.toggle('active',x===b));}));
+ document.querySelector('#lightsToggle').addEventListener('change',e=>{lightsOn=e.target.checked;updateLights();});
+ document.querySelector('#doorsToggle').addEventListener('change',e=>{doorsOpen=e.target.checked;toast(doorsOpen?'Двери открываются':'Двери закрываются');});
+ document.querySelector('#driveToggle').addEventListener('change',e=>{driving=e.target.checked;toast(driving?'Режим движения включён':'Автобус остановлен');});
+ document.querySelector('#explode').addEventListener('input',e=>{explodeTarget=Number(e.target.value)/100;document.querySelector('#explodeValue').textContent=e.target.value+'%';});
+}
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ camera.position.lerp(cameraGoal,1-Math.pow(.001,dt));controls.target.lerp(targetGoal,1-Math.pow(.001,dt));controls.update();
+ explode=THREE.MathUtils.damp(explode,explodeTarget,3.2,dt);
+ roofGroup.position.y=.85*explode;bodyGroup.position.y=.42*explode;interiorGroup.position.y=-.3*explode;doorGroup.position.z=.55*explode;
+ wheels.forEach((w,i)=>{w.position.z=(i%2===0?1:-1)*(.98+.58*explode);if(driving)w.rotation.x+=dt*2.7;});
+ root.position.y=driving?.022*Math.sin(t*18):THREE.MathUtils.damp(root.position.y,0,5,dt);
+ doorLeaves.forEach(({leaf,sign})=>{leaf.rotation.y=THREE.MathUtils.damp(leaf.rotation.y,doorsOpen?sign*.92:0,4.5,dt);});
+ renderer.render(scene,camera);
+}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));}
+initScene();buildVehicle();root.scale.set(1.118,.76,1.03);setupUI();updateLights();window.addEventListener('resize',resize);animate();
+window.addEventListener('load',()=>setTimeout(()=>document.querySelector('#loading').classList.add('hide'),350));
+</script>
+</body></html>
