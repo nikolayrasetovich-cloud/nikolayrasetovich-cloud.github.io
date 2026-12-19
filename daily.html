@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ежедневная словесная игра TTFBB. Новое слово каждый день!"><meta name="theme-color" content="#111318">
+<title>Слово дня — TTFBB COMPANY</title><link rel="icon" href="/images/TTF.png" type="image/png">
+<link rel="stylesheet" href="/styles/style.css"><link rel="stylesheet" href="/styles/games-nav.css"><link rel="stylesheet" href="/styles/supabase-ui.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles/daily.css"></head>
+<body class="daily-page"><div class="background"></div>
+<header class="navbar"><div class="nav-container"><a href="/index.html" class="logo"><img src="/images/TTF.png" alt="TTFBB"></a><nav><ul class="nav-menu">
+<li><a href="/newswire.html">НОВОСТНАЯ ЛЕНТА</a></li><li><a href="/videos.html">ВИДЕОРОЛИКИ</a></li><li><a href="/music.html">МУЗЫКА</a></li><li><a href="/schedule.html">РАСПИСАНИЕ</a></li>
+<li class="nav-games-item"><a href="/games.html" class="nav-games-link" aria-haspopup="true">ИГРЫ <i class="fas fa-chevron-down" aria-hidden="true"></i></a><div class="nav-games-dropdown" aria-label="Игры">
+<a href="/daily.html"><span class="nav-game-icon">🟩</span><span><strong>Слово дня</strong><small>Новое слово ежедневно</small></span><i class="fas fa-arrow-up-right-from-square"></i></a>
+<a href="/ttfboom.html"><span class="nav-game-icon clicker">🪙</span><span><strong>TTFBB Clicker</strong><small>Кликай и развивайся</small></span><i class="fas fa-arrow-up-right-from-square"></i></a>
+<a href="/farm.html"><span class="nav-game-icon farm">🌱</span><span><strong>Моя ферма</strong><small>Сажай и собирай урожай</small></span><i class="fas fa-arrow-up-right-from-square"></i></a><a class="nav-games-all" href="/games.html">Все игры <span>→</span></a></div></li></ul></nav>
+<div id="authArea" class="auth-area"><a class="auth-link" href="/character.html">Войти</a></div><button class="burger" aria-label="Меню"><span></span><span></span><span></span></button></div></header>
+<main class="daily-wrap"><section class="daily-intro"><span class="daily-kicker">TTFBB COMPANY · DAILY CHALLENGE</span><h1>Слово <span>дня.</span></h1><p>Одно слово. Шесть попыток. Новый вызов каждый день.</p><div class="daily-date" id="dailyDate"></div></section>
+<section class="daily-game" aria-label="Игра Слово дня"><div class="daily-status"><span>ПОПЫТКИ <b id="attemptCount">0 / 6</b></span><span class="daily-streak">🔥 Серия: <b id="streakCount">0</b></span></div>
+<div id="board" class="daily-board" aria-label="Игровое поле"></div><p id="gameMessage" class="daily-message" role="status">Введи любое слово из пяти букв.</p><div id="keyboard" class="daily-keyboard" aria-label="Экранная клавиатура"></div>
+<div class="daily-actions"><button id="shareButton" class="daily-share" disabled>Поделиться результатом ↗</button><button id="resetInfo" class="daily-help">Как играть?</button></div><div id="shareStatus" class="daily-share-status" role="status"></div></section>
+<section class="daily-stats"><div><strong id="playedCount">0</strong><span>Сыграно</span></div><div><strong id="winRate">0%</strong><span>Побед</span></div><div><strong id="bestStreak">0</strong><span>Лучшая серия</span></div></section>
+<p class="daily-footnote">Одна общая загадка для всех. Результат сохраняется на этом устройстве.</p></main>
+<footer class="daily-footer"><a href="/games.html">← Все игры TTFBB</a><span>© TTFBB COMPANY</span></footer>
+<script type="module" src="/js/app.js?v=48"></script><script type="module" src="/js/daily.js"></script></body></html>

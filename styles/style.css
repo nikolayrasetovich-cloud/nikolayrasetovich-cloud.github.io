@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap');
+
 * {
             margin: 0;
             padding: 0;
@@ -1978,4 +1980,11 @@ body:has(.hero) button[class*="friends"],
 body:has(.hero) a[id*="friends"],
 body:has(.hero) a[class*="friends"] {
     display: none !important;
+}
+
+/* Site-wide typography refresh: close, heavy condensed Cyrillic sans */
+:root { --site-font: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif; }
+html, body { font-family: var(--site-font); }
+body:not(.rdr-page) :is(h1,h2,h3,h4,h5,h6,p,a,button,input,textarea,select,label,li,span,div,small,strong,em,nav,header,footer,section,article) {
+  font-family: var(--site-font);
 }
