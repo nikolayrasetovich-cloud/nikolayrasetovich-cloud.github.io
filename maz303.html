@@ -24,7 +24,7 @@ h1{font-size:29px;letter-spacing:-.04em;margin:0 0 4px}.sub{color:var(--muted);f
 <div class="hud">
  <div class="top"><div class="brand"><div class="logo">303</div><div><b>TTFBB / VEHICLE LAB</b><small>URBAN BUS CONFIGURATOR</small></div></div><div class="pill">МАЗ 303-047 · ENGINEERING RECONSTRUCTION</div></div>
  <aside class="panel side">
-  <h1>МАЗ 303-047</h1><div class="sub">Низкопольный городской автобус · инженерная реконструкция по открытым данным. Геометрия отдельных узлов оценочная.</div>
+  <h1>МАЗ 303-047</h1><div class="sub">МАЗ 303-047 · окрашенный металл, стекло с отражениями, фактурные шины и фирменные акцентные полосы.</div>
   <div class="section"><div class="label">Окраска кузова <span>303-047</span></div><div class="swatches">
    <button class="swatch active" data-color="#e6edf0" style="background:#e6edf0" aria-label="Светлый"></button><button class="swatch" data-color="#d9b52e" style="background:#d9b52e" aria-label="Жёлтый"></button><button class="swatch" data-color="#176b9b" style="background:#176b9b" aria-label="Синий"></button><button class="swatch" data-color="#b92d36" style="background:#b92d36" aria-label="Красный"></button><button class="swatch" data-color="#28634d" style="background:#28634d" aria-label="Зелёный"></button><button class="swatch" data-color="#252a33" style="background:#252a33" aria-label="Графит"></button><input id="customColor" type="color" value="#e6edf0" aria-label="Свой цвет">
   </div></div>
@@ -51,8 +51,27 @@ const cameraViews={
 };
 let cameraGoal=cameraViews.overview[0].clone(),targetGoal=cameraViews.overview[1].clone();
 const standard=(c,r=.45,m=.15)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const paint=standard('#e6edf0',.3,.42),dark=standard('#111a22',.65,.25),rubber=standard('#171b20',.9,.05),steel=standard('#84949f',.28,.82),seatMat=standard('#176b68',.72,.05),floorMat=standard('#252f38',.85,.02);
-const glass=new THREE.MeshPhysicalMaterial({color:0x9fc6d7,roughness:.13,metalness:.08,transparent:true,opacity:.48,depthWrite:false,side:THREE.DoubleSide});
+function makeCanvasTexture(draw,w=512,h=512,repeatX=1,repeatY=1){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');draw(ctx,w,h);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(repeatX,repeatY);tex.anisotropy=8;return tex;
+}
+const paintMap=makeCanvasTexture((c,w,h)=>{
+ c.fillStyle='#eeeeeb';c.fillRect(0,0,w,h);
+ for(let i=0;i<11500;i++){const v=190+Math.random()*65;c.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.12)+')';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1);}
+ for(let y=0;y<h;y+=32){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,y,w,1);}
+ for(let i=0;i<220;i++){const x=Math.random()*w,y=Math.random()*h;c.fillStyle='rgba(70,85,95,.10)';c.fillRect(x,y,1,1);}
+});
+const paintRoughness=makeCanvasTexture((c,w,h)=>{c.fillStyle='#b8b8b8';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=155+Math.random()*90;c.fillStyle='rgb('+v+','+v+','+v+')';c.fillRect(Math.random()*w,Math.random()*h,1,1);}});
+const rubberMap=makeCanvasTexture((c,w,h)=>{
+ c.fillStyle='#24282b';c.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=16){c.fillStyle=y%32?'#30363a':'#171c20';c.fillRect(0,y,w,5);}
+ for(let x=-h;x<w+h;x+=34){c.save();c.translate(x,0);c.fillStyle='#42484b';c.beginPath();c.moveTo(0,0);c.lineTo(12,0);c.lineTo(h+12,h);c.lineTo(h,h);c.closePath();c.fill();c.restore();}
+});
+const fabricMap=makeCanvasTexture((c,w,h)=>{c.fillStyle='#176b68';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){c.fillStyle='rgba(210,245,235,.10)';c.fillRect(0,y,w,1);}for(let x=0;x<w;x+=5){c.fillStyle='rgba(0,20,25,.13)';c.fillRect(x,0,1,h);}});
+const paint= new THREE.MeshStandardMaterial({color:'#e6edf0',map:paintMap,roughnessMap:paintRoughness,roughness:.3,metalness:.48,metalnessMap:paintRoughness});
+const dark=standard('#111a22',.65,.25),rubber=new THREE.MeshStandardMaterial({color:'#777b7e',map:rubberMap,roughness:.96,metalness:0}),steel=standard('#84949f',.28,.82),seatMat=new THREE.MeshStandardMaterial({color:'#ffffff',map:fabricMap,roughness:.9,metalness:0}),floorMat=standard('#252f38',.85,.02);
+const glassMap=makeCanvasTexture((c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#d7f0f8');g.addColorStop(.38,'#6e9eaf');g.addColorStop(.72,'#203c50');g.addColorStop(1,'#b4d2df');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.20)';c.fillRect(w*.08,0,w*.025,h);c.fillRect(w*.78,0,w*.012,h);});
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,map:glassMap,roughness:.12,metalness:.12,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,clearcoat:1,clearcoatRoughness:.08});
 const glow=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.25});
 const headMat=glow(0xe4f8ff,2.4),tailMat=glow(0xff263c,1.8),markerMat=glow(0xffc75c,1.5);
 function addBox(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
@@ -99,7 +118,19 @@ function buildVehicle(){
  const windshield=addBox(bodyGroup,.035,1.27,2.02,glass,5.415,3.02,0);windshield.rotation.z=-.12;
  addBox(bodyGroup,.06,.12,2.2,dark,5.42,2.22,0);addBox(bodyGroup,.035,1.05,1.9,glass,-5.415,3,0);
  for(const side of [-1,1]){
-  const z=side*1.253;addBox(bodyGroup,8.85,1.08,.035,glass,-.25,3.12,z);
+  const z=side*1.253;
+  // Layered lower-body accent graphics and a restrained model badge.
+  addBox(bodyGroup,10.05,.075,.035,standard('#102c3b',.42,.35),0,1.72,side*1.258);
+  addBox(bodyGroup,9.45,.026,.04,glow(0x43cbb0,.38),-.12,1.79,side*1.262);
+  const badgeTexture=makeCanvasTexture((c,w,h)=>{
+   c.clearRect(0,0,w,h);c.fillStyle='rgba(7,24,36,.94)';c.beginPath();c.roundRect(4,4,w-8,h-8,14);c.fill();
+   c.strokeStyle='#65d8bf';c.lineWidth=5;c.stroke();
+   c.fillStyle='#f0f7fa';c.font='bold 54px Arial';c.fillText('MAZ 303-047',24,68);
+   c.fillStyle='#83b9c5';c.font='22px Arial';c.fillText('LOW FLOOR  ·  CITY BUS',27,101);
+  },512,128);
+  const badge=new THREE.Mesh(new THREE.PlaneGeometry(1.48,.37),new THREE.MeshStandardMaterial({map:badgeTexture,transparent:true,roughness:.55,metalness:.18,side:THREE.DoubleSide}));
+  badge.position.set(-3.55,1.98,side*1.282);if(side<0)badge.rotation.y=Math.PI;bodyGroup.add(badge);
+  addBox(bodyGroup,8.85,1.08,.035,glass,-.25,3.12,z);
   for(let x=-4.45;x<=4.46;x+=1.48)addBox(bodyGroup,.035,1.08,.055,steel,x,3.12,z+side*.025);
   addBox(bodyGroup,9,.07,.07,dark,-.25,2.54,z+side*.035);
   addBox(bodyGroup,.58,.055,.055,steel,4.82,3.35,side*1.42);addBox(bodyGroup,.24,.34,.12,dark,4.55,3.36,side*1.66);
