@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>Автобусный парк OMSI 2 — TTFBB</title>
+<link rel="stylesheet" href="/styles/omsi-depot.css">
+</head>
+<body>
+<div class="depot-shell">
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">Т</span><span>TTFBB <small>TRANSPORT DIVISION</small></span></a><span class="sim-label">OMSI 2 · ДИСПЕТЧЕРСКАЯ</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">АВТОБУСНЫЙ ПАРК / ДИСПЕТЧЕРСКАЯ</p><h1>Парк на линии<span>.</span></h1><p class="intro">Распределяй машины и смены, следи за занятостью водителей и выпуском на маршрут.</p><div class="map-chip"><i></i> Чистогорская область <b>2025 Rework</b></div></div><div class="hero-stamp"><strong>07</strong><span>ЕДИНИЦ ТЕХНИКИ</span><small>OMSI 2 FLEET</small></div></section>
+<section class="stats" aria-label="Сводка"><article><span>АВТОБУСОВ В ПАРКЕ</span><strong id="busCount">7</strong></article><article><span>ВОДИТЕЛЕЙ</span><strong id="driverCount">0</strong></article><article><span>НАЗНАЧЕНО СМЕН</span><strong id="shiftCount">0</strong></article><article><span>СЕГОДНЯ НА ЛИНИИ</span><strong id="todayCount">0</strong></article></section>
+<section class="workspace">
+<div class="panel roster"><div class="panel-head"><div><p class="eyebrow">PERSONNEL</p><h2>Водители</h2></div><span class="counter" id="rosterCounter">0</span></div>
+<form id="driverForm" class="inline-form"><label class="sr-only" for="driverName">Имя водителя</label><input id="driverName" maxlength="50" placeholder="Имя и фамилия водителя" required><button type="submit" aria-label="Добавить водителя">+</button></form>
+<div id="driverList" class="driver-list"><div class="empty">Пока нет водителей. Добавь первого сотрудника.</div></div></div>
+<div class="panel assignment"><div class="panel-head"><div><p class="eyebrow">DISPATCH / NEW TASK</p><h2>Назначить смену</h2></div><span class="live-dot">ДИСПЕТЧЕР</span></div>
+<form id="shiftForm" class="shift-form">
+<label>Водитель<select id="shiftDriver" required><option value="">Сначала добавь водителя</option></select></label>
+<label>Автобус<select id="shiftBus" required></select></label>
+<div class="form-row"><label>Дата<input id="shiftDate" type="date" required></label><label>Смена<select id="shiftKind"><option value="Утренняя">Утренняя · 06:00–14:00</option><option value="Дневная">Дневная · 14:00–22:00</option><option value="Ночная">Ночная · 22:00–06:00</option><option value="Своя">Свои часы</option></select></label></div>
+<div class="form-row custom-time" id="customTime" hidden><label>Начало<input id="startTime" type="time" value="08:00"></label><label>Окончание<input id="endTime" type="time" value="16:00"></label></div>
+<label>Маршрут / примечание<input id="shiftNote" maxlength="90" placeholder="Например: маршрут 12, выпуск №2"></label>
+<button class="primary-btn" type="submit">＋ Добавить смену</button><p class="form-hint" id="formMessage" role="status">Пересечения по водителю и автобусу проверяются автоматически.</p>
+</form></div></section>
+<section class="panel fleet-panel"><div class="panel-head"><div><p class="eyebrow">VEHICLE DATABASE</p><h2>Автобусы парка</h2></div><span class="counter">07 UNITS</span></div><div class="fleet-grid" id="fleetGrid"></div></section>
+<section class="panel schedule-panel"><div class="panel-head"><div><p class="eyebrow">DAILY OPERATIONS</p><h2>График смен</h2></div><label class="filter-label">Показать дату<input id="filterDate" type="date"></label></div><div class="table-wrap"><table><thead><tr><th>ДАТА</th><th>ВОДИТЕЛЬ</th><th>АВТОБУС</th><th>СМЕНА</th><th>МАРШРУТ / ПРИМЕЧАНИЕ</th><th></th></tr></thead><tbody id="scheduleBody"></tbody></table></div><div id="scheduleEmpty" class="empty">Смен пока нет. Создай первое назначение выше.</div></section>
+</main><footer><span>TTFBB TRANSPORT DIVISION</span><span>Локальная диспетчерская · данные хранятся в этом браузере</span></footer>
+</div><script src="/js/omsi-depot.js" defer></script>
+</body></html>
