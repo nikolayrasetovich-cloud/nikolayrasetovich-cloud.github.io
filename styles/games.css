@@ -5,3 +5,4 @@
 /* Clean dark background for the games hub */
 body:has(.games-page){background:#08090d;}
 body:has(.games-page) > .background{display:none;}
+.daily-card{border-color:rgba(125,154,255,.28)}.daily-art{height:225px;flex-direction:column;gap:8px;background:radial-gradient(ellipse at center,rgba(89,139,103,.28),transparent 65%),linear-gradient(135deg,#182a24,#10171a)}.daily-art>span{font-size:58px;letter-spacing:8px}.daily-art strong{font-size:25px;letter-spacing:2px;color:#f3f5ef}.daily-art small{font-size:9px;letter-spacing:2.5px;color:#91b79a}.daily-card .game-card-content h3{color:#fff}.daily-card .game-card-content>p{color:#9a9daa}.daily-card .game-card-link{color:#9eb8a1}.daily-card:hover{border-color:rgba(135,190,145,.6)}
