@@ -85,7 +85,7 @@ function renderComfort(current,hourly,daily,hourIndex){
  else if(score>=25){label='НЕ ОЧЕНЬ КОМФОРТНО';advice='Лучше подготовиться к ветру, осадкам или температуре.';color='#efb17b';}
  else{label='НЕКОМФОРТНО';advice='По возможности сократите время на улице и оденьтесь по условиям.';color='#ed8e8e';}
  $('comfortValue').textContent=score+'/100';$('comfortLabel').textContent=label;$('comfortAdvice').textContent=advice;$('comfortBar').style.width=score+'%';$('comfortBar').style.background='linear-gradient(90deg,'+color+',#d9f4ff)';
- $('heroComfortText').textContent=label;$('heroComfort').style.borderColor=color+'66';$('heroComfort .comfort-dot').style.background=color;$('heroComfort .comfort-dot').style.color=color;
+ $('heroComfortText').textContent=label;$('heroComfort').style.borderColor=color+'66';const comfortDot=$('heroComfort').querySelector('.comfort-dot');if(comfortDot){comfortDot.style.background=color;comfortDot.style.color=color;}
  $('comfortCard').style.setProperty('--comfort-color',color);
 }
 
