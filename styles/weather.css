@@ -46,3 +46,6 @@ body[data-weather="snow"] .hero-cloud{opacity:.72}
 .section-heading h2{ text-wrap:balance}
 @media(max-width:800px){.hero-cloud-overlays{opacity:.75}.cloud-a{left:4%;top:42%;width:310px}.cloud-b{left:35%;top:50%;width:350px}.cloud-c{top:61%;width:280px}.comfort-chip{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.hero-cloud,.weather-hero:before{animation:none!important}}
+
+/* Let the soft foreground cloud bank pass in front of the temperature typography. */
+.hero-cloud-overlays{z-index:5}.hero-content{z-index:4}.hero-topline{z-index:6}.hero-scroll,.weather-state{z-index:6}
