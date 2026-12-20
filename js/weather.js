@@ -1,7 +1,17 @@
 import * as THREE from 'three';
 
 const $ = (id) => document.getElementById(id);
-const state = { lat:55.7558, lon:37.6173, city:'Москва', country:'Россия', celsius:true, data:null, scene:null, renderer:null, particles:null, particleType:'rain', clock:null };
+const CITY_STORAGE_KEY='ttfbb-weather-city-v1';
+const UNIT_STORAGE_KEY='ttfbb-weather-unit-v1';
+function readStoredCity(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(CITY_STORAGE_KEY)||'null');
+  if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)&&typeof saved.city==='string')return saved;
+ }catch(error){console.warn('Saved city unavailable:',error);}
+ return null;
+}
+const savedCity=readStoredCity();
+const state = { lat:savedCity?.lat??55.7558, lon:savedCity?.lon??37.6173, city:savedCity?.city??'Москва', country:savedCity?.country??'Россия', celsius:localStorage.getItem(UNIT_STORAGE_KEY)!=='fahrenheit', data:null, scene:null, renderer:null, particles:null, particleType:'rain', clock:null };
 const weatherText = {0:'Ясное небо',1:'Преимущественно ясно',2:'Переменная облачность',3:'Пасмурно',45:'Туман',48:'Изморозь',51:'Лёгкая морось',53:'Морось',55:'Сильная морось',56:'Ледяная морось',57:'Сильная ледяная морось',61:'Небольшой дождь',63:'Дождь',65:'Сильный дождь',66:'Ледяной дождь',67:'Сильный ледяной дождь',71:'Небольшой снег',73:'Снег',75:'Сильный снег',77:'Снежная крупа',80:'Ливень',81:'Сильный ливень',82:'Очень сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Сильная гроза'};
 const weatherIcon = (code,day=true) => code===0?(day?'☀':'☾'):[1,2].includes(code)?(day?'◐':'☾'):[3,45,48].includes(code)?'☁':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'☂':[71,73,75,77,85,86].includes(code)?'❄':[95,96,99].includes(code)?'ϟ':'◌';
 const describe = code => weatherText[code] || 'Переменная погода';
@@ -9,7 +19,12 @@ const formatTime = value => value ? new Date(value).toLocaleTimeString('ru-RU',{
 const localTime = value => new Date(value).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 const toast = message => { const el=$('toast'); el.textContent=message; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2600); };
 
-function setCity(name,country,lat,lon){ state.city=name;state.country=country||'';state.lat=lat;state.lon=lon; $('locationName').textContent=[name,country].filter(Boolean).join(', '); $('citySearch').value=''; $('searchResults').classList.remove('show'); loadWeather(); }
+function setCity(name,country,lat,lon){
+ state.city=name;state.country=country||'';state.lat=lat;state.lon=lon;
+ try{localStorage.setItem(CITY_STORAGE_KEY,JSON.stringify({city:state.city,country:state.country,lat:state.lat,lon:state.lon}));}
+ catch(error){console.warn('Could not save selected city:',error);toast('Город выбран, но браузер не разрешил сохранить его.');}
+ $('locationName').textContent=[name,country].filter(Boolean).join(', '); $('citySearch').value=''; $('searchResults').classList.remove('show'); loadWeather();
+}
 async function searchCity(){
  const q=$('citySearch').value.trim(); if(!q)return;
  $('searchBtn').textContent='…';
@@ -135,6 +150,7 @@ function initMotion(){
 function updateClock(){const now=new Date();$('localClock').textContent=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
 $('searchBtn').addEventListener('click',searchCity);$('citySearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchCity();if(e.key==='Escape')$('searchResults').classList.remove('show');});
 document.addEventListener('click',e=>{if(!e.target.closest('.search-section'))$('searchResults').classList.remove('show');});
-$('unitToggle').addEventListener('click',()=>{state.celsius=!state.celsius;$('unitToggle').innerHTML=state.celsius?'°C <span>/</span> °F':'°F <span>/</span> °C';if(state.data)renderWeather();});
+$('unitToggle').addEventListener('click',()=>{state.celsius=!state.celsius;try{localStorage.setItem(UNIT_STORAGE_KEY,state.celsius?'celsius':'fahrenheit');}catch(error){}$('unitToggle').innerHTML=state.celsius?'°C <span>/</span> °F':'°F <span>/</span> °C';if(state.data)renderWeather();});
+$('unitToggle').innerHTML=state.celsius?'°C <span>/</span> °F':'°F <span>/</span> °C';
 $('locateBtn').addEventListener('click',()=>{if(!navigator.geolocation){toast('Геолокация не поддерживается браузером');return;}toast('Определяем ваше местоположение…');navigator.geolocation.getCurrentPosition(async pos=>{try{const {latitude,longitude}=pos.coords;const r=await fetch('https://geocoding-api.open-meteo.com/v1/reverse?latitude='+latitude+'&longitude='+longitude+'&language=ru&format=json');const d=await r.json();const p=d.results?.[0];setCity(p?.name||'Моё местоположение',p?.country||'',latitude,longitude);}catch{setCity('Моё местоположение','',pos.coords.latitude,pos.coords.longitude);}},()=>toast('Разрешите доступ к геолокации в браузере.'),{enableHighAccuracy:false,timeout:10000});});
 initScene();initMotion();updateClock();setInterval(updateClock,30000);loadWeather();setInterval(loadWeather,15*60*1000);
