@@ -27,7 +27,7 @@ async function searchCity(){
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadWeather(){
  $('updatedAt').textContent='ПОЛУЧАЕМ СВЕЖИЕ ДАННЫЕ…';
- const params=new URLSearchParams({latitude:state.lat,longitude:state.lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl',hourly:'temperature_2m,precipitation_probability,weather_code,visibility,uv_index',daily:'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max',timezone:'auto',forecast_days:'7'});
+ const params=new URLSearchParams({latitude:state.lat,longitude:state.lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover',hourly:'temperature_2m,precipitation_probability,weather_code,visibility,uv_index',daily:'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max',timezone:'auto',forecast_days:'7'});
  try{
   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params);
   if(!response.ok)throw new Error('Сервис прогноза временно недоступен');
@@ -51,9 +51,29 @@ function renderWeather(){
  const rain=Math.round(h.precipitation_probability[hourIndex]||0);$('rainValue').textContent=rain+'%';$('rainBar').style.width=rain+'%';
  $('visibilityValue').textContent=(h.visibility[hourIndex]/1000).toFixed(1)+' км';
  const uv=Number(day.uv_index_max[0]||0);$('uvValue').textContent=uv.toFixed(1);$('uvBar').style.left=Math.min(96,uv/12*100)+'%';$('uvLabel').textContent=uv<3?'НИЗКИЙ УРОВЕНЬ':uv<6?'УМЕРЕННЫЙ УРОВЕНЬ':uv<8?'ВЫСОКИЙ УРОВЕНЬ':'ОЧЕНЬ ВЫСОКИЙ';
- renderHourly(h,hourIndex);renderWeek(day);renderSun(day);
+ renderHourly(h,hourIndex);renderWeek(day);renderSun(day);renderComfort(c,h,day,hourIndex);
  setWeatherScene(code,isDay);
 }
+
+function renderComfort(current,hourly,daily,hourIndex){
+ const temp=current.temperature_2m,feels=current.apparent_temperature,humidity=current.relative_humidity_2m,wind=current.wind_speed_10m,rain=hourly.precipitation_probability[hourIndex]||0,uv=daily.uv_index_max[0]||0,cloud=current.cloud_cover||0;
+ let score=100;
+ const thermal=Math.abs(feels-21);score-=Math.max(0,thermal-3)*2.5;
+ score-=Math.max(0,humidity-60)*.28;score-=Math.max(0,35-humidity)*.16;
+ score-=Math.max(0,wind-18)*1.15;score-=rain*.22;score-=Math.max(0,uv-6)*1.2;
+ if(current.weather_code>=95)score-=18;else if([65,67,82,86].includes(current.weather_code))score-=12;else if([61,63,71,73,75,80,81,85].includes(current.weather_code))score-=7;
+ score=Math.max(0,Math.min(100,Math.round(score)));
+ let label,advice,color;
+ if(score>=82){label='ОЧЕНЬ КОМФОРТНО';advice='Отличные условия для прогулки и дел на улице.';color='#8ce2bd';}
+ else if(score>=65){label='КОМФОРТНО';advice='В целом приятная погода. Ориентируйтесь на ощущаемую температуру.';color='#b9e5a0';}
+ else if(score>=45){label='УМЕРЕННО';advice='Может понадобиться дополнительный слой одежды или зонт.';color='#e9d47b';}
+ else if(score>=25){label='НЕ ОЧЕНЬ КОМФОРТНО';advice='Лучше подготовиться к ветру, осадкам или температуре.';color='#efb17b';}
+ else{label='НЕКОМФОРТНО';advice='По возможности сократите время на улице и оденьтесь по условиям.';color='#ed8e8e';}
+ $('comfortValue').textContent=score+'/100';$('comfortLabel').textContent=label;$('comfortAdvice').textContent=advice;$('comfortBar').style.width=score+'%';$('comfortBar').style.background='linear-gradient(90deg,'+color+',#d9f4ff)';
+ $('heroComfortText').textContent=label;$('heroComfort').style.borderColor=color+'66';$('heroComfort .comfort-dot').style.background=color;$('heroComfort .comfort-dot').style.color=color;
+ $('comfortCard').style.setProperty('--comfort-color',color);
+}
+
 function descriptionFor(code,wind,humidity){
  if(code>=95)return 'Небо наполнено энергией грозы. Следите за изменениями атмосферы.';
  if([71,73,75,77,85,86].includes(code))return 'Мягкий зимний воздух и снег меняют городской пейзаж.';
