@@ -26,12 +26,13 @@
     <section class="weather-hero" id="top">
       <div class="hero-scene" id="heroScene" aria-hidden="true"></div>
       <div class="scene-vignette"></div>
+      <div class="hero-cloud-overlays" aria-hidden="true"><span class="hero-cloud cloud-a"></span><span class="hero-cloud cloud-b"></span><span class="hero-cloud cloud-c"></span></div>
       <div class="hero-topline"><span>АТМОСФЕРА СЕЙЧАС</span><span id="localClock">--:--</span></div>
       <div class="hero-content">
         <div class="location-line"><span class="location-pin">⌖</span><span id="locationName">Москва, Россия</span><span class="location-separator">/</span><span id="locationDate">ЗАГРУЗКА ДАННЫХ</span></div>
         <div class="current-weather">
           <div class="temperature-wrap"><span class="temperature" id="temperature">--°</span><span class="degree-unit" id="unitLabel">C</span></div>
-          <div class="weather-summary"><div class="weather-symbol" id="weatherSymbol">◌</div><h1 id="condition">Загружаем погоду</h1><p>Ощущается как <strong id="feelsLike">—°</strong></p></div>
+          <div class="weather-summary"><div class="weather-symbol" id="weatherSymbol">◌</div><h1 id="condition">Загружаем погоду</h1><p>Ощущается как <strong id="feelsLike">—°</strong></p><div class="comfort-chip" id="heroComfort"><span class="comfort-dot"></span><span id="heroComfortText">ОЦЕНКА КОМФОРТА</span></div></div>
         </div>
         <div class="hero-bottom">
           <p class="weather-description" id="weatherDescription">Атмосфера вашего города в реальном времени.</p>
@@ -63,6 +64,7 @@
           <article class="metric-card"><span class="metric-label">ВЕРОЯТНОСТЬ ДОЖДЯ</span><span class="metric-icon">⌁</span><strong id="rainValue">—</strong><small>БЛИЖАЙШИЙ ЧАС</small><div class="metric-progress rain-progress"><i id="rainBar"></i></div></article>
           <article class="metric-card"><span class="metric-label">ВИДИМОСТЬ</span><span class="metric-icon">◎</span><strong id="visibilityValue">—</strong><small>КИЛОМЕТРЫ</small><div class="visibility-line"></div></article>
           <article class="metric-card"><span class="metric-label">УФ-ИНДЕКС</span><span class="metric-icon">☼</span><strong id="uvValue">—</strong><small id="uvLabel">СОЛНЕЧНАЯ АКТИВНОСТЬ</small><div class="uv-scale"><i id="uvBar"></i></div></article>
+          <article class="metric-card comfort-card" id="comfortCard"><span class="metric-label">УРОВЕНЬ КОМФОРТА</span><span class="metric-icon">✧</span><strong id="comfortValue">—</strong><small id="comfortLabel">ОЦЕНКА ПО ПОГОДНЫМ УСЛОВИЯМ</small><div class="comfort-meter"><i id="comfortBar"></i></div><p id="comfortAdvice">Оценка появится после загрузки погоды.</p></article>
         </div>
       </div>
     </section>
