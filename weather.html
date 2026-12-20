@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09121f">
+  <meta name="description" content="TTFBB Weather — интерактивная погода с 3D-атмосферой, живыми эффектами и точным прогнозом.">
+  <title>TTFBB Weather — погода в движении</title>
+  <link rel="icon" href="/images/TTF.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/weather.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+</head>
+<body>
+  <div class="weather-noise" aria-hidden="true"></div>
+  <header class="weather-nav">
+    <a class="brand" href="/index.html"><span class="brand-mark">T</span><span>TTFBB <i>WEATHER</i></span></a>
+    <div class="nav-right"><span class="live-dot"></span><span>LIVE WEATHER</span><a href="/index.html">TTFBB COMPANY ↗</a></div>
+  </header>
+
+  <main>
+    <section class="weather-hero" id="top">
+      <div class="hero-scene" id="heroScene" aria-hidden="true"></div>
+      <div class="scene-vignette"></div>
+      <div class="hero-cloud-overlays" aria-hidden="true"><span class="hero-cloud cloud-a"></span><span class="hero-cloud cloud-b"></span><span class="hero-cloud cloud-c"></span></div>
+      <div class="hero-topline"><span>АТМОСФЕРА СЕЙЧАС</span><span id="localClock">--:--</span></div>
+      <div class="hero-content">
+        <div class="location-line"><span class="location-pin">⌖</span><span id="locationName">Москва, Россия</span><span class="location-separator">/</span><span id="locationDate">ЗАГРУЗКА ДАННЫХ</span></div>
+        <div class="current-weather">
+          <div class="temperature-wrap"><span class="temperature" id="temperature">--°</span><span class="degree-unit" id="unitLabel">C</span></div>
+          <div class="weather-summary"><div class="weather-symbol" id="weatherSymbol">◌</div><h1 id="condition">Загружаем погоду</h1><p>Ощущается как <strong id="feelsLike">—°</strong></p><div class="comfort-chip" id="heroComfort"><span class="comfort-dot"></span><span id="heroComfortText">ОЦЕНКА КОМФОРТА</span></div></div>
+        </div>
+        <div class="hero-bottom">
+          <p class="weather-description" id="weatherDescription">Атмосфера вашего города в реальном времени.</p>
+          <div class="hero-actions"><button class="round-action" id="locateBtn" title="Моё местоположение" aria-label="Моё местоположение">⌖</button><button class="unit-toggle" id="unitToggle">°C <span>/</span> °F</button></div>
+        </div>
+      </div>
+      <div class="hero-scroll"><span>ЛИСТАЙТЕ, ЧТОБЫ УЗНАТЬ БОЛЬШЕ</span><i></i></div>
+      <div class="weather-state" id="weatherState">LIVE CONDITIONS <b>●</b></div>
+    </section>
+
+    <section class="search-section section-shell">
+      <div class="search-box"><span>⌕</span><input id="citySearch" type="search" placeholder="Найти город..." autocomplete="off" aria-label="Найти город"><kbd>ENTER</kbd><button id="searchBtn">НАЙТИ</button></div>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+      <div class="updated-line"><span class="live-dot"></span><span id="updatedAt">ОБНОВЛЯЕМ ПРОГНОЗ</span><span class="source-credit">ДАННЫЕ: OPEN-METEO</span></div>
+    </section>
+
+    <section class="section-shell forecast-section reveal" id="hourly">
+      <div class="section-heading"><div><span class="eyebrow">БЛИЖАЙШЕЕ ВРЕМЯ / 01</span><h2>Почасовой прогноз<span>.</span></h2></div><p>Как будет меняться погода<br>в течение дня.</p></div>
+      <div class="hourly-track" id="hourlyTrack"><div class="loading-line">Загружаем почасовой прогноз…</div></div>
+    </section>
+
+    <section class="conditions-section reveal" id="conditions">
+      <div class="section-shell">
+        <div class="section-heading"><div><span class="eyebrow">ПОКАЗАТЕЛИ / 02</span><h2>Больше, чем температура<span>.</span></h2></div><p>Детали, которые помогают<br>почувствовать атмосферу.</p></div>
+        <div class="metrics-grid">
+          <article class="metric-card"><span class="metric-label">ВЕТЕР</span><span class="metric-icon">↗</span><strong id="windValue">—</strong><small id="windDirection">СКОРОСТЬ · КМ/Ч</small><div class="wind-dial"><i id="windArrow"></i></div></article>
+          <article class="metric-card"><span class="metric-label">ВЛАЖНОСТЬ</span><span class="metric-icon">◌</span><strong id="humidityValue">—</strong><small>ОТНОСИТЕЛЬНАЯ ВЛАЖНОСТЬ</small><div class="metric-progress"><i id="humidityBar"></i></div></article>
+          <article class="metric-card"><span class="metric-label">ДАВЛЕНИЕ</span><span class="metric-icon">⌁</span><strong id="pressureValue">—</strong><small>ГЕКТОПАСКАЛИ</small><div class="metric-wave"></div></article>
+          <article class="metric-card"><span class="metric-label">ВЕРОЯТНОСТЬ ДОЖДЯ</span><span class="metric-icon">⌁</span><strong id="rainValue">—</strong><small>БЛИЖАЙШИЙ ЧАС</small><div class="metric-progress rain-progress"><i id="rainBar"></i></div></article>
+          <article class="metric-card"><span class="metric-label">ВИДИМОСТЬ</span><span class="metric-icon">◎</span><strong id="visibilityValue">—</strong><small>КИЛОМЕТРЫ</small><div class="visibility-line"></div></article>
+          <article class="metric-card"><span class="metric-label">УФ-ИНДЕКС</span><span class="metric-icon">☼</span><strong id="uvValue">—</strong><small id="uvLabel">СОЛНЕЧНАЯ АКТИВНОСТЬ</small><div class="uv-scale"><i id="uvBar"></i></div></article>
+          <article class="metric-card comfort-card" id="comfortCard"><span class="metric-label">УРОВЕНЬ КОМФОРТА</span><span class="metric-icon">✧</span><strong id="comfortValue">—</strong><small id="comfortLabel">ОЦЕНКА ПО ПОГОДНЫМ УСЛОВИЯМ</small><div class="comfort-meter"><i id="comfortBar"></i></div><p id="comfortAdvice">Оценка появится после загрузки погоды.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell week-section reveal" id="week">
+      <div class="section-heading"><div><span class="eyebrow">НА НЕДЕЛЮ / 03</span><h2>Следующие семь дней<span>.</span></h2></div><p>Планируйте заранее.<br>Погода подскажет.</p></div>
+      <div class="week-list" id="weekList"><div class="loading-line">Загружаем прогноз на неделю…</div></div>
+    </section>
+
+    <section class="sun-section reveal" id="sun">
+      <div class="sun-orbit" aria-hidden="true"><div class="orbit-path"></div><div class="orbit-sun" id="orbitSun"></div><div class="orbit-horizon"></div></div>
+      <div class="sun-copy"><span class="eyebrow">СВЕТ ДНЯ / 04</span><h2>Ритм<br>солнца<span>.</span></h2><p>Каждый день начинается с нового света.</p><div class="sun-times"><div><span>↑ ВОСХОД</span><strong id="sunrise">—:—</strong></div><div><span>↓ ЗАКАТ</span><strong id="sunset">—:—</strong></div></div></div>
+    </section>
+
+    <section class="weather-footer section-shell"><div class="footer-glow"></div><span class="eyebrow">TTFBB COMPANY / WEATHER LAB</span><h2>Погода<br>не стоит на месте<span>.</span></h2><p>Следите за изменениями. Где бы вы ни были.</p><div class="footer-bottom"><a href="/index.html">← НА ГЛАВНУЮ TTFBB</a><span>WEATHER DATA BY <a href="https://open-meteo.com/" target="_blank" rel="noopener">OPEN-METEO</a></span><span>© TTFBB 2026</span></div></section>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/js/weather.js"></script>
+</body>
+</html>
