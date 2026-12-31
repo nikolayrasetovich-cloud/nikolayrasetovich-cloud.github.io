@@ -24,6 +24,16 @@
       <div class="hero-tags"><span>● TRANSPARENT BACKGROUND</span><span>● LIVE UPDATES</span><span>● OBS READY</span></div>
     </section>
 
+    <section class="storage-settings">
+      <div class="storage-heading"><div><span class="eyebrow">CLOUD FILE STORAGE</span><h2>Хранилище файлов</h2><p>Нужно один раз подключить Supabase Storage, чтобы загруженные файлы были доступны OBS по постоянной ссылке.</p></div><span class="storage-status" id="storage-status">НЕ ПОДКЛЮЧЕНО</span></div>
+      <div class="field-grid storage-fields">
+        <label>URL проекта Supabase<input id="storage-project" type="url" placeholder="https://project-id.supabase.co"></label>
+        <label>Публичный anon key<input id="storage-key" type="password" autocomplete="off" placeholder="eyJhbGciOi..."></label>
+        <label>Название Storage bucket<input id="storage-bucket" value="stream-assets" placeholder="stream-assets"></label>
+      </div>
+      <div class="storage-actions"><button class="ghost-btn" id="save-storage" type="button">СОХРАНИТЬ НАСТРОЙКИ</button><span class="hint-inline">Создай публичный bucket и разреши загрузку файлов политикой Storage. Ключ service_role сюда не вставляй.</span></div>
+    </section>
+
     <section class="section-head">
       <div><span class="eyebrow">WIDGET LIBRARY</span><h2>Библиотека виджетов</h2></div>
       <span class="muted">Выбери виджет и настрой его</span>
@@ -45,7 +55,7 @@
         <form id="config-form">
           <div class="panel active" data-config="timer">
             <label>Название таймера<input name="timerLabel" value="ДО НАЧАЛА СТРИМА" maxlength="32"></label>
-            <div class="field-grid timer-units"><label>Лет<input name="timerYears" type="number" min="0" max="999" value="0"></label><label>Недель<input name="timerWeeks" type="number" min="0" max="9999" value="0"></label><label>Дней<input name="timerDays" type="number" min="0" max="99999" value="0"></label><label>Часов<input name="timerHours" type="number" min="0" max="23" value="0"></label><label>Минут<input name="timerMinutes" type="number" min="0" max="59" value="10"></label><label>Секунд<input name="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
+            <div class="field-grid timer-units"><label>Часов<input name="timerHours" type="number" min="0" max="999999999" value="0"></label><label>Минут<input name="timerMinutes" type="number" min="0" max="59" value="10"></label><label>Секунд<input name="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
             <p class="hint">В OBS будут отображаться только цифры. Фон, рамка и подписи отключены.</p>
           </div>
 
@@ -75,9 +85,20 @@
           <div class="panel" data-config="banner">
             <label>Заголовок баннера<input name="bannerTitle" value="ПАРТНЁР ЭФИРА" maxlength="36"></label>
             <label>Текст баннера<input name="bannerText" value="Здесь может быть ваша реклама" maxlength="90"></label>
-            <label>Тип медиа<select name="bannerMediaType"><option value="none">Без медиа — текстовый баннер</option><option value="image">Изображение (PNG / JPG / WEBP)</option><option value="gif">GIF-анимация</option><option value="video">Видео с повтором (MP4 / WebM)</option></select></label>\n            <label>Ссылка на изображение / GIF / видео<input name="bannerMedia" type="url" placeholder="https://example.com/banner.gif"></label>\n            <p class="hint">Для видео включены autoplay, muted, loop и playsinline. Используй прямую публичную ссылку на файл, а не страницу просмотра.</p>\n            <label>Ссылка при клике (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
+            <label>Тип медиа<select name="bannerMediaType"><option value="none">Без медиа — текстовый баннер</option><option value="image">Изображение (PNG / JPG / WEBP)</option><option value="gif">GIF-анимация</option><option value="video">Видео с повтором (MP4 / WebM)</option></select></label>\n            <label>Загрузить изображение / GIF / видео с компьютера<input id="banner-media-file" type="file" accept="image/*,video/mp4,video/webm,.gif"></label>
+            <label>Или вставить ссылку на медиа<input name="bannerMedia" type="url" placeholder="https://example.com/banner.gif"></label>
+            <p class="hint">Видео воспроизводится автоматически без звука и по кругу. Для ссылки укажи прямой URL файла, а не страницу просмотра.</p>
+            <label>Ссылка при клике (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
           </div>
 
+          <div class="font-settings">
+            <div class="font-heading"><b>Шрифт этого виджета</b><span>Настрой отдельно для каждого типа виджета</span></div>
+            <label>Готовый шрифт<select name="fontFamily"><option value="Roboto Condensed">Roboto Condensed</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="custom">Загруженный / по ссылке</option></select></label>
+            <label>Название своего шрифта<input name="customFontName" value="TTFBB Custom" maxlength="40"></label>
+            <label>Загрузить шрифт с компьютера<input id="font-file" type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"></label>
+            <label>Или ссылка на файл шрифта<input name="fontUrl" type="url" placeholder="https://example.com/font.woff2"></label>
+            <p class="hint">Поддерживаются WOFF2, WOFF, TTF и OTF. Для внешней ссылки сервер шрифта должен разрешать загрузку с другого сайта (CORS).</p>
+          </div>
           <div class="editor-actions"><button class="primary-btn" type="submit">СОЗДАТЬ ССЫЛКУ <span>↗</span></button><button class="ghost-btn" id="preview-btn" type="button">ПРЕДПРОСМОТР</button></div>
         </form>
 
