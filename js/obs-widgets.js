@@ -402,7 +402,7 @@
       overlayRoot.innerHTML = '<section class="schedule-widget" aria-live="polite"><div class="schedule-slide"><div class="schedule-slide-kicker"></div><div class="schedule-slide-name"></div><div class="schedule-slide-time"></div></div></section>';
       const widget = $(".schedule-widget");
       const kicker = $(".schedule-slide-kicker"), nameNode = $(".schedule-slide-name"), timeNode = $(".schedule-slide-time");
-      let activeKey = "", pending = null, cycleTimer = null, pair = [], pairIndex = 0;
+      let activeKey = "", pending = null, cycleTimer = null, pair = [], pairIndex = 0, pairSignature = "";
       const renderSlide = (item, animate = true) => {
         const key = item.key;
         if (key === activeKey) return;
@@ -443,29 +443,34 @@
         const announceNext = next && (next.at - nowMs) / 60000 <= lead;
         const currentSlide = previous && cfg.showCurrent !== false ? {
           label:"СЕЙЧАС В ЭФИРЕ", name:previous.name, time:"Началась в " + previous.time,
-          key:"event-" + previous.at + "-" + previous.name
+          key:"current-" + previous.at + "-" + previous.name
         } : null;
         const nextSlide = next ? {
           label:announceNext ? "СЛЕДУЮЩАЯ ПРОГРАММА" : "ДАЛЕЕ ПО ПРОГРАММЕ",
           name:next.name, time:"Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
-          key:"event-" + next.at + "-" + next.name
+          key:"next-" + next.at + "-" + next.name
         } : null;
         pair = [];
         if (currentSlide) pair.push(currentSlide);
         if (announceNext && nextSlide) pair.push(nextSlide);
         if (!pair.length && nextSlide) pair.push(nextSlide);
         if (!pair.length) pair.push({label:"ПРОГРАММА ЭФИРА",name:"Расписание на сегодня завершено",time:"",key:"finished-" + todayKey});
-        const activeIndex = pair.findIndex(item => item.key === activeKey);
-        if (activeIndex >= 0) pairIndex = activeIndex;
-        else pairIndex = 0;
-        const selected = pair[Math.min(pairIndex, pair.length - 1)];
-        renderSlide(selected, activeKey !== "");
-        if (cycleTimer) clearInterval(cycleTimer);
-        if (pair.length > 1) {
-          cycleTimer = setInterval(() => {
-            pairIndex = (pairIndex + 1) % pair.length;
-            renderSlide(pair[pairIndex]);
-          }, 6000);
+        const signature = pair.map(item => item.key).join("||");
+        if (signature !== pairSignature) {
+          pairSignature = signature;
+          if (cycleTimer) clearInterval(cycleTimer);
+          const activeIndex = pair.findIndex(item => item.key === activeKey);
+          pairIndex = activeIndex >= 0 ? activeIndex : 0;
+          renderSlide(pair[pairIndex], activeKey !== "");
+          if (pair.length > 1) {
+            cycleTimer = setInterval(() => {
+              pairIndex = (pairIndex + 1) % pair.length;
+              renderSlide(pair[pairIndex]);
+            }, 6000);
+          }
+        } else {
+          const activeIndex = pair.findIndex(item => item.key === activeKey);
+          if (activeIndex >= 0) pairIndex = activeIndex;
         }
       };
       update();
