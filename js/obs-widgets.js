@@ -401,59 +401,69 @@
       if (!entries.length) { overlayRoot.innerHTML = '<div class="schedule-empty">Добавь расписание в настройках виджета.</div>'; return; }
       overlayRoot.innerHTML = '<section class="schedule-widget" aria-live="polite"><div class="schedule-slide"><div class="schedule-slide-kicker"></div><div class="schedule-slide-name"></div><div class="schedule-slide-time"></div></div></section>';
       const widget = $(".schedule-widget");
-      const slide = $(".schedule-slide");
       const kicker = $(".schedule-slide-kicker"), nameNode = $(".schedule-slide-name"), timeNode = $(".schedule-slide-time");
-      let activeKey = "", pending = null;
-      const renderSlide = (label, name, time, key) => {
+      let activeKey = "", pending = null, cycleTimer = null, pair = [], pairIndex = 0;
+      const renderSlide = (item, animate = true) => {
+        const key = item.key;
         if (key === activeKey) return;
         activeKey = key;
-        widget.classList.remove("schedule-widget-in");
-        widget.classList.add("schedule-widget-out");
         clearTimeout(pending);
+        widget.classList.remove("schedule-widget-in");
+        if (animate) widget.classList.add("schedule-widget-out");
         pending = setTimeout(() => {
-          kicker.textContent = label;
-          nameNode.textContent = name;
-          timeNode.textContent = time || "";
+          kicker.textContent = item.label;
+          nameNode.textContent = item.name;
+          timeNode.textContent = item.time || "";
           widget.classList.remove("schedule-widget-out");
-          widget.classList.add("schedule-widget-in");
-        }, 280);
+          if (animate) widget.classList.add("schedule-widget-in");
+        }, animate ? 280 : 0);
       };
       const update = () => {
         const now = new Date();
         const todayKey = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const nowMs = now.getTime(), today = [], future = [];
+        const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const nowMs = now.getTime(), occurrences = [];
         entries.forEach(item => {
           if (item.date) {
             const at = new Date(item.date + "T" + item.time + ":00").getTime();
-            if (!Number.isFinite(at)) return;
-            if (item.date === todayKey) today.push({ ...item, at });
-            if (at > nowMs) future.push({ ...item, at });
+            if (Number.isFinite(at)) occurrences.push({ ...item, at });
           } else {
-            for (let offset = 0; offset <= 2; offset++) {
-              const d = new Date(todayStart);
+            for (let offset = -1; offset <= 2; offset++) {
+              const d = new Date(dayStart);
               d.setDate(d.getDate() + offset);
               d.setHours(Math.floor(item.minutes / 60), item.minutes % 60, 0, 0);
-              const at = d.getTime(), occurrence = { ...item, at };
-              if (offset === 0) today.push(occurrence);
-              if (at > nowMs) future.push(occurrence);
+              occurrences.push({ ...item, at: d.getTime() });
             }
           }
         });
-        today.sort((a,b)=>a.at-b.at);
-        future.sort((a,b)=>a.at-b.at);
-        const previous = today.filter(item => item.at <= nowMs).pop();
-        const next = future.find(item => item.at > nowMs);
+        occurrences.sort((a,b)=>a.at-b.at);
+        const previous = occurrences.filter(item => item.at <= nowMs).pop();
+        const next = occurrences.find(item => item.at > nowMs);
         const lead = Math.max(1, Math.min(180, Number(cfg.lead) || 20));
-        const labelDate = item => item.date ? " · " + pad(new Date(item.at).getDate()) + "." + pad(new Date(item.at).getMonth()+1) : "";
-        if (next && (next.at - nowMs) / 60000 <= lead) {
-          renderSlide("СЛЕДУЮЩАЯ ПРОГРАММА", next.name, "Начало в " + next.time + labelDate(next), "next-" + next.at + "-" + next.name);
-        } else if (previous && cfg.showCurrent !== false) {
-          renderSlide("СЕЙЧАС В ЭФИРЕ", previous.name, "Началась в " + previous.time, "current-" + previous.at + "-" + previous.name);
-        } else if (next) {
-          renderSlide("ДАЛЕЕ ПО ПРОГРАММЕ", next.name, "Начало в " + next.time + labelDate(next), "upcoming-" + next.at + "-" + next.name);
-        } else {
-          renderSlide("ПРОГРАММА ЭФИРА", "Расписание на сегодня завершено", "", "finished-" + todayKey);
+        const announceNext = next && (next.at - nowMs) / 60000 <= lead;
+        const currentSlide = previous && cfg.showCurrent !== false ? {
+          label:"СЕЙЧАС В ЭФИРЕ", name:previous.name, time:"Началась в " + previous.time,
+          key:"current-" + previous.at + "-" + previous.name
+        } : null;
+        const nextSlide = next ? {
+          label:announceNext ? "СЛЕДУЮЩАЯ ПРОГРАММА" : "ДАЛЕЕ ПО ПРОГРАММЕ",
+          name:next.name, time:"Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
+          key:"next-" + next.at + "-" + next.name
+        } : null;
+        pair = [];
+        if (currentSlide) pair.push(currentSlide);
+        if (announceNext && nextSlide) pair.push(nextSlide);
+        if (!pair.length && nextSlide) pair.push(nextSlide);
+        if (!pair.length) pair.push({label:"ПРОГРАММА ЭФИРА",name:"Расписание на сегодня завершено",time:"",key:"finished-" + todayKey});
+        if (!pair.some(item => item.key === activeKey)) pairIndex = 0;
+        const selected = pair[Math.min(pairIndex, pair.length - 1)];
+        renderSlide(selected, activeKey !== "");
+        if (cycleTimer) clearInterval(cycleTimer);
+        if (pair.length > 1) {
+          cycleTimer = setInterval(() => {
+            pairIndex = (pairIndex + 1) % pair.length;
+            renderSlide(pair[pairIndex]);
+          }, 6000);
         }
       };
       update();
