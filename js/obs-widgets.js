@@ -387,37 +387,47 @@
     if (type === "schedule") {
       let cfg={};try{cfg=JSON.parse(p("schedule")||"{}")}catch{}
       const entries=String(cfg.items||"").split(/\r?\n/).map(line=>{
-        const parts=line.split("|"),time=safeText(parts.shift()),name=safeText(parts.join("|"));
+        const parts=line.split("|");let date="",time="",name="";
+        if(parts.length>=3){date=safeText(parts.shift());time=safeText(parts.shift());name=safeText(parts.join("|"));}
+        else{time=safeText(parts.shift());name=safeText(parts.join("|"));}
         const match=time.match(/^(\d{1,2}):(\d{2})$/);
-        if(!match||!name)return null;
-        const hour=Number(match[1]),minute=Number(match[2]);
-        if(hour>23||minute>59)return null;
-        return {time:pad(hour)+":"+pad(minute),name,minutes:hour*60+minute};
-      }).filter(Boolean).sort((a,b)=>a.minutes-b.minutes);
+        if(!match||!name||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+        const hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return null;
+        return {date,time:pad(hour)+":"+pad(minute),name,minutes:hour*60+minute};
+      }).filter(Boolean);
       if(!entries.length){overlayRoot.innerHTML='<div class="schedule-empty">Добавь расписание в настройках виджета.</div>';return;}
       overlayRoot.innerHTML='<section class="schedule-widget"><header class="schedule-heading"></header><div class="schedule-current"></div><div class="schedule-next" aria-live="polite"><span class="schedule-next-kicker">СЛЕДУЮЩЕЕ</span><strong class="schedule-next-name"></strong><span class="schedule-next-time"></span></div></section>';
-      const root=$(".schedule-widget"),heading=$(".schedule-heading"),current=$(".schedule-current"),notice=$(".schedule-next");
+      const heading=$(".schedule-heading"),current=$(".schedule-current"),notice=$(".schedule-next");
       heading.textContent=cfg.title||"ПРОГРАММА ЭФИРА";
       const announced=new Set();let hideNoticeTimer=null;
       const update=()=>{
-        const now=new Date(),minuteNow=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-        let next=entries.find(item=>item.minutes>minuteNow);
-        let nextDay=false;
-        if(!next){next=entries[0];nextDay=true;}
-        let currentItem=null;
-        for(let i=0;i<entries.length;i++)if(entries[i].minutes<=minuteNow)currentItem=entries[i];
-        if(!currentItem&&entries.length)currentItem=entries[entries.length-1];
-        if(cfg.showCurrent!==false&&currentItem)current.textContent="СЕЙЧАС · "+currentItem.name;
+        const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+        const nowMs=now.getTime(),occurrences=[];
+        entries.forEach(item=>{
+          if(item.date){
+            const d=new Date(item.date+"T"+item.time+":00");
+            if(Number.isFinite(d.getTime()))occurrences.push({...item,at:d.getTime()});
+          }else{
+            for(let offset=-1;offset<=2;offset++){
+              const d=new Date(today);d.setDate(d.getDate()+offset);d.setHours(Math.floor(item.minutes/60),item.minutes%60,0,0);
+              occurrences.push({...item,at:d.getTime()});
+            }
+          }
+        });
+        occurrences.sort((a,b)=>a.at-b.at);
+        const previous=occurrences.filter(item=>item.at<=nowMs).pop();
+        const next=occurrences.find(item=>item.at>nowMs);
+        if(cfg.showCurrent!==false&&previous)current.textContent="СЕЙЧАС · "+previous.name;
         else current.textContent="";
-        const delta=(next.minutes-minuteNow+(nextDay?1440:0));
-        const key=now.toDateString()+"-"+next.time+"-"+next.name;
-        const lead=Math.max(1,Math.min(180,Number(cfg.lead)||20));
+        if(!next)return;
+        const delta=(next.at-nowMs)/60000,lead=Math.max(1,Math.min(180,Number(cfg.lead)||20));
+        const eventDate=new Date(next.at),dateKey=eventDate.getFullYear()+"-"+pad(eventDate.getMonth()+1)+"-"+pad(eventDate.getDate());
+        const key=dateKey+"-"+next.time+"-"+next.name;
         if(delta>0&&delta<=lead&&!announced.has(key)){
           announced.add(key);
           $(".schedule-next-name").textContent=next.name;
-          $(".schedule-next-time").textContent="в "+next.time;
-          notice.classList.remove("schedule-notice-out");
-          notice.classList.add("schedule-notice-in");
+          $(".schedule-next-time").textContent="в "+next.time+(next.date?" · "+dateKey:"");
+          notice.classList.remove("schedule-notice-out");notice.classList.add("schedule-notice-in");
           clearTimeout(hideNoticeTimer);
           hideNoticeTimer=setTimeout(()=>{notice.classList.remove("schedule-notice-in");notice.classList.add("schedule-notice-out");},Math.max(3,Math.min(120,Number(cfg.noticeDuration)||12))*1000);
         }
@@ -682,9 +692,11 @@
     if(!list||!hidden||!modal)return;
     let items=[],editingIndex=-1;
     const parse=()=>String(hidden.value||"").split(/\r?\n/).map(line=>{
-      const split=line.indexOf("|");if(split<0)return null;
-      const time=line.slice(0,split).trim(),name=line.slice(split+1).trim();
-      return /^([01]\d|2[0-3]):[0-5]\d$/.test(time)&&name?{time,name}:null;
+      const parts=line.split("|");
+      let date="",time="",name="";
+      if(parts.length>=3){date=parts.shift().trim();time=parts.shift().trim();name=parts.join("|").trim();}
+      else {time=(parts.shift()||"").trim();name=parts.join("|").trim();}
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(time)&&name&&(!date||/^\d{4}-\d{2}-\d{2}$/.test(date))?{date,time,name}:null;
     }).filter(Boolean);
     const render=()=>{
       list.innerHTML="";
@@ -692,20 +704,20 @@
       items.forEach((item,index)=>{
         const row=document.createElement("div");row.className="schedule-item-row";
         const time=document.createElement("strong");time.className="schedule-item-time";time.textContent=item.time;
-        const name=document.createElement("span");name.className="schedule-item-name";name.textContent=item.name;
+        const name=document.createElement("span");name.className="schedule-item-name";name.textContent=item.name+(item.date?" · "+item.date:" · каждый день");
         const actions=document.createElement("div");actions.className="schedule-item-actions";
         const edit=document.createElement("button");edit.type="button";edit.className="schedule-icon-btn";edit.textContent="Изменить";edit.addEventListener("click",()=>openModal(index));
         const remove=document.createElement("button");remove.type="button";remove.className="schedule-icon-btn danger";remove.textContent="Удалить";remove.addEventListener("click",()=>{items.splice(index,1);sync()});
         actions.append(edit,remove);row.append(time,name,actions);list.appendChild(row);
       });
     };
-    const sync=()=>{hidden.value=items.map(item=>item.time+"|"+item.name).join("\n");render();};
+    const sync=()=>{hidden.value=items.map(item=>(item.date||"")+"|"+item.time+"|"+item.name).join("\n");render();};
     const close=()=>{modal.hidden=true;editingIndex=-1;$("#schedule-modal-error").hidden=true;};
     const openModal=index=>{
       editingIndex=Number.isInteger(index)?index:-1;
-      const item=editingIndex>=0?items[editingIndex]:{time:"18:00",name:""};
+      const item=editingIndex>=0?items[editingIndex]:{date:"",time:"18:00",name:""};
       $("#schedule-modal-title").textContent=editingIndex>=0?"Изменить программу":"Добавить программу";
-      $("#schedule-item-name").value=item.name;$("#schedule-item-time").value=item.time;
+      $("#schedule-item-name").value=item.name;$("#schedule-item-time").value=item.time;$("#schedule-item-date").value=item.date||"";
       $("#schedule-modal-error").hidden=true;modal.hidden=false;$("#schedule-item-name").focus();
     };
     $("#schedule-add").addEventListener("click",()=>openModal(-1));
@@ -713,14 +725,14 @@
     $("#schedule-modal-cancel").addEventListener("click",close);
     modal.addEventListener("click",event=>{if(event.target===modal)close()});
     $("#schedule-modal-save").addEventListener("click",()=>{
-      const name=safeText($("#schedule-item-name").value),time=$("#schedule-item-time").value;
+      const name=safeText($("#schedule-item-name").value),time=$("#schedule-item-time").value,date=$("#schedule-item-date").value;
       if(!name||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){ $("#schedule-modal-error").hidden=false;return; }
-      const item={time,name};
+      const item={date,time,name};
       if(editingIndex>=0)items[editingIndex]=item;else items.push(item);
-      items.sort((a,b)=>a.time.localeCompare(b.time));sync();close();
+      items.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.time.localeCompare(b.time));sync();close();
     });
     document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close()});
-    items=parse();items.sort((a,b)=>a.time.localeCompare(b.time));sync();
+    items=parse();items.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.time.localeCompare(b.time));sync();
   }
 
   initializeScheduleEditor();
