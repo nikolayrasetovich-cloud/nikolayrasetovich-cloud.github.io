@@ -96,7 +96,6 @@
 
           <div class="panel" data-config="schedule">
             <div class="schedule-intro">Составь расписание эфира. Время берётся с компьютера, на котором открыт OBS.</div>
-            <label>Название программы<input name="scheduleTitle" value="ПРОГРАММА ЭФИРА" maxlength="40"></label>
             <div class="schedule-list-head"><b>Пункты расписания</b><button type="button" class="ghost-btn" id="schedule-add">＋ ДОБАВИТЬ ПРОГРАММУ</button></div>
             <div class="schedule-items-list" id="schedule-items-list"></div>
             <input type="hidden" name="scheduleItems" value="18:00|Общение&#10;19:00|Игра&#10;21:00|Видосики&#10;23:00|Конец трансляции">
@@ -116,7 +115,7 @@
               <label>Длительность анонса (сек.)<input name="scheduleNoticeDuration" type="number" min="3" max="120" value="12"></label>
             </div>
             <label class="chat-inline-check"><input type="checkbox" name="scheduleShowCurrent" checked> Показывать текущую программу</label>
-            <p class="hint">Когда до следующего пункта останется заданное количество минут, на экране плавно появится анонс: «Следующее: Игра в 19:00». Анонс срабатывает один раз на каждый пункт расписания. Пункты без даты повторяются ежедневно; для разовых программ укажи дату.</p>
+            <p class="hint">Виджет показывает текущую программу на всём экране. За заданное количество минут до следующей программы весь экран плавно перелистывается на её анонс, а в момент начала — на текущую программу. Пункты без даты повторяются ежедневно; для разовых программ укажи дату.</p>
           </div>
 
           <div class="panel" data-config="chat">
