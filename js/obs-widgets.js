@@ -113,6 +113,10 @@
       description: get("promoText"),
       tag: get("promoTag")
     };
+    if (type === "schedule") return {
+      title:get("scheduleTitle"),items:get("scheduleItems"),lead:Math.max(1,Math.min(180,Number(get("scheduleLead"))||20)),
+      noticeDuration:Math.max(3,Math.min(120,Number(get("scheduleNoticeDuration"))||12)),showCurrent:data.get("scheduleShowCurrent")==="on"
+    };
     if (type === "chat") return {
       title:get("chatTitle"),limit:Math.max(2,Math.min(40,Number(get("chatLimit"))||12)),
       fontSize:Math.max(10,Math.min(30,Number(get("chatFontSize"))||15)),
@@ -154,6 +158,7 @@
       goal: { label: config.label, current: config.current, target: config.target, currency: config.currency },
       promo: { code: config.code, description: config.description, tag: config.tag },
       banner: { title: config.title, text: config.text, url: config.url, mediaType: config.mediaType, media: config.media },
+      schedule: { schedule: JSON.stringify(config) },
       chat: { chat: JSON.stringify(config), room: getChatRoom(), sbUrl: readStorageSettings().url, sbKey: readStorageSettings().key }
     };
     keys[type].fontFamily = fontName;
@@ -183,7 +188,8 @@
         goal: "Цель сбора",
         promo: "Промокод",
         banner: "Рекламный баннер",
-        chat: "Чат трансляции"
+        chat: "Чат трансляции",
+        schedule: "Программа эфира"
       };
       $("#editor-title").textContent = titles[button.dataset.panel];
       $("#result").hidden = true;
@@ -377,6 +383,46 @@
       $("#promo-code").textContent = p("code") || "PROMO";
       $("#promo-description").textContent = p("description");
       return;
+    }
+    if (type === "schedule") {
+      let cfg={};try{cfg=JSON.parse(p("schedule")||"{}")}catch{}
+      const entries=String(cfg.items||"").split(/\\r?\\n/).map(line=>{
+        const parts=line.split("|"),time=safeText(parts.shift()),name=safeText(parts.join("|"));
+        const match=time.match(/^(\\d{1,2}):(\\d{2})$/);
+        if(!match||!name)return null;
+        const hour=Number(match[1]),minute=Number(match[2]);
+        if(hour>23||minute>59)return null;
+        return {time:pad(hour)+":"+pad(minute),name,minutes:hour*60+minute};
+      }).filter(Boolean).sort((a,b)=>a.minutes-b.minutes);
+      if(!entries.length){overlayRoot.innerHTML='<div class="schedule-empty">Добавь расписание в настройках виджета.</div>';return;}
+      overlayRoot.innerHTML='<section class="schedule-widget"><header class="schedule-heading"></header><div class="schedule-current"></div><div class="schedule-next" aria-live="polite"><span class="schedule-next-kicker">СЛЕДУЮЩЕЕ</span><strong class="schedule-next-name"></strong><span class="schedule-next-time"></span></div></section>';
+      const root=$(".schedule-widget"),heading=$(".schedule-heading"),current=$(".schedule-current"),notice=$(".schedule-next");
+      heading.textContent=cfg.title||"ПРОГРАММА ЭФИРА";
+      const announced=new Set();let hideNoticeTimer=null;
+      const update=()=>{
+        const now=new Date(),minuteNow=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+        let next=entries.find(item=>item.minutes>minuteNow);
+        let nextDay=false;
+        if(!next){next=entries[0];nextDay=true;}
+        let currentItem=null;
+        for(let i=0;i<entries.length;i++)if(entries[i].minutes<=minuteNow)currentItem=entries[i];
+        if(!currentItem&&entries.length)currentItem=entries[entries.length-1];
+        if(cfg.showCurrent!==false&&currentItem)current.textContent="СЕЙЧАС · "+currentItem.name;
+        else current.textContent="";
+        const delta=(next.minutes-minuteNow+(nextDay?1440:0));
+        const key=now.toDateString()+"-"+next.time+"-"+next.name;
+        const lead=Math.max(1,Math.min(180,Number(cfg.lead)||20));
+        if(delta>0&&delta<=lead&&!announced.has(key)){
+          announced.add(key);
+          $(".schedule-next-name").textContent=next.name;
+          $(".schedule-next-time").textContent="в "+next.time;
+          notice.classList.remove("schedule-notice-out");
+          notice.classList.add("schedule-notice-in");
+          clearTimeout(hideNoticeTimer);
+          hideNoticeTimer=setTimeout(()=>{notice.classList.remove("schedule-notice-in");notice.classList.add("schedule-notice-out");},Math.max(3,Math.min(120,Number(cfg.noticeDuration)||12))*1000);
+        }
+      };
+      update();setInterval(update,1000);return;
     }
     if (type === "chat") {
       let cfg={};try{cfg=JSON.parse(p("chat")||"{}")}catch{}
