@@ -97,12 +97,18 @@
           <div class="panel" data-config="schedule">
             <div class="schedule-intro">Составь расписание эфира. Время берётся с компьютера, на котором открыт OBS.</div>
             <label>Название программы<input name="scheduleTitle" value="ПРОГРАММА ЭФИРА" maxlength="40"></label>
-            <label>Расписание — одна строка на программу, формат ЧЧ:ММ | Название
-              <textarea name="scheduleItems" rows="7" spellcheck="false">18:00|Общение
-19:00|Игра
-21:00|Видосики
-23:00|Конец трансляции</textarea>
-            </label>
+            <div class="schedule-list-head"><b>Пункты расписания</b><button type="button" class="ghost-btn" id="schedule-add">＋ ДОБАВИТЬ ПРОГРАММУ</button></div>
+            <div class="schedule-items-list" id="schedule-items-list"></div>
+            <input type="hidden" name="scheduleItems" value="18:00|Общение&#10;19:00|Игра&#10;21:00|Видосики&#10;23:00|Конец трансляции">
+            <div class="schedule-modal-backdrop" id="schedule-modal" hidden>
+              <div class="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="schedule-modal-title">
+                <div class="schedule-modal-head"><h3 id="schedule-modal-title">Добавить программу</h3><button type="button" id="schedule-modal-close" aria-label="Закрыть">×</button></div>
+                <label>Название программы<input id="schedule-item-name" type="text" maxlength="48" placeholder="Например, Общение"></label>
+                <label>Время начала<input id="schedule-item-time" type="time" value="18:00" required></label>
+                <div class="schedule-modal-actions"><button type="button" class="ghost-btn" id="schedule-modal-cancel">ОТМЕНА</button><button type="button" class="primary-btn" id="schedule-modal-save">СОХРАНИТЬ</button></div>
+                <p class="hint" id="schedule-modal-error" hidden>Укажи название и корректное время.</p>
+              </div>
+            </div>
             <div class="field-grid">
               <label>За сколько минут анонсировать<input name="scheduleLead" type="number" min="1" max="180" value="20"></label>
               <label>Длительность анонса (сек.)<input name="scheduleNoticeDuration" type="number" min="3" max="120" value="12"></label>
