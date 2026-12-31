@@ -25,8 +25,14 @@
     const data = new FormData(form);
     const get = name => safeText(data.get(name));
     if (type === "timer") {
-      const seconds = Math.max(0, Math.min(999 * 60 + 59, Number(get("timerMinutes") || 0) * 60 + Number(get("timerSeconds") || 0)));
-      return { label: get("timerLabel"), end: Date.now() + seconds * 1000 };
+      const years = Math.max(0, Number(get("timerYears")) || 0);
+      const weeks = Math.max(0, Number(get("timerWeeks")) || 0);
+      const days = Math.max(0, Number(get("timerDays")) || 0);
+      const hours = Math.max(0, Math.min(23, Number(get("timerHours")) || 0));
+      const minutes = Math.max(0, Math.min(59, Number(get("timerMinutes")) || 0));
+      const seconds = Math.max(0, Math.min(59, Number(get("timerSeconds")) || 0));
+      const total = years * 365 * 86400 + weeks * 7 * 86400 + days * 86400 + hours * 3600 + minutes * 60 + seconds;
+      return { end: Date.now() + total * 1000 };
     }
     if (type === "uptime") {
       const raw = get("uptimeStart");
@@ -39,19 +45,19 @@
       target: Math.max(1, Number(get("goalTarget") || 1)), currency: get("goalCurrency") || "€"
     };
     if (type === "promo") return { code: get("promoCode"), description: get("promoText"), tag: get("promoTag") };
-    return { title: get("bannerTitle"), text: get("bannerText"), url: get("bannerUrl") };
+    return { title: get("bannerTitle"), text: get("bannerText"), url: get("bannerUrl"), mediaType: get("bannerMediaType"), media: get("bannerMedia") };
   }
 
   function makeUrl() {
     const type = currentPanel();
     const config = readConfig(type);
     const keys = {
-      timer: { label: config.label, end: config.end },
+      timer: { end: config.end },
       uptime: { label: config.label, start: config.start },
       newyear: { label: config.label },
       goal: { label: config.label, current: config.current, target: config.target, currency: config.currency },
       promo: { code: config.code, description: config.description, tag: config.tag },
-      banner: { title: config.title, text: config.text, url: config.url }
+      banner: { title: config.title, text: config.text, url: config.url, mediaType: config.mediaType, media: config.media }
     };
     return buildWidgetUrl(type, keys[type]);
   }
@@ -96,13 +102,24 @@
 
   function formatDuration(totalSeconds, withDays = false) {
     const value = Math.max(0, Math.floor(totalSeconds));
-    const days = Math.floor(value / 86400);
+    const daysTotal = Math.floor(value / 86400);
     const hours = Math.floor((value % 86400) / 3600);
     const minutes = Math.floor((value % 3600) / 60);
     const seconds = value % 60;
-    if (withDays && days > 0) return days + "д " + pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
-    if (withDays) return pad(hours + days * 24) + ":" + pad(minutes) + ":" + pad(seconds);
-    return pad(Math.floor(value / 60)) + ":" + pad(seconds);
+    if (withDays) {
+      const totalHours = Math.floor(value / 3600);
+      return pad(totalHours) + ":" + pad(minutes) + ":" + pad(seconds);
+    }
+    const years = Math.floor(daysTotal / 365);
+    const afterYears = daysTotal % 365;
+    const weeks = Math.floor(afterYears / 7);
+    const days = afterYears % 7;
+    const units = [];
+    if (years > 0) units.push(years + "г");
+    if (weeks > 0) units.push(weeks + "н");
+    if (days > 0) units.push(days + "д");
+    units.push(pad(hours) + ":" + pad(minutes) + ":" + pad(seconds));
+    return units.join(" ");
   }
 
   function mountOverlay() {
@@ -162,15 +179,41 @@
       $("#promo-description").textContent = p("description"); return;
     }
     if (type === "banner") {
-      overlayRoot.innerHTML = '<div class="overlay"><div class="banner-card"><div class="banner-symbol">✦</div><div><div class="banner-top"><h3 id="banner-title"></h3></div><p id="banner-text"></p></div></div></div>';
+      overlayRoot.innerHTML = '<div class="overlay"><div class="banner-card"><div class="banner-symbol">✦</div><div class="banner-copy"><div class="banner-top"><h3 id="banner-title"></h3></div><p id="banner-text"></p></div></div></div>';
       $("#banner-title").textContent = p("title") || "ПАРТНЁР ЭФИРА";
       $("#banner-text").textContent = p("text");
+      const card = $(".banner-card");
+      const mediaUrl = p("media");
+      const mediaType = p("mediaType");
+      if (mediaUrl && ["image", "gif", "video"].includes(mediaType)) {
+        try {
+          const mediaAddress = new URL(mediaUrl);
+          if (mediaAddress.protocol === "https:" || mediaAddress.protocol === "http:") {
+            let mediaElement;
+            if (mediaType === "video") {
+              mediaElement = document.createElement("video");
+              mediaElement.src = mediaAddress.href;
+              mediaElement.autoplay = true;
+              mediaElement.muted = true;
+              mediaElement.loop = true;
+              mediaElement.playsInline = true;
+              mediaElement.setAttribute("aria-label", "Рекламное видео");
+              mediaElement.addEventListener("canplay", () => mediaElement.play().catch(() => {}));
+            } else {
+              mediaElement = document.createElement("img");
+              mediaElement.src = mediaAddress.href;
+              mediaElement.alt = "Рекламное изображение";
+            }
+            mediaElement.className = "banner-media";
+            card.insertBefore(mediaElement, card.firstChild);
+          }
+        } catch {}
+      }
       const link = p("url");
       if (link) {
         try {
           const parsed = new URL(link);
           if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-            const card = $(".banner-card");
             const anchor = document.createElement("a");
             anchor.href = parsed.href; anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
             while (card.firstChild) anchor.appendChild(card.firstChild);
