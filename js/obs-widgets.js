@@ -443,19 +443,21 @@
         const announceNext = next && (next.at - nowMs) / 60000 <= lead;
         const currentSlide = previous && cfg.showCurrent !== false ? {
           label:"СЕЙЧАС В ЭФИРЕ", name:previous.name, time:"Началась в " + previous.time,
-          key:"current-" + previous.at + "-" + previous.name
+          key:"event-" + previous.at + "-" + previous.name
         } : null;
         const nextSlide = next ? {
           label:announceNext ? "СЛЕДУЮЩАЯ ПРОГРАММА" : "ДАЛЕЕ ПО ПРОГРАММЕ",
           name:next.name, time:"Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
-          key:"next-" + next.at + "-" + next.name
+          key:"event-" + next.at + "-" + next.name
         } : null;
         pair = [];
         if (currentSlide) pair.push(currentSlide);
         if (announceNext && nextSlide) pair.push(nextSlide);
         if (!pair.length && nextSlide) pair.push(nextSlide);
         if (!pair.length) pair.push({label:"ПРОГРАММА ЭФИРА",name:"Расписание на сегодня завершено",time:"",key:"finished-" + todayKey});
-        if (!pair.some(item => item.key === activeKey)) pairIndex = 0;
+        const activeIndex = pair.findIndex(item => item.key === activeKey);
+        if (activeIndex >= 0) pairIndex = activeIndex;
+        else pairIndex = 0;
         const selected = pair[Math.min(pairIndex, pair.length - 1)];
         renderSlide(selected, activeKey !== "");
         if (cycleTimer) clearInterval(cycleTimer);
