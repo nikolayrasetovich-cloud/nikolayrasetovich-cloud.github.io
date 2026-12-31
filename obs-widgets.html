@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090810">
-  <title>TTFBB STREAM WIDGETS</title>
+  <meta name="theme-color" content="#edf0f3">
+  <title>TTFBB Stream Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,18 +14,18 @@
   <main id="studio" class="studio">
     <header class="topbar">
       <a class="brand" href="index.html"><span class="brand-mark">T</span><span>TTFBB <b>STREAM</b></span></a>
-      <span class="role-pill"><i></i> CREATOR STUDIO · OWNER</span>
+      <span class="role-pill"><i></i> STREAM STUDIO</span>
     </header>
 
     <section class="hero">
-      <div class="eyebrow">BROADCAST TOOLKIT <span>01 / 2027</span></div>
-      <h1>ТВОЙ ЭФИР.<br><em>ТВОИ ПРАВИЛА.</em></h1>
-      <p>Настраивай оверлеи, копируй ссылку и добавляй её в OBS как Browser Source. Каждый виджет работает отдельно и имеет прозрачный фон.</p>
+      <div class="eyebrow">STREAM CONTROL PANEL <span>TTFBB STUDIO</span></div>
+      <h1>УПРАВЛЕНИЕ<br><em>ТРАНСЛЯЦИЕЙ.</em></h1>
+      <p>Настрой виджеты трансляции, подключи YouTube и Twitch и добавь готовые Browser Source в OBS.</p>
       <div class="hero-tags"><span>● TRANSPARENT BACKGROUND</span><span>● LIVE UPDATES</span><span>● OBS READY</span></div>
     </section>
 
     <section class="storage-settings">
-      <div class="storage-heading"><div><span class="eyebrow">CLOUD FILE STORAGE</span><h2>Хранилище файлов</h2><p>Нужно один раз подключить Supabase Storage, чтобы загруженные файлы были доступны OBS по постоянной ссылке.</p></div><span class="storage-status" id="storage-status">НЕ ПОДКЛЮЧЕНО</span></div>
+      <div class="storage-heading"><div><span class="eyebrow">МЕДИА И ХРАНИЛИЩЕ</span><h2>Хранилище файлов</h2><p>Нужно один раз подключить Supabase Storage, чтобы загруженные файлы были доступны OBS по постоянной ссылке.</p></div><span class="storage-status" id="storage-status">НЕ ПОДКЛЮЧЕНО</span></div>
       <div class="field-grid storage-fields">
         <label>URL проекта Supabase<input id="storage-project" type="url" placeholder="https://project-id.supabase.co"></label>
         <label>Публичный anon key<input id="storage-key" type="password" autocomplete="off" placeholder="eyJhbGciOi..."></label>
@@ -35,7 +35,7 @@
     </section>
 
     <section class="section-head">
-      <div><span class="eyebrow">WIDGET LIBRARY</span><h2>Библиотека виджетов</h2></div>
+      <div><span class="eyebrow">ИНСТРУМЕНТЫ ТРАНСЛЯЦИИ</span><h2>Библиотека виджетов</h2></div>
       <span class="muted">Выбери виджет и настрой его</span>
     </section>
 
@@ -94,46 +94,68 @@
           </div>
 
           <div class="panel" data-config="chat">
-            <div class="chat-section-title"><b>Симуляция чата</b><span>Боты будут писать сообщения автоматически в предпросмотре и OBS</span></div>
-            <div class="field-grid">
-              <label>Название чата<input name="chatTitle" value="LIVE CHAT" maxlength="28"></label>
-              <label>Скорость сообщений<select name="chatSpeed"><option value="2200">Быстро · 2,2 сек</option><option value="3500" selected>Обычно · 3,5 сек</option><option value="5500">Медленно · 5,5 сек</option><option value="8000">Очень медленно · 8 сек</option></select></label>
-              <label>Максимум сообщений<input name="chatLimit" type="number" min="2" max="30" value="7"></label>
-              <label>Размер текста (px)<input name="chatFontSize" type="number" min="10" max="32" value="16"></label>
-              <label>Ширина чата (px)<input name="chatWidth" type="number" min="220" max="900" value="440"></label>
-              <label>Интервал появления (мс)<input name="chatDelay" type="number" min="500" max="30000" value="3500"></label>
+            <div class="classic-chat-tabs"><span class="active">ИСТОЧНИКИ</span><span>ОФОРМЛЕНИЕ</span><span>ТЕСТ</span></div>
+            <div class="chat-section-title"><b>Подключение платформ</b><span>Объедини сообщения из YouTube и Twitch в одной ленте.</span></div>
+            <div class="chat-provider-grid">
+              <section class="provider-card">
+                <div class="provider-heading"><strong>YouTube Live</strong><span class="provider-status" id="youtube-status">Не подключён</span></div>
+                <label>YouTube API key<input name="youtubeApiKey" type="password" placeholder="AIza..."></label>
+                <label>Ссылка на эфир / ID видео<input name="youtubeVideo" type="text" placeholder="https://youtube.com/watch?v=..."></label>
+                <button class="ghost-btn provider-connect" id="youtube-connect" type="button">ПОДКЛЮЧИТЬ YOUTUBE</button>
+                <small>Нужен API key проекта с включённым YouTube Data API v3. Для публичного чата OAuth не требуется.</small>
+              </section>
+              <section class="provider-card">
+                <div class="provider-heading"><strong>Twitch</strong><span class="provider-status" id="twitch-status">Не подключён</span></div>
+                <label>Client ID приложения<input name="twitchClientId" type="text" placeholder="Twitch Client ID"></label>
+                <label>Название канала<input name="twitchChannel" type="text" placeholder="название_канала"></label>
+                <button class="ghost-btn provider-connect" id="twitch-connect" type="button">АВТОРИЗОВАТЬ И ПОДКЛЮЧИТЬ</button>
+                <small>В Twitch Developer Console добавь Redirect URL: адрес этой страницы obs-widgets.html. Нужен scope chat:read.</small>
+              </section>
             </div>
-            <div class="chat-section-title"><b>Боты и сообщения</b><span>Каждая строка — отдельный бот. Формат: имя | сообщение | цвет</span></div>
-            <label>Список ботов<textarea name="chatBots" rows="8" spellcheck="false">NikoBot|Всем привет! Как настроение? 🎮|#b58aff
-Mila|Николай, отличный стрим! 💜|#ff83c8
-Gamer_777|Кто сегодня в GTA? 🔥|#7bdcff
-MaxPlay|Ахаха, вот это момент 😂|#8be0a8
-NightFox|Смотрю из самого начала 👀|#ffc978
-TTFBB_Bot|Не забудьте поставить лайк и подписаться!|#c6a5ff
-Vlad|Чат сегодня активный 😎|#91a7ff</textarea>
-            <p class="hint">Боты — демонстрационные персонажи. Они не подключаются к Twitch/YouTube и не отправляют реальные сообщения в платформенный чат.</p>
+            <div class="chat-connection-note" id="chat-connection-note">Подключи один или оба источника. Студия должна оставаться открытой во время эфира.</div>
+            <div class="chat-section-title"><b>Тестовый режим</b><span>Боты нужны только для проверки внешнего вида и не отправляют сообщения на платформы.</span></div>
+            <label class="chat-inline-check"><input type="checkbox" name="chatDemoMode" checked> Показывать демонстрационные сообщения</label>
+            <label>Список тестовых ботов<textarea name="chatBots" rows="5" spellcheck="false">NikoBot|Всем привет! Как настроение? 🎮|#68778a
+Mila|Николай, отличный стрим! 💬|#9a6d83
+Gamer_777|Кто сегодня в GTA? 🔥|#5e8294
+MaxPlay|Ахаха, вот это момент 😂|#7a8d70
+NightFox|Смотрю из самого начала 👀|#987c5f</textarea></label>
+            <div class="chat-section-title"><b>Оформление чата</b><span>Классический вид: чистая типографика, спокойные цвета, минимум эффектов.</span></div>
             <div class="field-grid">
-              <label>Фон сообщений<input name="chatBackground" type="color" value="#171522"></label>
-              <label>Цвет текста<input name="chatTextColor" type="color" value="#f7f5ff"></label>
-              <label>Цвет панели<input name="chatPanelColor" type="color" value="#0d0b14"></label>
-              <label>Цвет заголовка<input name="chatAccent" type="color" value="#a879ff"></label>
-              <label>Прозрачность фона (%)<input name="chatOpacity" type="number" min="0" max="100" value="88"></label>
-              <label>Скругление (px)<input name="chatRadius" type="number" min="0" max="40" value="12"></label>
-              <label>Расстояние между сообщениями (px)<input name="chatGap" type="number" min="0" max="24" value="8"></label>
-              <label>Толщина рамки (px)<input name="chatBorder" type="number" min="0" max="5" value="1"></label>
+              <label>Заголовок<input name="chatTitle" value="Чат трансляции" maxlength="40"></label>
+              <label>Тема<select name="chatTheme"><option value="light">Светлая классика</option><option value="dark">Тёмная классика</option><option value="transparent">Прозрачная</option></select></label>
+              <label>Ширина (px)<input name="chatWidth" type="number" min="220" max="900" value="420"></label>
+              <label>Количество сообщений<input name="chatLimit" type="number" min="2" max="40" value="12"></label>
+              <label>Размер текста (px)<input name="chatFontSize" type="number" min="10" max="30" value="15"></label>
+              <label>Интервал тестовых сообщений (мс)<input name="chatDelay" type="number" min="700" max="30000" value="3500"></label>
+              <label>Фон сообщений<input name="chatBackground" type="color" value="#ffffff"></label>
+              <label>Цвет текста<input name="chatTextColor" type="color" value="#252a31"></label>
+              <label>Цвет имён<input name="chatNameColor" type="color" value="#405d7a"></label>
+              <label>Цвет панели<input name="chatPanelColor" type="color" value="#f1f3f5"></label>
+              <label>Прозрачность (%)<input name="chatOpacity" type="number" min="0" max="100" value="96"></label>
+              <label>Скругление (px)<input name="chatRadius" type="number" min="0" max="24" value="5"></label>
+              <label>Расстояние (px)<input name="chatGap" type="number" min="0" max="20" value="7"></label>
+              <label>Толщина рамки (px)<input name="chatBorder" type="number" min="0" max="3" value="1"></label>
             </div>
             <div class="chat-options">
-              <label><input type="checkbox" name="chatShowHeader" checked> Показывать заголовок</label>
-              <label><input type="checkbox" name="chatShowAvatars" checked> Показывать аватары</label>
-              <label><input type="checkbox" name="chatShowTime"> Показывать время</label>
-              <label><input type="checkbox" name="chatShowBadges" checked> Значки ботов</label>
-              <label><input type="checkbox" name="chatAnimate" checked> Анимация появления</label>
+              <label><input type="checkbox" name="chatShowHeader" checked> Заголовок</label>
+              <label><input type="checkbox" name="chatShowAvatars" checked> Аватары</label>
+              <label><input type="checkbox" name="chatShowTime"> Время сообщений</label>
+              <label><input type="checkbox" name="chatShowBadges" checked> Значки ролей</label>
+              <label><input type="checkbox" name="chatAnimate"> Анимация появления</label>
               <label><input type="checkbox" name="chatAutoScroll" checked> Автопрокрутка</label>
+              <label><input type="checkbox" name="chatShowPlatform" checked> Метка платформы</label>
+              <label><input type="checkbox" name="chatHideCommands"> Скрывать команды с !</label>
             </div>
-            <label>Стиль аватаров<select name="chatAvatarStyle"><option value="circle">Круглые</option><option value="rounded">Скруглённые квадраты</option><option value="square">Квадратные</option></select></label>
-            <label>Стиль сообщений<select name="chatMessageStyle"><option value="cards">Карточки</option><option value="minimal">Минималистичный</option><option value="bubble">Пузырьки</option></select></label>
-            <div class="chat-section-title"><b>Проверка</b><span>Предпросмотр откроется в отдельной вкладке и начнёт имитацию чата</span></div>
-            <button class="ghost-btn chat-test-btn" id="chat-test-btn" type="button">ЗАПУСТИТЬ ТЕСТ ЧАТА ↗</button>
+            <div class="field-grid">
+              <label>Форма аватаров<select name="chatAvatarStyle"><option value="circle">Круглые</option><option value="rounded">Скруглённые</option><option value="square">Квадратные</option><option value="none">Скрыть</option></select></label>
+              <label>Стиль сообщений<select name="chatMessageStyle"><option value="classic">Классический список</option><option value="compact">Компактный</option><option value="bubble">Облачка</option></select></label>
+              <label>Выравнивание<select name="chatAlignment"><option value="left">Слева</option><option value="right">Справа</option></select></label>
+              <label>Размер аватара (px)<input name="chatAvatarSize" type="number" min="18" max="64" value="32"></label>
+            </div>
+            <div class="chat-section-title"><b>Предпросмотр</b><span>Ссылка OBS получает сообщения из Supabase Realtime. Не закрывай студию во время эфира.</span></div>
+            <button class="ghost-btn chat-test-btn" id="chat-test-btn" type="button">ОТКРЫТЬ ПРЕДПРОСМОТР</button>
+            <p class="hint">Данные авторизации сохраняются локально в браузере. В URL OBS не передаются Twitch-токен и YouTube API key.</p>
           </div>
 
           <div class="font-settings">
@@ -174,6 +196,7 @@ Vlad|Чат сегодня активный 😎|#91a7ff</textarea>
   </main>
 
   <main id="overlay-root" class="overlay-root" hidden></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/obs-widgets.js"></script>
 </body>
 </html>
