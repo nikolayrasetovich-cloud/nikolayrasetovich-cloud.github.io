@@ -203,3 +203,30 @@ html{background:#101216}body{background:#101216;color:#e8edf2}
 @keyframes schedule-slide-out{to{opacity:0;transform:translateX(-34px)}}
 @keyframes schedule-slide-in{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.schedule-slide-out,.schedule-slide-in{animation:none;opacity:1;transform:none}}
+
+
+/* Schedule overlay: the entire browser-source canvas is the animated slide */
+.overlay-root:has(.schedule-widget){display:block;place-items:initial}
+.schedule-widget{
+  box-sizing:border-box;width:100vw;height:100vh;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(24px,5vw,64px);
+  margin:0;border:0;border-radius:0;
+  background:linear-gradient(135deg,rgba(24,20,37,.98),rgba(43,32,62,.98));
+  box-shadow:none;backdrop-filter:none;overflow:hidden;
+  text-align:left;text-shadow:none;
+}
+.schedule-slide{
+  box-sizing:border-box;width:100%;height:100%;min-height:0;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(24px,5vw,72px);
+  background:transparent;border:0;border-radius:0;
+}
+.schedule-slide-kicker{font-size:clamp(13px,2vw,22px);letter-spacing:2px;margin-bottom:clamp(14px,2.5vh,28px);color:#cbb7ff}
+.schedule-slide-name{font-size:clamp(42px,8vw,104px);line-height:1.04;font-weight:900;overflow-wrap:anywhere}
+.schedule-slide-time{font-size:clamp(18px,2.6vw,32px);margin-top:clamp(14px,3vh,30px);color:#d8cbed}
+.schedule-widget-out{animation:schedule-full-out .28s ease-in both}
+.schedule-widget-in{animation:schedule-full-in .52s cubic-bezier(.2,.75,.25,1) both}
+@keyframes schedule-full-out{to{opacity:0;transform:translateX(-5vw)}}
+@keyframes schedule-full-in{from{opacity:0;transform:translateX(5vw)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.schedule-widget-out,.schedule-widget-in{animation:none;opacity:1;transform:none}}
