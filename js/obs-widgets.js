@@ -422,8 +422,11 @@
     }
     if (type === "banner") {
       overlayRoot.innerHTML = '<div class="overlay"><div class="banner-card"><div class="banner-symbol">✦</div><div class="banner-copy"><div class="banner-top"><h3 id="banner-title"></h3></div><p id="banner-text"></p></div></div></div>';
-      $("#banner-title").textContent = p("title") || "ПАРТНЁР ЭФИРА";
+      const bannerTitle = p("title");
+      $("#banner-title").textContent = bannerTitle;
+      $("#banner-title").parentElement.hidden = !bannerTitle;
       $("#banner-text").textContent = p("text");
+      $("#banner-text").hidden = !p("text");
       const card = $(".banner-card");
       const mediaUrl = p("media");
       const mediaType = p("mediaType");
