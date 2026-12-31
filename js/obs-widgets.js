@@ -113,6 +113,20 @@
       description: get("promoText"),
       tag: get("promoTag")
     };
+    if (type === "chat") return {
+      title: get("chatTitle"), speed: Number(get("chatSpeed")) || 3500,
+      limit: Math.max(2, Math.min(30, Number(get("chatLimit")) || 7)),
+      fontSize: Math.max(10, Math.min(32, Number(get("chatFontSize")) || 16)),
+      width: Math.max(220, Math.min(900, Number(get("chatWidth")) || 440)),
+      delay: Math.max(500, Math.min(30000, Number(get("chatDelay")) || 3500)),
+      bots: get("chatBots"), background: get("chatBackground"), textColor: get("chatTextColor"),
+      panelColor: get("chatPanelColor"), accent: get("chatAccent"), opacity: get("chatOpacity"),
+      radius: get("chatRadius"), gap: get("chatGap"), border: get("chatBorder"),
+      showHeader: data.get("chatShowHeader") === "on", showAvatars: data.get("chatShowAvatars") === "on",
+      showTime: data.get("chatShowTime") === "on", showBadges: data.get("chatShowBadges") === "on",
+      animate: data.get("chatAnimate") === "on", autoScroll: data.get("chatAutoScroll") === "on",
+      avatarStyle: get("chatAvatarStyle"), messageStyle: get("chatMessageStyle")
+    };
     return {
       title: get("bannerTitle"),
       text: get("bannerText"),
@@ -137,7 +151,8 @@
       newyear: { label: config.label },
       goal: { label: config.label, current: config.current, target: config.target, currency: config.currency },
       promo: { code: config.code, description: config.description, tag: config.tag },
-      banner: { title: config.title, text: config.text, url: config.url, mediaType: config.mediaType, media: config.media }
+      banner: { title: config.title, text: config.text, url: config.url, mediaType: config.mediaType, media: config.media },
+      chat: { chat: JSON.stringify(config) }
     };
     keys[type].fontFamily = fontName;
     if (fontUrl) keys[type].fontUrl = fontUrl;
@@ -159,12 +174,22 @@
         newyear: "До Нового года",
         goal: "Цель сбора",
         promo: "Промокод",
-        banner: "Рекламный баннер"
+        banner: "Рекламный баннер",
+        chat: "Чат трансляции"
       };
       $("#editor-title").textContent = titles[button.dataset.panel];
       $("#result").hidden = true;
     });
   });
+
+  document.querySelectorAll(".font-sample").forEach(button => button.addEventListener("click", () => {
+    const select = $('select[name="fontFamily"]'); select.value = button.dataset.font;
+    document.querySelectorAll(".font-sample").forEach(item => item.classList.toggle("selected", item === button));
+  }));
+  $('select[name="fontFamily"]').addEventListener("change", event => {
+    document.querySelectorAll(".font-sample").forEach(item => item.classList.toggle("selected", item.dataset.font === event.target.value));
+  });
+  $("#chat-test-btn")?.addEventListener("click", () => window.open(makeUrl(), "_blank", "noopener"));
 
   $("#config-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -329,6 +354,47 @@
       $("#promo-code").textContent = p("code") || "PROMO";
       $("#promo-description").textContent = p("description");
       return;
+    }
+    if (type === "chat") {
+      let cfg = {};
+      try { cfg = JSON.parse(p("chat") || "{}"); } catch {}
+      const bots = String(cfg.bots || "").split(/\\r?\\n/).map(line => {
+        const parts = line.split("|").map(part => part.trim());
+        return { name: parts[0] || "Viewer", message: parts[1] || "Привет!", color: /^#[0-9a-f]{6}$/i.test(parts[2] || "") ? parts[2] : "#a879ff" };
+      }).filter(bot => bot.name && bot.message);
+      if (!bots.length) bots.push({name:"NikoBot",message:"Всем привет!",color:"#a879ff"});
+      const limit = Math.max(2, Math.min(30, Number(cfg.limit) || 7));
+      const root = document.createElement("section"); root.className = "stream-chat";
+      root.style.setProperty("--chat-bg", cfg.background || "#171522");
+      root.style.setProperty("--chat-panel", cfg.panelColor || "#0d0b14");
+      root.style.setProperty("--chat-text", cfg.textColor || "#f7f5ff");
+      root.style.setProperty("--chat-accent", cfg.accent || "#a879ff");
+      root.style.setProperty("--chat-opacity", String(Math.max(0,Math.min(100,Number(cfg.opacity ?? 88)))/100));
+      root.style.setProperty("--chat-radius", Math.max(0,Math.min(40,Number(cfg.radius)||12))+"px");
+      root.style.setProperty("--chat-gap", Math.max(0,Math.min(24,Number(cfg.gap)||8))+"px");
+      root.style.setProperty("--chat-border", Math.max(0,Math.min(5,Number(cfg.border)||0))+"px");
+      root.style.setProperty("--chat-size", Math.max(10,Math.min(32,Number(cfg.fontSize)||16))+"px");
+      root.style.width = Math.max(220,Math.min(900,Number(cfg.width)||440))+"px";
+      if (cfg.showHeader !== false) { const head=document.createElement("header"); head.className="stream-chat-head"; head.innerHTML='<span class="chat-live-indicator"></span><strong></strong><small>LIVE</small>'; head.querySelector("strong").textContent=cfg.title||"LIVE CHAT"; root.appendChild(head); }
+      const list=document.createElement("div"); list.className="stream-chat-list"; root.appendChild(list); overlayRoot.appendChild(root);
+      let index=0;
+      const addMessage=()=>{
+        const bot=bots[index % bots.length]; index++;
+        const row=document.createElement("article"); row.className="stream-chat-message "+(cfg.messageStyle||"cards");
+        if(cfg.animate!==false) row.classList.add("chat-enter");
+        if(cfg.showAvatars!==false){ const avatar=document.createElement("span"); avatar.className="chat-avatar "+(cfg.avatarStyle||"circle"); avatar.style.background=bot.color; avatar.textContent=bot.name.slice(0,1).toUpperCase(); row.appendChild(avatar); }
+        const body=document.createElement("div"); body.className="chat-message-body";
+        const meta=document.createElement("div"); meta.className="chat-message-meta";
+        const name=document.createElement("b"); name.textContent=bot.name; name.style.color=bot.color; meta.appendChild(name);
+        if(cfg.showBadges!==false){const badge=document.createElement("i");badge.className="chat-bot-badge";badge.textContent="BOT";meta.appendChild(badge);}
+        if(cfg.showTime){const time=document.createElement("time");time.textContent=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});meta.appendChild(time);}
+        const message=document.createElement("p"); message.textContent=bot.message;
+        body.append(meta,message);row.appendChild(body);list.appendChild(row);
+        while(list.children.length>limit) list.firstElementChild.remove();
+        if(cfg.autoScroll!==false) list.scrollTop=list.scrollHeight;
+      };
+      addMessage(); const delay=Math.max(500,Math.min(30000,Number(cfg.delay)||Number(cfg.speed)||3500));
+      setInterval(addMessage,delay); return;
     }
     if (type === "banner") {
       overlayRoot.innerHTML = '<div class="overlay"><div class="banner-card"><div class="banner-symbol">✦</div><div class="banner-copy"><div class="banner-top"><h3 id="banner-title"></h3></div><p id="banner-text"></p></div></div></div>';
