@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090810">
+  <title>TTFBB STREAM WIDGETS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/obs-widgets.css">
+</head>
+<body>
+  <main id="studio" class="studio">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">T</span><span>TTFBB <b>STREAM</b></span></a>
+      <span class="role-pill"><i></i> CREATOR STUDIO · OWNER</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">BROADCAST TOOLKIT <span>01 / 2027</span></div>
+      <h1>ТВОЙ ЭФИР.<br><em>ТВОИ ПРАВИЛА.</em></h1>
+      <p>Настраивай оверлеи, копируй ссылку и добавляй её в OBS как Browser Source. Каждый виджет работает отдельно и имеет прозрачный фон.</p>
+      <div class="hero-tags"><span>● TRANSPARENT BACKGROUND</span><span>● LIVE UPDATES</span><span>● OBS READY</span></div>
+    </section>
+
+    <section class="section-head">
+      <div><span class="eyebrow">WIDGET LIBRARY</span><h2>Библиотека виджетов</h2></div>
+      <span class="muted">Выбери виджет и настрой его</span>
+    </section>
+
+    <div class="layout">
+      <aside class="widget-list" aria-label="Список виджетов">
+        <button class="widget-tab active" data-panel="timer"><span class="tab-icon">◷</span><span><b>Таймер</b><small>Обратный отсчёт</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="uptime"><span class="tab-icon">◴</span><span><b>Время стрима</b><small>Сколько идёт эфир</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="newyear"><span class="tab-icon">✳</span><span><b>До Нового года</b><small>Праздничный отсчёт</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="goal"><span class="tab-icon">◎</span><span><b>Цель сбора</b><small>Прогресс и сумма</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="promo"><span class="tab-icon">％</span><span><b>Промокод</b><small>Код и описание</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="banner"><span class="tab-icon">▰</span><span><b>Рекламный баннер</b><small>Текстовая плашка</small></span><span class="chevron">↗</span></button>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-head"><div><span class="eyebrow">CONFIGURATION</span><h2 id="editor-title">Таймер</h2></div><span class="live-dot">READY</span></div>
+
+        <form id="config-form">
+          <div class="panel active" data-config="timer">
+            <label>Название таймера<input name="timerLabel" value="ДО НАЧАЛА СТРИМА" maxlength="32"></label>
+            <div class="field-grid"><label>Минуты<input name="timerMinutes" type="number" min="0" max="999" value="10"></label><label>Секунды<input name="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
+            <p class="hint">В OBS будут отображаться только цифры. Фон, рамка и подписи отключены.</p>
+          </div>
+
+          <div class="panel" data-config="uptime">
+            <label>Подпись<input name="uptimeLabel" value="В ЭФИРЕ" maxlength="32"></label>
+            <label>Начало стрима<input name="uptimeStart" type="datetime-local"></label>
+            <p class="hint">Укажи время начала эфира. Если оставить поле пустым, отсчёт начнётся при создании ссылки.</p>
+          </div>
+
+          <div class="panel" data-config="newyear">
+            <label>Текст над таймером<input name="newyearLabel" value="ДО НОВОГО ГОДА" maxlength="32"></label>
+            <p class="hint">Автоматически считает до ближайшего 1 января по местному времени устройства, на котором открыт OBS.</p>
+          </div>
+
+          <div class="panel" data-config="goal">
+            <label>Название цели<input name="goalLabel" value="НА НОВЫЙ МИКРОФОН" maxlength="48"></label>
+            <div class="field-grid"><label>Собрано<input name="goalCurrent" type="number" min="0" value="125"></label><label>Цель<input name="goalTarget" type="number" min="1" value="500"></label></div>
+            <label>Валюта / единица<input name="goalCurrency" value="€" maxlength="8"></label>
+          </div>
+
+          <div class="panel" data-config="promo">
+            <label>Промокод<input name="promoCode" value="NIKOLAY2027" maxlength="28"></label>
+            <label>Описание<input name="promoText" value="Скидка 10% по промокоду" maxlength="72"></label>
+            <label>Акцентный текст<input name="promoTag" value="АКТИВЕН" maxlength="20"></label>
+          </div>
+
+          <div class="panel" data-config="banner">
+            <label>Заголовок баннера<input name="bannerTitle" value="ПАРТНЁР ЭФИРА" maxlength="36"></label>
+            <label>Текст баннера<input name="bannerText" value="Здесь может быть ваша реклама" maxlength="90"></label>
+            <label>Ссылка (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
+          </div>
+
+          <div class="editor-actions"><button class="primary-btn" type="submit">СОЗДАТЬ ССЫЛКУ <span>↗</span></button><button class="ghost-btn" id="preview-btn" type="button">ПРЕДПРОСМОТР</button></div>
+        </form>
+
+        <div class="result" id="result" hidden>
+          <div class="result-title"><span class="live-dot"></span> ВИДЖЕТ ГОТОВ К ДОБАВЛЕНИЮ</div>
+          <div class="url-line"><input id="widget-url" readonly aria-label="Ссылка на виджет"><button id="copy-btn" type="button">КОПИРОВАТЬ</button></div>
+          <div class="obs-tip"><b>Как добавить в OBS</b><ol><li>Нажми «+» в блоке «Источники».</li><li>Выбери «Браузер» и вставь скопированную ссылку.</li><li>Установи ширину и высоту под свой макет. Фон уже прозрачный.</li></ol></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="bottom-note"><span>TTFBB / STREAM SYSTEM</span><span>Ссылки на виджеты не требуют авторизации.</span><a href="index.html">НА ГЛАВНУЮ ↗</a></section>
+  </main>
+
+  <main id="overlay-root" class="overlay-root" hidden></main>
+  <script src="js/obs-widgets.js"></script>
+</body>
+</html>
