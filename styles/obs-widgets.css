@@ -154,3 +154,26 @@ html{background:#101216}body{background:#101216;color:#e8edf2}
 @keyframes schedule-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-10px)}}
 .schedule-empty{padding:15px 20px;color:#fff;background:rgba(24,30,37,.9);border-radius:6px}
 @media(prefers-reduced-motion:reduce){.schedule-notice-in,.schedule-notice-out{animation:none}.schedule-next-in{opacity:1;transform:none}}
+
+/* Schedule editor and add-program modal */
+.schedule-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 10px;color:var(--text)}
+.schedule-list-head .ghost-btn{white-space:nowrap}
+.schedule-items-list{display:grid;gap:8px;margin-bottom:16px}
+.schedule-item-row{display:flex;align-items:center;gap:13px;padding:12px 13px;background:#20262e;border:1px solid #35404b;border-radius:6px;color:#e8edf2}
+.schedule-item-time{font-variant-numeric:tabular-nums;color:#a9c1d7;min-width:52px}
+.schedule-item-name{flex:1;min-width:0;font-weight:650}
+.schedule-item-actions{display:flex;gap:6px}
+.schedule-icon-btn{padding:6px 9px;border:1px solid #46515d;border-radius:4px;background:#29323c;color:#e4ebf1;font:inherit;font-size:11px;cursor:pointer}
+.schedule-icon-btn.danger{color:#e2a2a2}
+.schedule-list-empty{margin:0;padding:16px;border:1px dashed #46515d;border-radius:6px;color:#aab4bf;font-size:13px}
+.schedule-modal-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(4,7,10,.72);backdrop-filter:blur(5px)}
+.schedule-modal-backdrop[hidden]{display:none}
+.schedule-modal{width:min(440px,100%);padding:22px;background:#1b2027;border:1px solid #3a4652;border-radius:10px;box-shadow:0 24px 80px rgba(0,0,0,.5);color:#e8edf2}
+.schedule-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.schedule-modal-head h3{margin:0;font-size:20px}
+.schedule-modal-head button{width:32px;height:32px;border:0;border-radius:5px;background:#303944;color:#fff;font-size:22px;cursor:pointer}
+.schedule-modal label{display:grid;gap:7px;margin:14px 0;color:#c6ced7;font-size:13px}
+.schedule-modal input{width:100%;padding:11px;border:1px solid #46515d;border-radius:5px;background:#11161c;color:#f3f6f8;font:inherit;color-scheme:dark}
+.schedule-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.schedule-modal-actions .primary-btn,.schedule-modal-actions .ghost-btn{min-height:40px;padding:0 15px}
+@media(max-width:520px){.schedule-list-head{align-items:flex-start;flex-direction:column}.schedule-item-row{flex-wrap:wrap}.schedule-item-actions{width:100%;justify-content:flex-end}}
