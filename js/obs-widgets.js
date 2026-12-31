@@ -677,6 +677,7 @@
     $("#youtube-connect").addEventListener("click",()=>startYouTube().catch(error=>chatNote(error.message)));
   }
 
+  initializeScheduleEditor();
   if ($("#storage-project")) loadStorageSettings();
   initializeChatConnections();
   if (params.has("widget")) mountOverlay();
