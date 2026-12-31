@@ -111,6 +111,7 @@
     studio.hidden = true;
     overlayRoot.hidden = false;
     document.body.classList.add("overlay-mode");
+    document.documentElement.classList.add("overlay-html");
     const p = key => safeText(params.get(key));
     let markup = "";
     if (type === "timer") {
