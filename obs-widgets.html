@@ -47,6 +47,7 @@
         <button class="widget-tab" data-panel="goal"><span class="tab-icon">◎</span><span><b>Цель сбора</b><small>Прогресс и сумма</small></span><span class="chevron">↗</span></button>
         <button class="widget-tab" data-panel="promo"><span class="tab-icon">％</span><span><b>Промокод</b><small>Код и описание</small></span><span class="chevron">↗</span></button>
         <button class="widget-tab" data-panel="banner"><span class="tab-icon">▰</span><span><b>Рекламный баннер</b><small>Текстовая плашка</small></span><span class="chevron">↗</span></button>
+<button class="widget-tab" data-panel="schedule"><span class="tab-icon">▤</span><span><b>Программа эфира</b><small>Расписание и анонсы</small></span><span class="chevron">↗</span></button>
         <button class="widget-tab" data-panel="chat"><span class="tab-icon">☷</span><span><b>Чат трансляции</b><small>Чат с ботами и тестом</small></span><span class="chevron">↗</span></button>
       </aside>
 
@@ -91,6 +92,23 @@
             <label>Или вставить ссылку на медиа<input name="bannerMedia" type="url" placeholder="https://example.com/banner.gif"></label>
             <p class="hint">Видео воспроизводится автоматически без звука и по кругу. Для ссылки укажи прямой URL файла, а не страницу просмотра.</p>
             <label>Ссылка при клике (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
+          </div>
+
+          <div class="panel" data-config="schedule">
+            <div class="schedule-intro">Составь расписание эфира. Время берётся с компьютера, на котором открыт OBS.</div>
+            <label>Название программы<input name="scheduleTitle" value="ПРОГРАММА ЭФИРА" maxlength="40"></label>
+            <label>Расписание — одна строка на программу, формат ЧЧ:ММ | Название
+              <textarea name="scheduleItems" rows="7" spellcheck="false">18:00|Общение
+19:00|Игра
+21:00|Видосики
+23:00|Конец трансляции</textarea>
+            </label>
+            <div class="field-grid">
+              <label>За сколько минут анонсировать<input name="scheduleLead" type="number" min="1" max="180" value="20"></label>
+              <label>Длительность анонса (сек.)<input name="scheduleNoticeDuration" type="number" min="3" max="120" value="12"></label>
+            </div>
+            <label class="chat-inline-check"><input type="checkbox" name="scheduleShowCurrent" checked> Показывать текущую программу</label>
+            <p class="hint">Когда до следующего пункта останется заданное количество минут, на экране плавно появится анонс: «Следующее: Игра в 19:00». Анонс срабатывает один раз на каждый пункт расписания. Расписание повторяется каждый день.</p>
           </div>
 
           <div class="panel" data-config="chat">
