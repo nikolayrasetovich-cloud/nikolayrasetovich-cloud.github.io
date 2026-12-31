@@ -16,7 +16,7 @@
     return {
       url: url.endsWith("/") ? url.slice(0, -1) : url,
       key: localStorage.getItem(storageKeys.key) || "",
-      bucket: localStorage.getItem(storageKeys.bucket) || "stream-assets"
+      bucket: localStorage.getItem(storageKeys.bucket) || "stream-assets-obs"
     };
   }
 
