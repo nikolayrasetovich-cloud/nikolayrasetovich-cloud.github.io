@@ -385,54 +385,79 @@
       return;
     }
     if (type === "schedule") {
-      let cfg={};try{cfg=JSON.parse(p("schedule")||"{}")}catch{}
-      const entries=String(cfg.items||"").split(/\r?\n/).map(line=>{
-        const parts=line.split("|");let date="",time="",name="";
-        if(parts.length>=3){date=safeText(parts.shift());time=safeText(parts.shift());name=safeText(parts.join("|"));}
-        else{time=safeText(parts.shift());name=safeText(parts.join("|"));}
-        const match=time.match(/^(\d{1,2}):(\d{2})$/);
-        if(!match||!name||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
-        const hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return null;
-        return {date,time:pad(hour)+":"+pad(minute),name,minutes:hour*60+minute};
+      let cfg = {};
+      try { cfg = JSON.parse(p("schedule") || "{}"); } catch {}
+      const entries = String(cfg.items || "").split(/\\r?\\n/).map(line => {
+        const parts = line.split("|");
+        let date = "", time = "", name = "";
+        if (parts.length >= 3) { date = safeText(parts.shift()); time = safeText(parts.shift()); name = safeText(parts.join("|")); }
+        else { time = safeText(parts.shift()); name = safeText(parts.join("|")); }
+        const match = time.match(/^(\\d{1,2}):(\\d{2})$/);
+        if (!match || !name || (date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(date))) return null;
+        const hour = Number(match[1]), minute = Number(match[2]);
+        if (hour > 23 || minute > 59) return null;
+        return { date, time: pad(hour) + ":" + pad(minute), name, minutes: hour * 60 + minute };
       }).filter(Boolean);
-      if(!entries.length){overlayRoot.innerHTML='<div class="schedule-empty">Добавь расписание в настройках виджета.</div>';return;}
-      overlayRoot.innerHTML='<section class="schedule-widget"><header class="schedule-heading"></header><div class="schedule-current"></div><div class="schedule-next" aria-live="polite"><span class="schedule-next-kicker">СЛЕДУЮЩЕЕ</span><strong class="schedule-next-name"></strong><span class="schedule-next-time"></span></div></section>';
-      const heading=$(".schedule-heading"),current=$(".schedule-current"),notice=$(".schedule-next");
-      heading.textContent=cfg.title||"ПРОГРАММА ЭФИРА";
-      const announced=new Set();let hideNoticeTimer=null;
-      const update=()=>{
-        const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-        const nowMs=now.getTime(),occurrences=[];
-        entries.forEach(item=>{
-          if(item.date){
-            const d=new Date(item.date+"T"+item.time+":00");
-            if(Number.isFinite(d.getTime()))occurrences.push({...item,at:d.getTime()});
-          }else{
-            for(let offset=-1;offset<=2;offset++){
-              const d=new Date(today);d.setDate(d.getDate()+offset);d.setHours(Math.floor(item.minutes/60),item.minutes%60,0,0);
-              occurrences.push({...item,at:d.getTime()});
+      if (!entries.length) { overlayRoot.innerHTML = '<div class="schedule-empty">Добавь расписание в настройках виджета.</div>'; return; }
+      overlayRoot.innerHTML = '<section class="schedule-widget"><header class="schedule-heading"></header><div class="schedule-slide" aria-live="polite"><div class="schedule-slide-kicker"></div><div class="schedule-slide-name"></div><div class="schedule-slide-time"></div></div></section>';
+      const heading = $(".schedule-heading"), slide = $(".schedule-slide");
+      const kicker = $(".schedule-slide-kicker"), nameNode = $(".schedule-slide-name"), timeNode = $(".schedule-slide-time");
+      heading.textContent = cfg.title || "ПРОГРАММА ЭФИРА";
+      let activeKey = "";
+      let pending = null;
+      const renderSlide = (label, name, time, key) => {
+        if (key === activeKey) return;
+        activeKey = key;
+        slide.classList.remove("schedule-slide-in");
+        slide.classList.add("schedule-slide-out");
+        clearTimeout(pending);
+        pending = setTimeout(() => {
+          kicker.textContent = label;
+          nameNode.textContent = name;
+          timeNode.textContent = time || "";
+          slide.classList.remove("schedule-slide-out");
+          slide.classList.add("schedule-slide-in");
+        }, 260);
+      };
+      const update = () => {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const nowMs = now.getTime(), occurrences = [];
+        entries.forEach(item => {
+          if (item.date) {
+            const d = new Date(item.date + "T" + item.time + ":00");
+            if (Number.isFinite(d.getTime())) occurrences.push({ ...item, at: d.getTime() });
+          } else {
+            for (let offset = -1; offset <= 2; offset++) {
+              const d = new Date(today);
+              d.setDate(d.getDate() + offset);
+              d.setHours(Math.floor(item.minutes / 60), item.minutes % 60, 0, 0);
+              occurrences.push({ ...item, at: d.getTime() });
             }
           }
         });
-        occurrences.sort((a,b)=>a.at-b.at);
-        const previous=occurrences.filter(item=>item.at<=nowMs).pop();
-        const next=occurrences.find(item=>item.at>nowMs);
-        if(cfg.showCurrent!==false&&previous)current.textContent="СЕЙЧАС · "+previous.name;
-        else current.textContent="";
-        if(!next)return;
-        const delta=(next.at-nowMs)/60000,lead=Math.max(1,Math.min(180,Number(cfg.lead)||20));
-        const eventDate=new Date(next.at),dateKey=eventDate.getFullYear()+"-"+pad(eventDate.getMonth()+1)+"-"+pad(eventDate.getDate());
-        const key=dateKey+"-"+next.time+"-"+next.name;
-        if(delta>0&&delta<=lead&&!announced.has(key)){
-          announced.add(key);
-          $(".schedule-next-name").textContent=next.name;
-          $(".schedule-next-time").textContent="в "+next.time+(next.date?" · "+dateKey:"");
-          notice.classList.remove("schedule-notice-out");notice.classList.add("schedule-notice-in");
-          clearTimeout(hideNoticeTimer);
-          hideNoticeTimer=setTimeout(()=>{notice.classList.remove("schedule-notice-in");notice.classList.add("schedule-notice-out");},Math.max(3,Math.min(120,Number(cfg.noticeDuration)||12))*1000);
+        occurrences.sort((a, b) => a.at - b.at);
+        const previous = occurrences.filter(item => item.at <= nowMs).pop();
+        const next = occurrences.find(item => item.at > nowMs);
+        const lead = Math.max(1, Math.min(180, Number(cfg.lead) || 20));
+        const dateLabel = item => {
+          const d = new Date(item.at);
+          return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear();
+        };
+        if (next && (next.at - nowMs) / 60000 <= lead) {
+          const key = "next-" + next.at + "-" + next.name;
+          renderSlide("СЛЕДУЮЩАЯ ПРОГРАММА", next.name, "Начало в " + next.time + (next.date ? " · " + dateLabel(next) : ""), key);
+        } else if (previous && cfg.showCurrent !== false) {
+          renderSlide("СЕЙЧАС В ЭФИРЕ", previous.name, "Началась в " + previous.time + (previous.date ? " · " + dateLabel(previous) : ""), "current-" + previous.at + "-" + previous.name);
+        } else if (next) {
+          renderSlide("ДАЛЕЕ ПО ПРОГРАММЕ", next.name, "Начало в " + next.time + (next.date ? " · " + dateLabel(next) : ""), "upcoming-" + next.at + "-" + next.name);
+        } else {
+          renderSlide("ПРОГРАММА ЭФИРА", "Расписание завершено", "", "finished");
         }
       };
-      update();setInterval(update,1000);return;
+      update();
+      setInterval(update, 1000);
+      return;
     }
     if (type === "chat") {
       let cfg={};try{cfg=JSON.parse(p("chat")||"{}")}catch{}
