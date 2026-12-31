@@ -386,9 +386,9 @@
     }
     if (type === "schedule") {
       let cfg={};try{cfg=JSON.parse(p("schedule")||"{}")}catch{}
-      const entries=String(cfg.items||"").split(/\\r?\\n/).map(line=>{
+      const entries=String(cfg.items||"").split(/\r?\n/).map(line=>{
         const parts=line.split("|"),time=safeText(parts.shift()),name=safeText(parts.join("|"));
-        const match=time.match(/^(\\d{1,2}):(\\d{2})$/);
+        const match=time.match(/^(\d{1,2}):(\d{2})$/);
         if(!match||!name)return null;
         const hour=Number(match[1]),minute=Number(match[2]);
         if(hour>23||minute>59)return null;
@@ -675,6 +675,52 @@
     }
     $("#twitch-connect").addEventListener("click",()=>startTwitch().catch(error=>chatNote(error.message)));
     $("#youtube-connect").addEventListener("click",()=>startYouTube().catch(error=>chatNote(error.message)));
+  }
+
+  function initializeScheduleEditor(){
+    const list=$("#schedule-items-list"),hidden=$('input[name="scheduleItems"]'),modal=$("#schedule-modal");
+    if(!list||!hidden||!modal)return;
+    let items=[],editingIndex=-1;
+    const parse=()=>String(hidden.value||"").split(/\r?\n/).map(line=>{
+      const split=line.indexOf("|");if(split<0)return null;
+      const time=line.slice(0,split).trim(),name=line.slice(split+1).trim();
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(time)&&name?{time,name}:null;
+    }).filter(Boolean);
+    const render=()=>{
+      list.innerHTML="";
+      if(!items.length){const empty=document.createElement("p");empty.className="schedule-list-empty";empty.textContent="Пока нет программ. Нажми «Добавить программу».";list.appendChild(empty);return;}
+      items.forEach((item,index)=>{
+        const row=document.createElement("div");row.className="schedule-item-row";
+        const time=document.createElement("strong");time.className="schedule-item-time";time.textContent=item.time;
+        const name=document.createElement("span");name.className="schedule-item-name";name.textContent=item.name;
+        const actions=document.createElement("div");actions.className="schedule-item-actions";
+        const edit=document.createElement("button");edit.type="button";edit.className="schedule-icon-btn";edit.textContent="Изменить";edit.addEventListener("click",()=>openModal(index));
+        const remove=document.createElement("button");remove.type="button";remove.className="schedule-icon-btn danger";remove.textContent="Удалить";remove.addEventListener("click",()=>{items.splice(index,1);sync()});
+        actions.append(edit,remove);row.append(time,name,actions);list.appendChild(row);
+      });
+    };
+    const sync=()=>{hidden.value=items.map(item=>item.time+"|"+item.name).join("\n");render();};
+    const close=()=>{modal.hidden=true;editingIndex=-1;$("#schedule-modal-error").hidden=true;};
+    const openModal=index=>{
+      editingIndex=Number.isInteger(index)?index:-1;
+      const item=editingIndex>=0?items[editingIndex]:{time:"18:00",name:""};
+      $("#schedule-modal-title").textContent=editingIndex>=0?"Изменить программу":"Добавить программу";
+      $("#schedule-item-name").value=item.name;$("#schedule-item-time").value=item.time;
+      $("#schedule-modal-error").hidden=true;modal.hidden=false;$("#schedule-item-name").focus();
+    };
+    $("#schedule-add").addEventListener("click",()=>openModal(-1));
+    $("#schedule-modal-close").addEventListener("click",close);
+    $("#schedule-modal-cancel").addEventListener("click",close);
+    modal.addEventListener("click",event=>{if(event.target===modal)close()});
+    $("#schedule-modal-save").addEventListener("click",()=>{
+      const name=safeText($("#schedule-item-name").value),time=$("#schedule-item-time").value;
+      if(!name||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){ $("#schedule-modal-error").hidden=false;return; }
+      const item={time,name};
+      if(editingIndex>=0)items[editingIndex]=item;else items.push(item);
+      items.sort((a,b)=>a.time.localeCompare(b.time));sync();close();
+    });
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close()});
+    items=parse();items.sort((a,b)=>a.time.localeCompare(b.time));sync();
   }
 
   initializeScheduleEditor();
