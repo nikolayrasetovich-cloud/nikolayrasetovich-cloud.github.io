@@ -182,6 +182,20 @@
     });
   });
 
+  async function refreshCustomFontSample() {
+    const name = safeText($('input[name="customFontName"]')?.value) || "TTFBB Custom";
+    const url = safeText($('input[name="fontUrl"]')?.value);
+    const sample = $(".custom-font-preview");
+    if (!sample) return;
+    sample.textContent = name;
+    if (url) {
+      try { const face = new FontFace(name, "url(" + JSON.stringify(new URL(url).href) + ")"); await face.load(); document.fonts.add(face); sample.style.fontFamily = JSON.stringify(name); }
+      catch { sample.style.fontFamily = "inherit"; }
+    }
+  }
+  $('input[name="customFontName"]')?.addEventListener("input", refreshCustomFontSample);
+  $('input[name="fontUrl"]')?.addEventListener("change", refreshCustomFontSample);
+  refreshCustomFontSample();
   document.querySelectorAll(".font-sample").forEach(button => button.addEventListener("click", () => {
     const select = $('select[name="fontFamily"]'); select.value = button.dataset.font;
     document.querySelectorAll(".font-sample").forEach(item => item.classList.toggle("selected", item === button));
@@ -257,6 +271,7 @@
       $('select[name="fontFamily"]').value = "custom";
       $('input[name="customFontName"]').value = name;
       $('input[name="fontUrl"]').value = url;
+      refreshCustomFontSample();
       setUploadStatus(input, "Шрифт загружен ✓ Будет добавлен в ссылку виджета.");
     } catch (error) {
       setUploadStatus(input, error.message, true);
