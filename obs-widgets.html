@@ -7,7 +7,7 @@
   <title>TTFBB STREAM WIDGETS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/obs-widgets.css">
 </head>
 <body>
@@ -47,6 +47,7 @@
         <button class="widget-tab" data-panel="goal"><span class="tab-icon">◎</span><span><b>Цель сбора</b><small>Прогресс и сумма</small></span><span class="chevron">↗</span></button>
         <button class="widget-tab" data-panel="promo"><span class="tab-icon">％</span><span><b>Промокод</b><small>Код и описание</small></span><span class="chevron">↗</span></button>
         <button class="widget-tab" data-panel="banner"><span class="tab-icon">▰</span><span><b>Рекламный баннер</b><small>Текстовая плашка</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="chat"><span class="tab-icon">☷</span><span><b>Чат трансляции</b><small>Чат с ботами и тестом</small></span><span class="chevron">↗</span></button>
       </aside>
 
       <section class="editor">
@@ -92,9 +93,66 @@
             <label>Ссылка при клике (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
           </div>
 
+          <div class="panel" data-config="chat">
+            <div class="chat-section-title"><b>Симуляция чата</b><span>Боты будут писать сообщения автоматически в предпросмотре и OBS</span></div>
+            <div class="field-grid">
+              <label>Название чата<input name="chatTitle" value="LIVE CHAT" maxlength="28"></label>
+              <label>Скорость сообщений<select name="chatSpeed"><option value="2200">Быстро · 2,2 сек</option><option value="3500" selected>Обычно · 3,5 сек</option><option value="5500">Медленно · 5,5 сек</option><option value="8000">Очень медленно · 8 сек</option></select></label>
+              <label>Максимум сообщений<input name="chatLimit" type="number" min="2" max="30" value="7"></label>
+              <label>Размер текста (px)<input name="chatFontSize" type="number" min="10" max="32" value="16"></label>
+              <label>Ширина чата (px)<input name="chatWidth" type="number" min="220" max="900" value="440"></label>
+              <label>Интервал появления (мс)<input name="chatDelay" type="number" min="500" max="30000" value="3500"></label>
+            </div>
+            <div class="chat-section-title"><b>Боты и сообщения</b><span>Каждая строка — отдельный бот. Формат: имя | сообщение | цвет</span></div>
+            <label>Список ботов<textarea name="chatBots" rows="8" spellcheck="false">NikoBot|Всем привет! Как настроение? 🎮|#b58aff
+Mila|Николай, отличный стрим! 💜|#ff83c8
+Gamer_777|Кто сегодня в GTA? 🔥|#7bdcff
+MaxPlay|Ахаха, вот это момент 😂|#8be0a8
+NightFox|Смотрю из самого начала 👀|#ffc978
+TTFBB_Bot|Не забудьте поставить лайк и подписаться!|#c6a5ff
+Vlad|Чат сегодня активный 😎|#91a7ff</textarea>
+            <p class="hint">Боты — демонстрационные персонажи. Они не подключаются к Twitch/YouTube и не отправляют реальные сообщения в платформенный чат.</p>
+            <div class="field-grid">
+              <label>Фон сообщений<input name="chatBackground" type="color" value="#171522"></label>
+              <label>Цвет текста<input name="chatTextColor" type="color" value="#f7f5ff"></label>
+              <label>Цвет панели<input name="chatPanelColor" type="color" value="#0d0b14"></label>
+              <label>Цвет заголовка<input name="chatAccent" type="color" value="#a879ff"></label>
+              <label>Прозрачность фона (%)<input name="chatOpacity" type="number" min="0" max="100" value="88"></label>
+              <label>Скругление (px)<input name="chatRadius" type="number" min="0" max="40" value="12"></label>
+              <label>Расстояние между сообщениями (px)<input name="chatGap" type="number" min="0" max="24" value="8"></label>
+              <label>Толщина рамки (px)<input name="chatBorder" type="number" min="0" max="5" value="1"></label>
+            </div>
+            <div class="chat-options">
+              <label><input type="checkbox" name="chatShowHeader" checked> Показывать заголовок</label>
+              <label><input type="checkbox" name="chatShowAvatars" checked> Показывать аватары</label>
+              <label><input type="checkbox" name="chatShowTime"> Показывать время</label>
+              <label><input type="checkbox" name="chatShowBadges" checked> Значки ботов</label>
+              <label><input type="checkbox" name="chatAnimate" checked> Анимация появления</label>
+              <label><input type="checkbox" name="chatAutoScroll" checked> Автопрокрутка</label>
+            </div>
+            <label>Стиль аватаров<select name="chatAvatarStyle"><option value="circle">Круглые</option><option value="rounded">Скруглённые квадраты</option><option value="square">Квадратные</option></select></label>
+            <label>Стиль сообщений<select name="chatMessageStyle"><option value="cards">Карточки</option><option value="minimal">Минималистичный</option><option value="bubble">Пузырьки</option></select></label>
+            <div class="chat-section-title"><b>Проверка</b><span>Предпросмотр откроется в отдельной вкладке и начнёт имитацию чата</span></div>
+            <button class="ghost-btn chat-test-btn" id="chat-test-btn" type="button">ЗАПУСТИТЬ ТЕСТ ЧАТА ↗</button>
+          </div>
+
           <div class="font-settings">
             <div class="font-heading"><b>Шрифт этого виджета</b><span>Настрой отдельно для каждого типа виджета</span></div>
-            <label>Готовый шрифт<select name="fontFamily"><option value="Roboto Condensed">Roboto Condensed</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="custom">Загруженный / по ссылке</option></select></label>
+            <label class="font-picker-label">Выбери шрифт — образец показан прямо здесь
+              <select name="fontFamily" class="font-family-source" aria-label="Выбранный шрифт"><option value="Roboto Condensed">Roboto Condensed</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="Oswald">Oswald</option><option value="Montserrat">Montserrat</option><option value="Orbitron">Orbitron</option><option value="Bebas Neue">Bebas Neue</option><option value="Playfair Display">Playfair Display</option><option value="custom">Загруженный / по ссылке</option></select>
+              <div class="font-gallery">
+                <button type="button" class="font-sample selected" data-font="Roboto Condensed"><b style="font-family:'Roboto Condensed'">TTFBB STREAM</b><small>Roboto Condensed</small></button>
+                <button type="button" class="font-sample" data-font="Oswald"><b style="font-family:Oswald">TTFBB STREAM</b><small>Oswald</small></button>
+                <button type="button" class="font-sample" data-font="Montserrat"><b style="font-family:Montserrat">TTFBB STREAM</b><small>Montserrat</small></button>
+                <button type="button" class="font-sample" data-font="Orbitron"><b style="font-family:Orbitron">TTFBB STREAM</b><small>Orbitron</small></button>
+                <button type="button" class="font-sample" data-font="Bebas Neue"><b style="font-family:'Bebas Neue'">TTFBB STREAM</b><small>Bebas Neue</small></button>
+                <button type="button" class="font-sample" data-font="Playfair Display"><b style="font-family:'Playfair Display'">TTFBB STREAM</b><small>Playfair Display</small></button>
+                <button type="button" class="font-sample" data-font="Arial"><b style="font-family:Arial">TTFBB STREAM</b><small>Arial</small></button>
+                <button type="button" class="font-sample" data-font="Verdana"><b style="font-family:Verdana">TTFBB STREAM</b><small>Verdana</small></button>
+                <button type="button" class="font-sample" data-font="Georgia"><b style="font-family:Georgia">TTFBB STREAM</b><small>Georgia</small></button>
+                <button type="button" class="font-sample" data-font="Impact"><b style="font-family:Impact">TTFBB STREAM</b><small>Impact</small></button>
+              </div>
+            </label>
             <label>Название своего шрифта<input name="customFontName" value="TTFBB Custom" maxlength="40"></label>
             <label>Загрузить шрифт с компьютера<input id="font-file" type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"></label>
             <label>Или ссылка на файл шрифта<input name="fontUrl" type="url" placeholder="https://example.com/font.woff2"></label>
