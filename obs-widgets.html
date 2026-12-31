@@ -45,7 +45,7 @@
         <form id="config-form">
           <div class="panel active" data-config="timer">
             <label>Название таймера<input name="timerLabel" value="ДО НАЧАЛА СТРИМА" maxlength="32"></label>
-            <div class="field-grid"><label>Минуты<input name="timerMinutes" type="number" min="0" max="999" value="10"></label><label>Секунды<input name="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
+            <div class="field-grid timer-units"><label>Лет<input name="timerYears" type="number" min="0" max="999" value="0"></label><label>Недель<input name="timerWeeks" type="number" min="0" max="9999" value="0"></label><label>Дней<input name="timerDays" type="number" min="0" max="99999" value="0"></label><label>Часов<input name="timerHours" type="number" min="0" max="23" value="0"></label><label>Минут<input name="timerMinutes" type="number" min="0" max="59" value="10"></label><label>Секунд<input name="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
             <p class="hint">В OBS будут отображаться только цифры. Фон, рамка и подписи отключены.</p>
           </div>
 
@@ -75,7 +75,7 @@
           <div class="panel" data-config="banner">
             <label>Заголовок баннера<input name="bannerTitle" value="ПАРТНЁР ЭФИРА" maxlength="36"></label>
             <label>Текст баннера<input name="bannerText" value="Здесь может быть ваша реклама" maxlength="90"></label>
-            <label>Ссылка (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
+            <label>Тип медиа<select name="bannerMediaType"><option value="none">Без медиа — текстовый баннер</option><option value="image">Изображение (PNG / JPG / WEBP)</option><option value="gif">GIF-анимация</option><option value="video">Видео с повтором (MP4 / WebM)</option></select></label>\n            <label>Ссылка на изображение / GIF / видео<input name="bannerMedia" type="url" placeholder="https://example.com/banner.gif"></label>\n            <p class="hint">Для видео включены autoplay, muted, loop и playsinline. Используй прямую публичную ссылку на файл, а не страницу просмотра.</p>\n            <label>Ссылка при клике (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
           </div>
 
           <div class="editor-actions"><button class="primary-btn" type="submit">СОЗДАТЬ ССЫЛКУ <span>↗</span></button><button class="ghost-btn" id="preview-btn" type="button">ПРЕДПРОСМОТР</button></div>
