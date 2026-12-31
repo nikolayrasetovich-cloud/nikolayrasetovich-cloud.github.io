@@ -111,3 +111,29 @@ html{background:var(--bg)}body{background:#edf0f3;color:#252b33;font-family:Aria
 .chat-enter{animation:chat-pop .18s ease-out both}@keyframes chat-pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .chat-connection-empty{padding:10px;color:#8b949d;font-size:12px}
 @media(max-width:760px){.chat-provider-grid{grid-template-columns:1fr}.hero{padding:36px 0 28px}.hero h1{font-size:42px}}
+
+/* Dark theme — scoped only to TTFBB Stream Studio / OBS widgets */
+:root{color-scheme:dark;--bg:#101216;--panel:#191d23;--panel2:#20252d;--line:#303741;--text:#e8edf2;--muted:#9ba5b0;--purple:#8da9c4;--pink:#a7b5c3;--green:#79b991}
+html{background:#101216}body{background:#101216;color:#e8edf2}
+.topbar{border-color:#303741}.brand{color:#e8edf2}.brand b{color:#9bb4cc}.brand-mark{background:#35495c}
+.role-pill{border-color:#39434e;color:#aab5c0}.hero h1,.hero h1 em{color:#e8edf2}.hero h1 em{color:#9bb4cc}.hero p{color:#aab4bf}.eyebrow{color:#9bb4cc}.hero-tags span{color:#929eaa}
+.storage-settings,.widget-list,.editor{background:#191d23;border:1px solid #303741;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.widget-tab{color:#e0e6ec}.widget-tab:hover{background:#252c34}.widget-tab.active{background:#293541;border-color:#46596b}.tab-icon{background:#293541;color:#a9c1d7}
+.editor-head{border-color:#303741}.editor-head h2,.section-head h2{color:#e8edf2}.panel label,.storage-fields label,.font-settings label{color:#c6ced7}
+.panel input,.panel select,.panel textarea,.storage-fields input,.font-settings input,.font-settings select,.url-line input{color:#e8edf2;background:#11151a;border:1px solid #39434e}
+.panel input:focus,.panel select:focus,.panel textarea:focus{border-color:#819db7;box-shadow:0 0 0 2px rgba(129,157,183,.16)}
+.primary-btn{background:#526b82;color:#fff;box-shadow:none}.ghost-btn,.url-line button{border:1px solid #414c58;background:#252c34;color:#dce4eb}
+.url-line button{background:#35485a;color:#fff}.result{border-color:#365844;background:#17231b}.result-title{color:#86c69b}.obs-tip{color:#aab4bf}.obs-tip b{color:#edf2f6}
+.storage-status{background:#202a33;color:#9eb8ce;border-color:#435363}.font-settings{background:#151a20;border-color:#35414d}
+.font-sample{background:#11161c;border-color:#39434e;color:#e5ebf1}.font-sample:hover,.font-sample.selected{background:#263441;border-color:#819db7}
+.bottom-note{color:#929eaa;border-color:#303741}.bottom-note a{color:#a9c1d7}
+.chat-section-title{border-color:#303741}.chat-section-title span{color:#9ba5b0}
+.provider-card{background:#151a20;border-color:#35404b}.provider-heading{color:#e5ebf1}.provider-status{color:#a0aab4}.provider-status.ready{color:#83c99a}
+.provider-card label{color:#c6ced7}.provider-card input{background:#10151a;border-color:#3a4652;color:#edf2f6}.provider-card small{color:#9ba5b0}
+.chat-connection-note{background:#202832;border-color:#394653;color:#b9c5d0}
+.classic-chat-tabs{border-color:#35404b}.classic-chat-tabs span{color:#9ba5b0}.classic-chat-tabs span.active{color:#dce7f0;border-color:#8da9c4}
+.chat-options label{color:#c6ced7}.chat-options input{accent-color:#8da9c4}
+.stream-chat-head{color:#e8edf2;border-color:rgba(160,180,200,.25)}.stream-chat-head small{color:#a9c1d7}
+.stream-chat-message{border-color:rgba(160,180,200,.18)}.chat-avatar{background:#35404b;color:#e5edf5}
+.chat-message-meta time{color:#9ba5b0}.chat-user-badge,.chat-platform{background:#303b46;color:#d1dce6}
+.chat-connection-empty{color:#9ba5b0}
