@@ -114,18 +114,20 @@
       tag: get("promoTag")
     };
     if (type === "chat") return {
-      title: get("chatTitle"), speed: Number(get("chatSpeed")) || 3500,
-      limit: Math.max(2, Math.min(30, Number(get("chatLimit")) || 7)),
-      fontSize: Math.max(10, Math.min(32, Number(get("chatFontSize")) || 16)),
-      width: Math.max(220, Math.min(900, Number(get("chatWidth")) || 440)),
-      delay: Math.max(500, Math.min(30000, Number(get("chatDelay")) || 3500)),
-      bots: get("chatBots"), background: get("chatBackground"), textColor: get("chatTextColor"),
-      panelColor: get("chatPanelColor"), accent: get("chatAccent"), opacity: get("chatOpacity"),
-      radius: get("chatRadius"), gap: get("chatGap"), border: get("chatBorder"),
-      showHeader: data.get("chatShowHeader") === "on", showAvatars: data.get("chatShowAvatars") === "on",
-      showTime: data.get("chatShowTime") === "on", showBadges: data.get("chatShowBadges") === "on",
-      animate: data.get("chatAnimate") === "on", autoScroll: data.get("chatAutoScroll") === "on",
-      avatarStyle: get("chatAvatarStyle"), messageStyle: get("chatMessageStyle")
+      title:get("chatTitle"),limit:Math.max(2,Math.min(40,Number(get("chatLimit"))||12)),
+      fontSize:Math.max(10,Math.min(30,Number(get("chatFontSize"))||15)),
+      width:Math.max(220,Math.min(900,Number(get("chatWidth"))||420)),
+      delay:Math.max(700,Math.min(30000,Number(get("chatDelay"))||3500)),
+      bots:get("chatBots"),demoMode:data.get("chatDemoMode")==="on",
+      theme:get("chatTheme"),background:get("chatBackground"),textColor:get("chatTextColor"),
+      nameColor:get("chatNameColor"),panelColor:get("chatPanelColor"),opacity:get("chatOpacity"),
+      radius:get("chatRadius"),gap:get("chatGap"),border:get("chatBorder"),
+      showHeader:data.get("chatShowHeader")==="on",showAvatars:data.get("chatShowAvatars")==="on",
+      showTime:data.get("chatShowTime")==="on",showBadges:data.get("chatShowBadges")==="on",
+      animate:data.get("chatAnimate")==="on",autoScroll:data.get("chatAutoScroll")==="on",
+      showPlatform:data.get("chatShowPlatform")==="on",hideCommands:data.get("chatHideCommands")==="on",
+      avatarStyle:get("chatAvatarStyle"),messageStyle:get("chatMessageStyle"),
+      alignment:get("chatAlignment"),avatarSize:Math.max(18,Math.min(64,Number(get("chatAvatarSize"))||32))
     };
     return {
       title: get("bannerTitle"),
@@ -152,11 +154,17 @@
       goal: { label: config.label, current: config.current, target: config.target, currency: config.currency },
       promo: { code: config.code, description: config.description, tag: config.tag },
       banner: { title: config.title, text: config.text, url: config.url, mediaType: config.mediaType, media: config.media },
-      chat: { chat: JSON.stringify(config) }
+      chat: { chat: JSON.stringify(config), room: getChatRoom(), sbUrl: readStorageSettings().url, sbKey: readStorageSettings().key }
     };
     keys[type].fontFamily = fontName;
     if (fontUrl) keys[type].fontUrl = fontUrl;
     return buildWidgetUrl(type, keys[type]);
+  }
+
+  function getChatRoom() {
+    let room=localStorage.getItem("ttfbb_chat_room");
+    if(!room){room=crypto.randomUUID();localStorage.setItem("ttfbb_chat_room",room)}
+    return room;
   }
 
   function showResult(url) {
@@ -371,45 +379,46 @@
       return;
     }
     if (type === "chat") {
-      let cfg = {};
-      try { cfg = JSON.parse(p("chat") || "{}"); } catch {}
-      const bots = String(cfg.bots || "").split(/\\r?\\n/).map(line => {
-        const parts = line.split("|").map(part => part.trim());
-        return { name: parts[0] || "Viewer", message: parts[1] || "Привет!", color: /^#[0-9a-f]{6}$/i.test(parts[2] || "") ? parts[2] : "#a879ff" };
-      }).filter(bot => bot.name && bot.message);
-      if (!bots.length) bots.push({name:"NikoBot",message:"Всем привет!",color:"#a879ff"});
-      const limit = Math.max(2, Math.min(30, Number(cfg.limit) || 7));
-      const root = document.createElement("section"); root.className = "stream-chat";
-      root.style.setProperty("--chat-bg", cfg.background || "#171522");
-      root.style.setProperty("--chat-panel", cfg.panelColor || "#0d0b14");
-      root.style.setProperty("--chat-text", cfg.textColor || "#f7f5ff");
-      root.style.setProperty("--chat-accent", cfg.accent || "#a879ff");
-      root.style.setProperty("--chat-opacity", String(Math.max(0,Math.min(100,Number(cfg.opacity ?? 88)))/100));
-      root.style.setProperty("--chat-radius", Math.max(0,Math.min(40,Number(cfg.radius)||12))+"px");
-      root.style.setProperty("--chat-gap", Math.max(0,Math.min(24,Number(cfg.gap)||8))+"px");
-      root.style.setProperty("--chat-border", Math.max(0,Math.min(5,Number(cfg.border)||0))+"px");
-      root.style.setProperty("--chat-size", Math.max(10,Math.min(32,Number(cfg.fontSize)||16))+"px");
-      root.style.width = Math.max(220,Math.min(900,Number(cfg.width)||440))+"px";
-      if (cfg.showHeader !== false) { const head=document.createElement("header"); head.className="stream-chat-head"; head.innerHTML='<span class="chat-live-indicator"></span><strong></strong><small>LIVE</small>'; head.querySelector("strong").textContent=cfg.title||"LIVE CHAT"; root.appendChild(head); }
-      const list=document.createElement("div"); list.className="stream-chat-list"; root.appendChild(list); overlayRoot.appendChild(root);
-      let index=0;
-      const addMessage=()=>{
-        const bot=bots[index % bots.length]; index++;
-        const row=document.createElement("article"); row.className="stream-chat-message "+(cfg.messageStyle||"cards");
-        if(cfg.animate!==false) row.classList.add("chat-enter");
-        if(cfg.showAvatars!==false){ const avatar=document.createElement("span"); avatar.className="chat-avatar "+(cfg.avatarStyle||"circle"); avatar.style.background=bot.color; avatar.textContent=bot.name.slice(0,1).toUpperCase(); row.appendChild(avatar); }
-        const body=document.createElement("div"); body.className="chat-message-body";
-        const meta=document.createElement("div"); meta.className="chat-message-meta";
-        const name=document.createElement("b"); name.textContent=bot.name; name.style.color=bot.color; meta.appendChild(name);
-        if(cfg.showBadges!==false){const badge=document.createElement("i");badge.className="chat-bot-badge";badge.textContent="BOT";meta.appendChild(badge);}
-        if(cfg.showTime){const time=document.createElement("time");time.textContent=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});meta.appendChild(time);}
-        const message=document.createElement("p"); message.textContent=bot.message;
-        body.append(meta,message);row.appendChild(body);list.appendChild(row);
-        while(list.children.length>limit) list.firstElementChild.remove();
-        if(cfg.autoScroll!==false) list.scrollTop=list.scrollHeight;
+      let cfg={};try{cfg=JSON.parse(p("chat")||"{}")}catch{}
+      const root=document.createElement("section");root.className="stream-chat theme-"+(cfg.theme||"light");
+      const opacity=Math.max(0,Math.min(100,Number(cfg.opacity==null?96:cfg.opacity)))/100;
+      const palette=cfg.theme==="dark"?{bg:"#252a31",panel:"#1d2228",text:"#f1f3f5"}:cfg.theme==="transparent"?{bg:"#ffffff",panel:"#ffffff",text:"#252a31"}:{bg:"#ffffff",panel:"#f1f3f5",text:"#252a31"};
+      root.style.setProperty("--chat-bg",cfg.background||palette.bg);root.style.setProperty("--chat-panel",cfg.panelColor||palette.panel);
+      root.style.setProperty("--chat-text",cfg.textColor||palette.text);root.style.setProperty("--chat-name",cfg.nameColor||"#405d7a");
+      root.style.setProperty("--chat-opacity",opacity);root.style.setProperty("--chat-radius",Math.max(0,Math.min(24,Number(cfg.radius)||5))+"px");
+      root.style.setProperty("--chat-gap",Math.max(0,Math.min(20,Number(cfg.gap)||7))+"px");root.style.setProperty("--chat-border",Math.max(0,Math.min(3,Number(cfg.border)||1))+"px");
+      root.style.setProperty("--chat-size",Math.max(10,Math.min(30,Number(cfg.fontSize)||15))+"px");root.style.setProperty("--chat-avatar",Math.max(18,Math.min(64,Number(cfg.avatarSize)||32))+"px");
+      root.style.width=Math.max(220,Math.min(900,Number(cfg.width)||420))+"px";
+      if(cfg.showHeader!==false){const head=document.createElement("header");head.className="stream-chat-head";const title=document.createElement("strong");title.textContent=cfg.title||"Чат трансляции";const live=document.createElement("small");live.textContent="LIVE";head.append(title,live);root.appendChild(head)}
+      const list=document.createElement("div");list.className="stream-chat-list";root.appendChild(list);overlayRoot.appendChild(root);
+      const addMessage=data=>{
+        if(!data||!data.message)return;if(cfg.hideCommands&&String(data.message).startsWith("!"))return;
+        const row=document.createElement("article");row.className="stream-chat-message "+(cfg.messageStyle||"classic");if(cfg.animate)row.classList.add("chat-enter");
+        if(cfg.showAvatars!==false&&cfg.avatarStyle!=="none"){
+          const avatar=document.createElement("div");avatar.className="chat-avatar "+(cfg.avatarStyle||"circle");avatar.style.width=(Number(cfg.avatarSize)||32)+"px";avatar.style.height=(Number(cfg.avatarSize)||32)+"px";
+          if(data.avatar){const img=document.createElement("img");img.src=data.avatar;img.alt="";img.width=Number(cfg.avatarSize)||32;img.height=Number(cfg.avatarSize)||32;img.className="chat-avatar-image";avatar.appendChild(img)}
+          else avatar.textContent=String(data.name||"?").slice(0,1).toUpperCase();
+          row.appendChild(avatar);
+        }
+        const body=document.createElement("div");body.className="chat-message-body";
+        const meta=document.createElement("div");meta.className="chat-message-meta";
+        const name=document.createElement("b");name.textContent=data.name||"Зритель";name.style.color=data.color||cfg.nameColor||"#405d7a";meta.appendChild(name);
+        if(cfg.showBadges&&Array.isArray(data.badges)){data.badges.forEach(label=>{const badge=document.createElement("i");badge.className="chat-user-badge";badge.textContent=label;meta.appendChild(badge)})}
+        if(cfg.showPlatform&&data.platform){const platform=document.createElement("span");platform.className="chat-platform";platform.textContent=data.platform;meta.appendChild(platform)}
+        if(cfg.showTime){const time=document.createElement("time");time.textContent=new Date(data.timestamp||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});meta.appendChild(time)}
+        const message=document.createElement("p");message.textContent=data.message;body.append(meta,message);row.appendChild(body);list.appendChild(row);
+        while(list.children.length>Math.max(2,Math.min(40,Number(cfg.limit)||12)))list.firstElementChild.remove();
+        if(cfg.autoScroll!==false)list.scrollTop=list.scrollHeight;
       };
-      addMessage(); const delay=Math.max(500,Math.min(30000,Number(cfg.delay)||Number(cfg.speed)||3500));
-      setInterval(addMessage,delay); return;
+      const bots=String(cfg.bots||"").split(/\r?\n/).map(line=>{const x=line.split("|");return{name:x[0],message:x[1],color:x[2]||"#607d9a",platform:"TEST",badges:["BOT"]}}).filter(x=>x.name&&x.message);
+      if(cfg.demoMode){let n=0;const demo=()=>{if(!bots.length)return;const b=bots[n++%bots.length];addMessage({name:b.name,message:b.message,color:b.color,platform:"TEST",badges:["BOT"],timestamp:Date.now()})};demo();setInterval(demo,Math.max(700,Number(cfg.delay)||3500))}
+      const sbUrl=p("sbUrl"),sbKey=p("sbKey"),room=p("room");
+      if(sbUrl&&sbKey&&room&&window.supabase&&window.supabase.createClient){
+        const client=window.supabase.createClient(sbUrl,sbKey);
+        const channel=client.channel("ttfbb-chat-"+room,{config:{broadcast:{self:false}}});
+        channel.on("broadcast",{event:"chat-message"},event=>addMessage(event.payload)).subscribe();
+      }else if(!cfg.demoMode){const msg=document.createElement("div");msg.className="chat-connection-empty";msg.textContent="Ожидание подключения источника чата…";list.appendChild(msg)}
+      return;
     }
     if (type === "banner") {
       overlayRoot.innerHTML = '<div class="overlay"><div class="banner-card"><div class="banner-symbol">✦</div><div class="banner-copy"><div class="banner-top"><h3 id="banner-title"></h3></div><p id="banner-text"></p></div></div></div>';
@@ -461,6 +470,145 @@
     overlayRoot.innerHTML = '<div class="error-message">Неизвестный виджет. Вернись в студию и создай новую ссылку.</div>';
   }
 
+
+  const chatState={channel:null,twitch:null,youtubeTimer:null};
+  function chatStatus(selector,label,ready){const el=$(selector);if(el){el.textContent=label;el.classList.toggle("ready",!!ready)}}
+  function chatNote(label){const el=$("#chat-connection-note");if(el)el.textContent=label}
+  function chatClient(){
+    const s=readStorageSettings();
+    if(!s.url||!s.key||!window.supabase||!window.supabase.createClient)throw new Error("Сначала подключи Supabase в блоке «Хранилище файлов».");
+    return window.supabase.createClient(s.url,s.key);
+  }
+  async function ensureChatChannel(){
+    if(chatState.channel)return chatState.channel;
+    const channel=chatClient().channel("ttfbb-chat-"+getChatRoom(),{config:{broadcast:{self:false}}});
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error("Supabase Realtime не ответил.")),10000);
+      channel.subscribe(status=>{
+        if(status==="SUBSCRIBED"){clearTimeout(timer);resolve()}
+        if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){clearTimeout(timer);reject(new Error("Supabase Realtime: "+status))}
+      });
+    });
+    chatState.channel=channel;return channel;
+  }
+  async function sendChatToOverlay(data){
+    try{const channel=await ensureChatChannel();await channel.send({type:"broadcast",event:"chat-message",payload:data})}
+    catch(error){chatNote(error.message)}
+  }
+  function parseIrcTags(raw){
+    const out={};
+    raw.split(";").forEach(pair=>{
+      const i=pair.indexOf("=");if(i<0)return;
+      out[pair.slice(0,i)]=pair.slice(i+1).replace(/\\s/g," ").replace(/\\:/g,";").replace(/\\r/g,"\r").replace(/\\n/g,"\n").replace(/\\\\/g,"\\");
+    });
+    return out;
+  }
+  async function startTwitch(){
+    const clientId=safeText($('input[name="twitchClientId"]').value);
+    const channelName=safeText($('input[name="twitchChannel"]').value).replace(/^#/,"").toLowerCase();
+    if(!clientId||!channelName)throw new Error("Заполни Twitch Client ID и название канала.");
+    localStorage.setItem("ttfbb_twitch_client_id",clientId);
+    localStorage.setItem("ttfbb_twitch_channel",channelName);
+    const token=localStorage.getItem("ttfbb_twitch_token");
+    if(!token){
+      const state=crypto.randomUUID();sessionStorage.setItem("ttfbb_twitch_state",state);
+      const auth=new URL("https://id.twitch.tv/oauth2/authorize");
+      auth.searchParams.set("response_type","token");auth.searchParams.set("client_id",clientId);
+      auth.searchParams.set("redirect_uri",location.origin+location.pathname);
+      auth.searchParams.set("scope","chat:read");auth.searchParams.set("state",state);
+      location.href=auth.href;return;
+    }
+    const response=await fetch("https://api.twitch.tv/helix/users",{headers:{"Client-Id":clientId,Authorization:"Bearer "+token}});
+    if(!response.ok){localStorage.removeItem("ttfbb_twitch_token");throw new Error("Токен Twitch истёк или недействителен. Авторизуйся заново.")}
+    const profile=(await response.json()).data[0];
+    const ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443");chatState.twitch=ws;
+    ws.onopen=()=>{
+      ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
+      ws.send("PASS oauth:"+token);ws.send("NICK "+profile.login);ws.send("JOIN #"+channelName);
+    };
+    ws.onmessage=event=>{
+      String(event.data).split("\r\n").forEach(line=>{
+        if(line.indexOf("PING")===0){ws.send("PONG :tmi.twitch.tv");return}
+        const match=line.match(/^@([^ ]+) :([^!]+)!.* PRIVMSG #[^ ]+ :(.*)$/);if(!match)return;
+        const tags=parseIrcTags(match[1]),name=tags["display-name"]||match[2];
+        const badges=(tags.badges||"").split(",").filter(Boolean).map(item=>item.split("/")[0]).map(item=>({moderator:"MOD",broadcaster:"ВЛАДЕЛЕЦ",subscriber:"SUB",vip:"VIP"}[item]||item.toUpperCase()));
+        sendChatToOverlay({name:name,message:match[3],color:tags.color||"#405d7a",avatar:"",badges:badges,platform:"TWITCH",timestamp:Date.now()});
+      });
+    };
+    ws.onerror=()=>chatStatus("#twitch-status","Ошибка",false);
+    ws.onclose=()=>chatStatus("#twitch-status","Отключён",false);
+    ws.addEventListener("open",()=>{chatStatus("#twitch-status","Подключён: "+channelName,true);chatNote("Twitch подключён. Не закрывай вкладку студии.")},{once:true});
+    chatStatus("#twitch-status","Подключается…",true);await ensureChatChannel();
+  }
+  function youtubeVideoId(value){
+    const raw=safeText(value);if(/^[a-zA-Z0-9_-]{11}$/.test(raw))return raw;
+    try{
+      const url=new URL(raw);
+      if(url.hostname.indexOf("youtu.be")>=0)return url.pathname.slice(1,12);
+      if(url.searchParams.get("v"))return url.searchParams.get("v");
+      const match=url.pathname.match(/\/(?:live|embed)\/([a-zA-Z0-9_-]{11})/);
+      return match?match[1]:"";
+    }catch(error){return ""}
+  }
+  async function startYouTube(){
+    const apiKey=safeText($('input[name="youtubeApiKey"]').value);
+    const videoId=youtubeVideoId($('input[name="youtubeVideo"]').value);
+    if(!apiKey||!videoId)throw new Error("Укажи YouTube API key и ссылку на эфир.");
+    localStorage.setItem("ttfbb_youtube_api_key",apiKey);localStorage.setItem("ttfbb_youtube_video",videoId);
+    await ensureChatChannel();
+    const details=await fetch("https://youtube.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id="+encodeURIComponent(videoId)+"&key="+encodeURIComponent(apiKey));
+    const detailsJson=await details.json();
+    if(!details.ok)throw new Error(detailsJson.error&&detailsJson.error.message||"Ошибка YouTube API.");
+    const liveChatId=detailsJson.items&&detailsJson.items[0]&&detailsJson.items[0].liveStreamingDetails&&detailsJson.items[0].liveStreamingDetails.activeLiveChatId;
+    if(!liveChatId)throw new Error("У этого видео сейчас нет активного чата. Проверь активную трансляцию и настройки чата.");
+    chatStatus("#youtube-status","Подключён",true);chatNote("YouTube подключён. Получаем сообщения…");
+    let pageToken="";
+    const poll=async()=>{
+      const url=new URL("https://youtube.googleapis.com/youtube/v3/liveChat/messages");
+      url.searchParams.set("part","snippet,authorDetails");url.searchParams.set("liveChatId",liveChatId);url.searchParams.set("key",apiKey);
+      if(pageToken)url.searchParams.set("pageToken",pageToken);
+      try{
+        const response=await fetch(url),data=await response.json();
+        if(!response.ok)throw new Error(data.error&&data.error.message||"Ошибка YouTube API.");
+        pageToken=data.nextPageToken||pageToken;
+        (data.items||[]).forEach(item=>{
+          const snippet=item.snippet||{},author=item.authorDetails||{};
+          if(!snippet.displayMessage)return;
+          const badges=[];
+          if(author.isChatOwner)badges.push("ВЛАДЕЛЕЦ");
+          if(author.isChatModerator)badges.push("MOD");
+          if(author.isChatSponsor)badges.push("УЧАСТНИК");
+          const amount=snippet.superChatDetails&&snippet.superChatDetails.amountDisplayString;
+          sendChatToOverlay({name:author.displayName||"Зритель",message:(amount?"["+amount+"] ":"")+snippet.displayMessage,color:"#405d7a",avatar:author.profileImageUrl||"",badges:badges,platform:"YOUTUBE",timestamp:Date.parse(snippet.publishedAt)||Date.now()});
+        });
+        chatState.youtubeTimer=setTimeout(poll,Math.max(1000,Number(data.pollingIntervalMillis)||5000));
+      }catch(error){chatStatus("#youtube-status","Ошибка",false);chatNote("YouTube: "+error.message)}
+    };
+    poll();
+  }
+  function initializeChatConnections(){
+    const twitchClient=$('input[name="twitchClientId"]'),twitchChannel=$('input[name="twitchChannel"]');
+    const youtubeKey=$('input[name="youtubeApiKey"]'),youtubeVideo=$('input[name="youtubeVideo"]');
+    if(!twitchClient||!youtubeKey)return;
+    twitchClient.value=localStorage.getItem("ttfbb_twitch_client_id")||"";
+    twitchChannel.value=localStorage.getItem("ttfbb_twitch_channel")||"";
+    youtubeKey.value=localStorage.getItem("ttfbb_youtube_api_key")||"";
+    youtubeVideo.value=localStorage.getItem("ttfbb_youtube_video")||"";
+    const hash=new URLSearchParams(location.hash.slice(1));
+    const accessToken=hash.get("access_token"),returnedState=hash.get("state");
+    if(accessToken){
+      const expected=sessionStorage.getItem("ttfbb_twitch_state");
+      if(expected&&returnedState===expected){
+        localStorage.setItem("ttfbb_twitch_token",accessToken);
+        history.replaceState(null,"",location.pathname+location.search);
+        chatNote("Twitch авторизован. Нажми «Авторизовать и подключить» ещё раз.");
+      }else chatNote("Не удалось проверить OAuth state. Запусти подключение заново.");
+    }
+    $("#twitch-connect").addEventListener("click",()=>startTwitch().catch(error=>chatNote(error.message)));
+    $("#youtube-connect").addEventListener("click",()=>startYouTube().catch(error=>chatNote(error.message)));
+  }
+
   if ($("#storage-project")) loadStorageSettings();
+  initializeChatConnections();
   if (params.has("widget")) mountOverlay();
 })();
