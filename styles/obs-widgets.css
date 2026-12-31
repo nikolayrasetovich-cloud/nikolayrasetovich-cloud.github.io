@@ -36,3 +36,35 @@ input[type=file]{font-size:12px;cursor:pointer}
 .upload-status{display:block;margin-top:7px;font-size:11px;color:var(--green);line-height:1.4}
 .upload-status.error{color:#ff9b9b}
 @media(max-width:760px){.storage-settings{padding:16px}.storage-heading{flex-direction:column}.storage-fields{grid-template-columns:1fr}.font-heading{align-items:flex-start;flex-direction:column}}
+
+/* Chat widget studio controls and OBS overlay */
+.chat-section-title{display:flex;flex-direction:column;gap:4px;margin:22px 0 14px;padding-top:16px;border-top:1px solid var(--line)}
+.chat-section-title b{font-size:15px}.chat-section-title span{font-size:11px;color:var(--muted)}
+.panel textarea{display:block;width:100%;margin-top:8px;padding:12px;color:var(--text);background:#0b0a12;border:1px solid #302b3e;border-radius:9px;resize:vertical;font:13px/1.55 ui-monospace,monospace}
+.chat-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.chat-options label{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9c4d2}
+.chat-options input{accent-color:var(--purple)}
+.chat-test-btn{width:100%;margin:4px 0 8px}
+.font-family-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.font-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.font-sample{min-width:0;padding:13px 10px;text-align:left;border:1px solid #302b3e;border-radius:10px;background:#0b0a12;color:var(--text);cursor:pointer;transition:.18s}
+.font-sample b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.font-sample small{display:block;margin-top:7px;color:var(--muted);font:10px "Roboto Condensed",sans-serif;letter-spacing:.5px}
+.font-sample:hover,.font-sample.selected{border-color:var(--purple);background:rgba(168,121,255,.12);box-shadow:0 0 0 2px rgba(168,121,255,.08)}
+.stream-chat{display:flex;flex-direction:column;gap:var(--chat-gap);max-width:96vw;color:var(--chat-text);font-size:var(--chat-size);font-family:inherit;text-shadow:none}
+.stream-chat-head{display:flex;align-items:center;gap:9px;padding:12px 14px;border:var(--chat-border) solid color-mix(in srgb,var(--chat-accent),transparent 50%);border-radius:var(--chat-radius);background:var(--chat-panel);background:color-mix(in srgb,var(--chat-panel) calc(var(--chat-opacity)*100%),transparent);font-size:.86em;letter-spacing:1px}
+.stream-chat-head strong{flex:1}.stream-chat-head small{font-size:.65em;letter-spacing:1.5px;color:var(--chat-accent);font-weight:900}
+.chat-live-indicator{width:8px;height:8px;border-radius:50%;background:#ff557a;box-shadow:0 0 10px #ff557a}
+.stream-chat-list{display:flex;flex-direction:column;gap:var(--chat-gap);max-height:82vh;overflow:hidden}
+.stream-chat-message{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:var(--chat-border) solid rgba(255,255,255,.09);border-radius:var(--chat-radius);background:color-mix(in srgb,var(--chat-bg) calc(var(--chat-opacity)*100%),transparent);backdrop-filter:blur(8px);min-width:0}
+.stream-chat-message.minimal{background:transparent;border-color:transparent;padding:5px 2px}
+.stream-chat-message.bubble{border-radius:var(--chat-radius) var(--chat-radius) var(--chat-radius) 4px}
+.chat-avatar{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;color:#15101d;font-weight:900;font-size:.85em}
+.chat-avatar.circle{border-radius:50%}.chat-avatar.rounded{border-radius:9px}.chat-avatar.square{border-radius:2px}
+.chat-message-body{min-width:0;flex:1}.chat-message-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.82em;line-height:1.3}
+.chat-message-meta b{font-weight:900}.chat-message-meta time{margin-left:auto;color:#aaa5b5;font-size:.72em}
+.chat-bot-badge{font-style:normal;font-size:.58em;letter-spacing:.6px;padding:2px 5px;border-radius:4px;background:var(--chat-accent);color:#171020;font-weight:900}
+.chat-message-body p{margin:4px 0 0;line-height:1.35;overflow-wrap:anywhere}
+.chat-enter{animation:chat-pop .28s ease-out both}
+@keyframes chat-pop{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.font-gallery{grid-template-columns:1fr 1fr}.chat-options{grid-template-columns:1fr}}
