@@ -387,13 +387,13 @@
     if (type === "schedule") {
       let cfg = {};
       try { cfg = JSON.parse(p("schedule") || "{}"); } catch {}
-      const entries = String(cfg.items || "").split(/\\r?\\n/).map(line => {
+      const entries = String(cfg.items || "").split(/\r?\n/).map(line => {
         const parts = line.split("|");
         let date = "", time = "", name = "";
         if (parts.length >= 3) { date = safeText(parts.shift()); time = safeText(parts.shift()); name = safeText(parts.join("|")); }
         else { time = safeText(parts.shift()); name = safeText(parts.join("|")); }
-        const match = time.match(/^(\\d{1,2}):(\\d{2})$/);
-        if (!match || !name || (date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(date))) return null;
+        const match = time.match(/^(\d{1,2}):(\d{2})$/);
+        if (!match || !name || (date && !/^\d{4}-\d{2}-\d{2}$/.test(date))) return null;
         const hour = Number(match[1]), minute = Number(match[2]);
         if (hour > 23 || minute > 59) return null;
         return { date, time: pad(hour) + ":" + pad(minute), name, minutes: hour * 60 + minute };
