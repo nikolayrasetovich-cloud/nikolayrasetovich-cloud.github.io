@@ -449,7 +449,7 @@
           label:announceNext ? "СЛЕДУЮЩЕЕ В ЭФИРЕ" : "ДАЛЕЕ ПО ПРОГРАММЕ",
           name:next.name,
           time:announceNext
-            ? "— осталось " + Math.max(1, Math.ceil((next.at - nowMs) / 60000)) + " мин."
+            ? "до начала " + Math.max(1, Math.ceil((next.at - nowMs) / 60000)) + " мин"
             : "Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
           key:"next-" + next.at + "-" + next.name
         } : null;
@@ -477,7 +477,7 @@
         }
         const activeItem = pair.find(item => item.key === activeKey);
         if (activeItem && activeItem.key.startsWith("next-") && announceNext) {
-          timeNode.textContent = "— осталось " + Math.max(1, Math.ceil((next.at - nowMs) / 60000)) + " мин.";
+          timeNode.textContent = "до начала " + Math.max(1, Math.ceil((next.at - nowMs) / 60000)) + " мин";
         }
       };
       update();
