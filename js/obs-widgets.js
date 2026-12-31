@@ -515,30 +515,50 @@
       const auth=new URL("https://id.twitch.tv/oauth2/authorize");
       auth.searchParams.set("response_type","token");auth.searchParams.set("client_id",clientId);
       auth.searchParams.set("redirect_uri",location.origin+location.pathname);
-      auth.searchParams.set("scope","chat:read");auth.searchParams.set("state",state);
+      auth.searchParams.set("scope","user:read:chat");auth.searchParams.set("state",state);
       location.href=auth.href;return;
     }
-    const response=await fetch("https://api.twitch.tv/helix/users",{headers:{"Client-Id":clientId,Authorization:"Bearer "+token}});
-    if(!response.ok){localStorage.removeItem("ttfbb_twitch_token");throw new Error("Токен Twitch истёк или недействителен. Авторизуйся заново.")}
-    const profile=(await response.json()).data[0];
-    const ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443");chatState.twitch=ws;
-    ws.onopen=()=>{
-      ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
-      ws.send("PASS oauth:"+token);ws.send("NICK "+profile.login);ws.send("JOIN #"+channelName);
+    const headers={"Client-Id":clientId,Authorization:"Bearer "+token};
+    const meResponse=await fetch("https://api.twitch.tv/helix/users",{headers:headers});
+    if(!meResponse.ok){localStorage.removeItem("ttfbb_twitch_token");throw new Error("Токен Twitch недействителен. Авторизуйся заново.")}
+    const me=(await meResponse.json()).data[0];
+    const channelResponse=await fetch("https://api.twitch.tv/helix/users?login="+encodeURIComponent(channelName),{headers:headers});
+    if(!channelResponse.ok)throw new Error("Не удалось найти Twitch-канал.");
+    const broadcaster=(await channelResponse.json()).data[0];
+    if(!broadcaster)throw new Error("Twitch-канал не найден.");
+    await ensureChatChannel();
+    chatStatus("#twitch-status","Подключается…",true);
+    chatNote("Подключаем Twitch EventSub для канала "+channelName+"…");
+    const openEventSub=async socketUrl=>{
+      const ws=new WebSocket(socketUrl||"wss://eventsub.wss.twitch.tv/ws");
+      chatState.twitch=ws;
+      ws.onmessage=async message=>{
+        let packet;try{packet=JSON.parse(message.data)}catch(error){return}
+        const meta=packet.metadata||{},payload=packet.payload||{};
+        if(meta.message_type==="session_welcome"){
+          const sessionId=payload.session&&payload.session.id;
+          const subscription=await fetch("https://api.twitch.tv/helix/eventsub/subscriptions",{
+            method:"POST",headers:Object.assign({},headers,{"Content-Type":"application/json"}),
+            body:JSON.stringify({type:"channel.chat.message",version:"1",condition:{broadcaster_user_id:broadcaster.id,user_id:me.id},transport:{method:"websocket",session_id:sessionId}})
+          });
+          const responseData=await subscription.json();
+          if(!subscription.ok)throw new Error(responseData.message||"Twitch EventSub не принял подписку.");
+          chatStatus("#twitch-status","Подключён: "+channelName,true);
+          chatNote("Twitch подключён через EventSub. Студия передаёт сообщения в OBS.");
+        }
+        if(meta.message_type==="notification"&&payload.subscription&&payload.subscription.type==="channel.chat.message"){
+          const item=payload.event||{},badges=(item.badges||[]).map(b=>b.set_id==="moderator"?"MOD":b.set_id==="broadcaster"?"ВЛАДЕЛЕЦ":b.set_id==="subscriber"?"SUB":String(b.set_id||"").toUpperCase()).filter(Boolean);
+          sendChatToOverlay({name:item.chatter_user_name||item.chatter_user_login||"Зритель",message:item.message&&item.message.text||"",color:item.color||"#405d7a",avatar:item.chatter_user_profile_image_url||"",badges:badges,platform:"TWITCH",timestamp:Date.now()});
+        }
+        if(meta.message_type==="session_reconnect"&&payload.session&&payload.session.reconnect_url){
+          ws.close();openEventSub(payload.session.reconnect_url);
+        }
+        if(meta.message_type==="revocation")chatNote("Twitch отозвал подписку на чат. Проверь разрешения приложения.");
+      };
+      ws.onerror=()=>chatStatus("#twitch-status","Ошибка соединения",false);
+      ws.onclose=()=>{if(chatState.twitch===ws)chatStatus("#twitch-status","Отключён",false)};
     };
-    ws.onmessage=event=>{
-      String(event.data).split("\r\n").forEach(line=>{
-        if(line.indexOf("PING")===0){ws.send("PONG :tmi.twitch.tv");return}
-        const match=line.match(/^@([^ ]+) :([^!]+)!.* PRIVMSG #[^ ]+ :(.*)$/);if(!match)return;
-        const tags=parseIrcTags(match[1]),name=tags["display-name"]||match[2];
-        const badges=(tags.badges||"").split(",").filter(Boolean).map(item=>item.split("/")[0]).map(item=>({moderator:"MOD",broadcaster:"ВЛАДЕЛЕЦ",subscriber:"SUB",vip:"VIP"}[item]||item.toUpperCase()));
-        sendChatToOverlay({name:name,message:match[3],color:tags.color||"#405d7a",avatar:"",badges:badges,platform:"TWITCH",timestamp:Date.now()});
-      });
-    };
-    ws.onerror=()=>chatStatus("#twitch-status","Ошибка",false);
-    ws.onclose=()=>chatStatus("#twitch-status","Отключён",false);
-    ws.addEventListener("open",()=>{chatStatus("#twitch-status","Подключён: "+channelName,true);chatNote("Twitch подключён. Не закрывай вкладку студии.")},{once:true});
-    chatStatus("#twitch-status","Подключается…",true);await ensureChatChannel();
+    openEventSub();
   }
   function youtubeVideoId(value){
     const raw=safeText(value);if(/^[a-zA-Z0-9_-]{11}$/.test(raw))return raw;
