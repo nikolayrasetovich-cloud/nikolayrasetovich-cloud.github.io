@@ -446,7 +446,7 @@
           key:"current-" + previous.at + "-" + previous.name
         } : null;
         const nextSlide = next ? {
-          label:announceNext ? "СЛЕДУЮЩАЯ ПРОГРАММА" : "ДАЛЕЕ ПО ПРОГРАММЕ",
+          label:announceNext ? "СЛЕДУЮЩЕЕ В ЭФИРЕ" : "ДАЛЕЕ ПО ПРОГРАММЕ",
           name:next.name, time:"Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
           key:"next-" + next.at + "-" + next.name
         } : null;
@@ -466,7 +466,7 @@
             cycleTimer = setInterval(() => {
               pairIndex = (pairIndex + 1) % pair.length;
               renderSlide(pair[pairIndex]);
-            }, 30000);
+            }, 20000);
           }
         } else {
           const activeIndex = pair.findIndex(item => item.key === activeKey);
