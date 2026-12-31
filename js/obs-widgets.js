@@ -466,7 +466,7 @@
             cycleTimer = setInterval(() => {
               pairIndex = (pairIndex + 1) % pair.length;
               renderSlide(pair[pairIndex]);
-            }, 6000);
+            }, 30000);
           }
         } else {
           const activeIndex = pair.findIndex(item => item.key === activeKey);
