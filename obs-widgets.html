@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf0f3">
+  <title>TTFBB Stream Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&family=Roboto+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/obs-widgets.css">
+</head>
+<body>
+  <main id="studio" class="studio">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">T</span><span>TTFBB <b>STREAM</b></span></a>
+      <span class="role-pill"><i></i> STREAM STUDIO</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">STREAM CONTROL PANEL <span>TTFBB STUDIO</span></div>
+      <h1>УПРАВЛЕНИЕ<br><em>ТРАНСЛЯЦИЕЙ.</em></h1>
+      <p>Настрой виджеты трансляции, подключи YouTube и Twitch и добавь готовые Browser Source в OBS.</p>
+      <div class="hero-tags"><span>● TRANSPARENT BACKGROUND</span><span>● LIVE UPDATES</span><span>● OBS READY</span></div>
+    </section>
+
+    <section class="storage-settings">
+      <div class="storage-heading"><div><span class="eyebrow">МЕДИА И ХРАНИЛИЩЕ</span><h2>Хранилище файлов</h2><p>Нужно один раз подключить Supabase Storage, чтобы загруженные файлы были доступны OBS по постоянной ссылке.</p></div><span class="storage-status" id="storage-status">НЕ ПОДКЛЮЧЕНО</span></div>
+      <div class="field-grid storage-fields">
+        <label>URL проекта Supabase<input id="storage-project" type="url" placeholder="https://project-id.supabase.co"></label>
+        <label>Публичный anon key<input id="storage-key" type="password" autocomplete="off" placeholder="eyJhbGciOi..."></label>
+        <label>Название Storage bucket<input id="storage-bucket" value="stream-assets-obs" placeholder="stream-assets-obs"></label>
+      </div>
+      <div class="storage-actions"><button class="ghost-btn" id="save-storage" type="button">СОХРАНИТЬ НАСТРОЙКИ</button><span class="hint-inline">Создай публичный bucket и разреши загрузку файлов политикой Storage. Ключ service_role сюда не вставляй.</span></div>
+    </section>
+
+    <section class="section-head">
+      <div><span class="eyebrow">ИНСТРУМЕНТЫ ТРАНСЛЯЦИИ</span><h2>Библиотека виджетов</h2></div>
+      <span class="muted">Выбери виджет и настрой его</span>
+    </section>
+
+    <div class="layout">
+      <aside class="widget-list" aria-label="Список виджетов">
+        <button class="widget-tab active" data-panel="timer"><span class="tab-icon">◷</span><span><b>Таймер</b><small>Обратный отсчёт</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="uptime"><span class="tab-icon">◴</span><span><b>Время стрима</b><small>Сколько идёт эфир</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="newyear"><span class="tab-icon">✳</span><span><b>До Нового года</b><small>Праздничный отсчёт</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="goal"><span class="tab-icon">◎</span><span><b>Цель сбора</b><small>Прогресс и сумма</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="promo"><span class="tab-icon">％</span><span><b>Промокод</b><small>Код и описание</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="banner"><span class="tab-icon">▰</span><span><b>Рекламный баннер</b><small>Текстовая плашка</small></span><span class="chevron">↗</span></button>
+<button class="widget-tab" data-panel="schedule"><span class="tab-icon">▤</span><span><b>Программа эфира</b><small>Расписание и анонсы</small></span><span class="chevron">↗</span></button>
+        <button class="widget-tab" data-panel="chat"><span class="tab-icon">☷</span><span><b>Чат трансляции</b><small>Чат с ботами и тестом</small></span><span class="chevron">↗</span></button>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-head"><div><span class="eyebrow">CONFIGURATION</span><h2 id="editor-title">Таймер</h2></div><span class="live-dot">READY</span></div>
+
+        <form id="config-form">
+          <div class="panel active" data-config="timer">
+            <label>Название таймера<input name="timerLabel" value="ДО НАЧАЛА СТРИМА" maxlength="32"></label>
+            <div class="field-grid timer-units"><label>Часов<input name="timerHours" type="number" min="0" max="999999999" value="0"></label><label>Минут<input name="timerMinutes" type="number" min="0" max="59" value="10"></label><label>Секунд<input name="timerSeconds" type="number" min="0" max="59" value="0"></label></div>
+            <p class="hint">В OBS будут отображаться только цифры. Фон, рамка и подписи отключены.</p>
+          </div>
+
+          <div class="panel" data-config="uptime">
+            <label>Подпись<input name="uptimeLabel" value="В ЭФИРЕ" maxlength="32"></label>
+            <label>Начало стрима<input name="uptimeStart" type="datetime-local"></label>
+            <p class="hint">Укажи время начала эфира. Если оставить поле пустым, отсчёт начнётся при создании ссылки.</p>
+          </div>
+
+          <div class="panel" data-config="newyear">
+            <label>Текст над таймером<input name="newyearLabel" value="ДО НОВОГО ГОДА" maxlength="32"></label>
+            <p class="hint">Автоматически считает до ближайшего 1 января по местному времени устройства, на котором открыт OBS.</p>
+          </div>
+
+          <div class="panel" data-config="goal">
+            <label>Название цели<input name="goalLabel" value="НА НОВЫЙ МИКРОФОН" maxlength="48"></label>
+            <div class="field-grid"><label>Собрано<input name="goalCurrent" type="number" min="0" value="125"></label><label>Цель<input name="goalTarget" type="number" min="1" value="500"></label></div>
+            <label>Валюта / единица<input name="goalCurrency" value="€" maxlength="8"></label>
+          </div>
+
+          <div class="panel" data-config="promo">
+            <label>Промокод<input name="promoCode" value="NIKOLAY2027" maxlength="28"></label>
+            <label>Описание<input name="promoText" value="Скидка 10% по промокоду" maxlength="72"></label>
+            <label>Акцентный текст<input name="promoTag" value="АКТИВЕН" maxlength="20"></label>
+          </div>
+
+          <div class="panel" data-config="banner">
+            <label>Заголовок баннера<input name="bannerTitle" value="ПАРТНЁР ЭФИРА" maxlength="36"></label>
+            <label>Текст баннера<input name="bannerText" value="Здесь может быть ваша реклама" maxlength="90"></label>
+            <label>Тип медиа<select name="bannerMediaType"><option value="none">Без медиа — текстовый баннер</option><option value="image">Изображение (PNG / JPG / WEBP)</option><option value="gif">GIF-анимация</option><option value="video">Видео с повтором (MP4 / WebM)</option></select></label>
+            <label>Загрузить изображение / GIF / видео с компьютера<input id="banner-media-file" type="file" accept="image/*,video/mp4,video/webm,.gif"></label>
+            <label>Или вставить ссылку на медиа<input name="bannerMedia" type="url" placeholder="https://example.com/banner.gif"></label>
+            <p class="hint">Видео воспроизводится автоматически без звука и по кругу. Для ссылки укажи прямой URL файла, а не страницу просмотра.</p>
+            <label>Ссылка при клике (необязательно)<input name="bannerUrl" type="url" placeholder="https://example.com"></label>
+          </div>
+
+          <div class="panel" data-config="schedule">
+            <div class="schedule-intro">Составь расписание эфира. Время берётся с компьютера, на котором открыт OBS.</div>
+            <div class="schedule-list-head"><b>Пункты расписания</b><button type="button" class="ghost-btn" id="schedule-add">＋ ДОБАВИТЬ ПРОГРАММУ</button></div>
+            <div class="schedule-items-list" id="schedule-items-list"></div>
+            <input type="hidden" name="scheduleItems" value="18:00|Общение&#10;19:00|Игра&#10;21:00|Видосики&#10;23:00|Конец трансляции">
+            <div class="schedule-modal-backdrop" id="schedule-modal" hidden>
+              <div class="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="schedule-modal-title">
+                <div class="schedule-modal-head"><h3 id="schedule-modal-title">Добавить программу</h3><button type="button" id="schedule-modal-close" aria-label="Закрыть">×</button></div>
+                <label>Название программы<input id="schedule-item-name" type="text" maxlength="48" placeholder="Например, Общение"></label>
+                <label>Дата (необязательно)<input id="schedule-item-date" type="date"></label>
+                <p class="hint">Без даты — программа повторяется каждый день. С датой — только в выбранный день.</p>
+                <label>Время начала<input id="schedule-item-time" type="time" value="18:00" required></label>
+                <div class="schedule-modal-actions"><button type="button" class="ghost-btn" id="schedule-modal-cancel">ОТМЕНА</button><button type="button" class="primary-btn" id="schedule-modal-save">СОХРАНИТЬ</button></div>
+                <p class="hint" id="schedule-modal-error" hidden>Укажи название и корректное время.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label>За сколько минут анонсировать<input name="scheduleLead" type="number" min="1" max="180" value="20"></label>
+              <label>Длительность анонса (сек.)<input name="scheduleNoticeDuration" type="number" min="3" max="120" value="12"></label>
+            </div>
+            <label class="chat-inline-check"><input type="checkbox" name="scheduleShowCurrent" checked> Показывать текущую программу</label>
+            <p class="hint">Виджет показывает текущую программу на всём экране. За заданное количество минут до следующей программы весь экран плавно перелистывается на её анонс, а в момент начала — на текущую программу. Пункты без даты повторяются ежедневно; для разовых программ укажи дату.</p>
+          </div>
+
+          <div class="panel" data-config="chat">
+            <div class="classic-chat-tabs"><span class="active">ИСТОЧНИКИ</span><span>ОФОРМЛЕНИЕ</span><span>ТЕСТ</span></div>
+            <div class="chat-section-title"><b>Подключение платформ</b><span>Объедини сообщения из YouTube и Twitch в одной ленте.</span></div>
+            <div class="chat-provider-grid">
+              <section class="provider-card">
+                <div class="provider-heading"><strong>YouTube Live</strong><span class="provider-status" id="youtube-status">Не подключён</span></div>
+                <label>YouTube API key<input name="youtubeApiKey" type="password" placeholder="AIza..."></label>
+                <label>Ссылка на эфир / ID видео<input name="youtubeVideo" type="text" placeholder="https://youtube.com/watch?v=..."></label>
+                <button class="ghost-btn provider-connect" id="youtube-connect" type="button">ПОДКЛЮЧИТЬ YOUTUBE</button>
+                <small>Нужен API key проекта с включённым YouTube Data API v3. Для публичного чата OAuth не требуется.</small>
+              </section>
+              <section class="provider-card">
+                <div class="provider-heading"><strong>Twitch</strong><span class="provider-status" id="twitch-status">Не подключён</span></div>
+                <label>Client ID приложения<input name="twitchClientId" type="text" placeholder="Twitch Client ID"></label>
+                <label>Название канала<input name="twitchChannel" type="text" placeholder="название_канала"></label>
+                <button class="ghost-btn provider-connect" id="twitch-connect" type="button">АВТОРИЗОВАТЬ И ПОДКЛЮЧИТЬ</button>
+                <small>В Twitch Developer Console добавь Redirect URL: адрес этой страницы obs-widgets.html. Нужен scope chat:read.</small>
+              </section>
+            </div>
+            <div class="chat-connection-note" id="chat-connection-note">Подключи один или оба источника. Студия должна оставаться открытой во время эфира.</div>
+            <div class="chat-section-title"><b>Тестовый режим</b><span>Боты нужны только для проверки внешнего вида и не отправляют сообщения на платформы.</span></div>
+            <label class="chat-inline-check"><input type="checkbox" name="chatDemoMode" checked> Показывать демонстрационные сообщения</label>
+            <label>Список тестовых ботов<textarea name="chatBots" rows="5" spellcheck="false">NikoBot|Всем привет! Как настроение? 🎮|#68778a
+Mila|Николай, отличный стрим! 💬|#9a6d83
+Gamer_777|Кто сегодня в GTA? 🔥|#5e8294
+MaxPlay|Ахаха, вот это момент 😂|#7a8d70
+NightFox|Смотрю из самого начала 👀|#987c5f</textarea></label>
+            <div class="chat-section-title"><b>Оформление чата</b><span>Классический вид: чистая типографика, спокойные цвета, минимум эффектов.</span></div>
+            <div class="field-grid">
+              <label>Заголовок<input name="chatTitle" value="Чат трансляции" maxlength="40"></label>
+              <label>Тема<select name="chatTheme"><option value="light">Светлая классика</option><option value="dark">Тёмная классика</option><option value="transparent">Прозрачная</option></select></label>
+              <label>Ширина (px)<input name="chatWidth" type="number" min="220" max="900" value="420"></label>
+              <label>Количество сообщений<input name="chatLimit" type="number" min="2" max="40" value="12"></label>
+              <label>Размер текста (px)<input name="chatFontSize" type="number" min="10" max="30" value="15"></label>
+              <label>Интервал тестовых сообщений (мс)<input name="chatDelay" type="number" min="700" max="30000" value="3500"></label>
+              <label>Фон сообщений<input name="chatBackground" type="color" value="#ffffff"></label>
+              <label>Цвет текста<input name="chatTextColor" type="color" value="#252a31"></label>
+              <label>Цвет имён<input name="chatNameColor" type="color" value="#405d7a"></label>
+              <label>Цвет панели<input name="chatPanelColor" type="color" value="#f1f3f5"></label>
+              <label>Прозрачность (%)<input name="chatOpacity" type="number" min="0" max="100" value="96"></label>
+              <label>Скругление (px)<input name="chatRadius" type="number" min="0" max="24" value="5"></label>
+              <label>Расстояние (px)<input name="chatGap" type="number" min="0" max="20" value="7"></label>
+              <label>Толщина рамки (px)<input name="chatBorder" type="number" min="0" max="3" value="1"></label>
+            </div>
+            <div class="chat-options">
+              <label><input type="checkbox" name="chatShowHeader" checked> Заголовок</label>
+              <label><input type="checkbox" name="chatShowAvatars" checked> Аватары</label>
+              <label><input type="checkbox" name="chatShowTime"> Время сообщений</label>
+              <label><input type="checkbox" name="chatShowBadges" checked> Значки ролей</label>
+              <label><input type="checkbox" name="chatAnimate"> Анимация появления</label>
+              <label><input type="checkbox" name="chatAutoScroll" checked> Автопрокрутка</label>
+              <label><input type="checkbox" name="chatShowPlatform" checked> Метка платформы</label>
+              <label><input type="checkbox" name="chatHideCommands"> Скрывать команды с !</label>
+            </div>
+            <div class="field-grid">
+              <label>Форма аватаров<select name="chatAvatarStyle"><option value="circle">Круглые</option><option value="rounded">Скруглённые</option><option value="square">Квадратные</option><option value="none">Скрыть</option></select></label>
+              <label>Стиль сообщений<select name="chatMessageStyle"><option value="classic">Классический список</option><option value="compact">Компактный</option><option value="bubble">Облачка</option></select></label>
+              <label>Выравнивание<select name="chatAlignment"><option value="left">Слева</option><option value="right">Справа</option></select></label>
+              <label>Размер аватара (px)<input name="chatAvatarSize" type="number" min="18" max="64" value="32"></label>
+            </div>
+            <div class="chat-section-title"><b>Предпросмотр</b><span>Ссылка OBS получает сообщения из Supabase Realtime. Не закрывай студию во время эфира.</span></div>
+            <button class="ghost-btn chat-test-btn" id="chat-test-btn" type="button">ОТКРЫТЬ ПРЕДПРОСМОТР</button>
+            <p class="hint">Данные авторизации сохраняются локально в браузере. В URL OBS не передаются Twitch-токен и YouTube API key.</p>
+          </div>
+
+          <div class="font-settings">
+            <div class="font-heading"><b>Шрифт этого виджета</b><span>Настрой отдельно для каждого типа виджета</span></div>
+            <label class="font-picker-label">Выбери шрифт — образец показан прямо здесь
+              <select name="fontFamily" class="font-family-source" aria-label="Выбранный шрифт"><option value="Roboto Condensed">Roboto Condensed</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Impact">Impact</option><option value="Oswald">Oswald</option><option value="Montserrat">Montserrat</option><option value="Orbitron">Orbitron</option><option value="Bebas Neue">Bebas Neue</option><option value="Playfair Display">Playfair Display</option><option value="custom">Загруженный / по ссылке</option></select>
+              <div class="font-gallery">
+                <button type="button" class="font-sample selected" data-font="Roboto Condensed"><b style="font-family:'Roboto Condensed'">TTFBB STREAM</b><small>Roboto Condensed</small></button>
+                <button type="button" class="font-sample" data-font="Oswald"><b style="font-family:Oswald">TTFBB STREAM</b><small>Oswald</small></button>
+                <button type="button" class="font-sample" data-font="Montserrat"><b style="font-family:Montserrat">TTFBB STREAM</b><small>Montserrat</small></button>
+                <button type="button" class="font-sample" data-font="Orbitron"><b style="font-family:Orbitron">TTFBB STREAM</b><small>Orbitron</small></button>
+                <button type="button" class="font-sample" data-font="Bebas Neue"><b style="font-family:'Bebas Neue'">TTFBB STREAM</b><small>Bebas Neue</small></button>
+                <button type="button" class="font-sample" data-font="Playfair Display"><b style="font-family:'Playfair Display'">TTFBB STREAM</b><small>Playfair Display</small></button>
+                <button type="button" class="font-sample" data-font="Arial"><b style="font-family:Arial">TTFBB STREAM</b><small>Arial</small></button>
+                <button type="button" class="font-sample" data-font="Verdana"><b style="font-family:Verdana">TTFBB STREAM</b><small>Verdana</small></button>
+                <button type="button" class="font-sample" data-font="Georgia"><b style="font-family:Georgia">TTFBB STREAM</b><small>Georgia</small></button>
+                <button type="button" class="font-sample" data-font="Impact"><b style="font-family:Impact">TTFBB STREAM</b><small>Impact</small></button>
+                <button type="button" class="font-sample custom-font-sample" data-font="custom"><b class="custom-font-preview">ВАШ ШРИФТ</b><small>Загруженный / по ссылке</small></button>
+              </div>
+            </label>
+            <label>Название своего шрифта<input name="customFontName" value="TTFBB Custom" maxlength="40"></label>
+            <label>Загрузить шрифт с компьютера<input id="font-file" type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"></label>
+            <label>Или ссылка на файл шрифта<input name="fontUrl" type="url" placeholder="https://example.com/font.woff2"></label>
+            <p class="hint">Поддерживаются WOFF2, WOFF, TTF и OTF. Для внешней ссылки сервер шрифта должен разрешать загрузку с другого сайта (CORS).</p>
+          </div>
+          <div class="editor-actions"><button class="primary-btn" type="submit">СОЗДАТЬ ССЫЛКУ <span>↗</span></button><button class="ghost-btn" id="preview-btn" type="button">ПРЕДПРОСМОТР</button></div>
+        </form>
+
+        <div class="result" id="result" hidden>
+          <div class="result-title"><span class="live-dot"></span> ВИДЖЕТ ГОТОВ К ДОБАВЛЕНИЮ</div>
+          <div class="url-line"><input id="widget-url" readonly aria-label="Ссылка на виджет"><button id="copy-btn" type="button">КОПИРОВАТЬ</button></div>
+          <div class="obs-tip"><b>Как добавить в OBS</b><ol><li>Нажми «+» в блоке «Источники».</li><li>Выбери «Браузер» и вставь скопированную ссылку.</li><li>Установи ширину и высоту под свой макет. Фон уже прозрачный.</li></ol></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="bottom-note"><span>TTFBB / STREAM SYSTEM</span><span>Ссылки на виджеты не требуют авторизации.</span><a href="index.html">НА ГЛАВНУЮ ↗</a></section>
+  </main>
+
+  <main id="overlay-root" class="overlay-root" hidden></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/obs-widgets.js"></script>
+</body>
+</html>
