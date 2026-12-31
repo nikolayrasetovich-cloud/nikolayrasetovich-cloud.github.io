@@ -177,3 +177,29 @@ html{background:#101216}body{background:#101216;color:#e8edf2}
 .schedule-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
 .schedule-modal-actions .primary-btn,.schedule-modal-actions .ghost-btn{min-height:40px;padding:0 15px}
 @media(max-width:520px){.schedule-list-head{align-items:flex-start;flex-direction:column}.schedule-item-row{flex-wrap:wrap}.schedule-item-actions{width:100%;justify-content:flex-end}}
+
+/* Purple identity restored for the OBS Stream Studio only */
+:root{--purple:#a78bfa;--pink:#c4a7ff}
+.brand b,.eyebrow,.hero h1 em,.bottom-note a{color:#b69aff}
+.brand-mark{background:#7655b7}
+.widget-tab.active{background:#302641;border-color:#7256a5}
+.tab-icon{background:#302641;color:#c6adff}
+.panel input:focus,.panel select:focus,.panel textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.17)}
+.primary-btn{background:#7655b7}
+.url-line button{background:#4e3978;border-color:#7556a5}
+.font-sample:hover,.font-sample.selected{background:#302641;border-color:#a78bfa}
+.classic-chat-tabs span.active{border-color:#a78bfa;color:#d9c9ff}
+.chat-options input{accent-color:#a78bfa}
+
+/* Program widget: full slide-to-slide transition, never a popup */
+.schedule-widget{border-left-color:#a78bfa}
+.schedule-heading{color:#cbb7ff}
+.schedule-slide{min-height:116px;padding:18px 20px;background:rgba(112,79,166,.16);border:1px solid rgba(190,164,239,.25);border-radius:8px;transform:translateX(0);opacity:1}
+.schedule-slide-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#cbb7ff;margin-bottom:9px}
+.schedule-slide-name{font-size:clamp(23px,4vw,34px);font-weight:800;line-height:1.15}
+.schedule-slide-time{margin-top:9px;font-size:14px;color:#d2c4e9}
+.schedule-slide-out{animation:schedule-slide-out .26s ease-in both}
+.schedule-slide-in{animation:schedule-slide-in .48s cubic-bezier(.2,.75,.25,1) both}
+@keyframes schedule-slide-out{to{opacity:0;transform:translateX(-34px)}}
+@keyframes schedule-slide-in{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.schedule-slide-out,.schedule-slide-in{animation:none;opacity:1;transform:none}}
