@@ -442,12 +442,15 @@
         const lead = Math.max(1, Math.min(180, Number(cfg.lead) || 20));
         const announceNext = next && (next.at - nowMs) / 60000 <= lead;
         const currentSlide = previous && cfg.showCurrent !== false ? {
-          label:"СЕЙЧАС В ЭФИРЕ", name:previous.name, time:"Началась в " + previous.time,
+          label:"СЕЙЧАС В ЭФИРЕ", name:previous.name, time:"",
           key:"current-" + previous.at + "-" + previous.name
         } : null;
         const nextSlide = next ? {
           label:announceNext ? "СЛЕДУЮЩЕЕ В ЭФИРЕ" : "ДАЛЕЕ ПО ПРОГРАММЕ",
-          name:next.name, time:"Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
+          name:next.name,
+          time:announceNext
+            ? "— осталось " + Math.max(1, Math.ceil((next.at - nowMs) / 60000)) + " мин."
+            : "Начало в " + next.time + (next.date ? " · " + pad(new Date(next.at).getDate()) + "." + pad(new Date(next.at).getMonth()+1) : ""),
           key:"next-" + next.at + "-" + next.name
         } : null;
         pair = [];
@@ -471,6 +474,10 @@
         } else {
           const activeIndex = pair.findIndex(item => item.key === activeKey);
           if (activeIndex >= 0) pairIndex = activeIndex;
+        }
+        const activeItem = pair.find(item => item.key === activeKey);
+        if (activeItem && activeItem.key.startsWith("next-") && announceNext) {
+          timeNode.textContent = "— осталось " + Math.max(1, Math.ceil((next.at - nowMs) / 60000)) + " мин.";
         }
       };
       update();
