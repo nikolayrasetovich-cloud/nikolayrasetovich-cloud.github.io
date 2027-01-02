@@ -73,7 +73,7 @@ function bindEvents() {
     const add = event.target.closest("[data-add-story]");
     if (add) { openStoryComposer(); return; }
     const item = event.target.closest("[data-story-index]");
-    if (item) openViewer(state.stories[Number(item.dataset.storyIndex)]?.media || [], 0, state.stories[Number(item.dataset.storyIndex)]?.caption || "");
+    if (item) openViewer([state.stories[Number(item.dataset.storyIndex)]?.media].filter(Boolean), 0, state.stories[Number(item.dataset.storyIndex)]?.caption || "");
   });
   $("#feedGrid").addEventListener("click", async (event) => {
     const media = event.target.closest("[data-post-media]");
