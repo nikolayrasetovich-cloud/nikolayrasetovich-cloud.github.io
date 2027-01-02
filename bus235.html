@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Маршрут №235 — TTFBB BUS</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--line:#2b2e36;--muted:#969ba8;--accent:#a78bfa;--green:#57d69a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f7;font-family:Inter,Arial,sans-serif}.top{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#141519}.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--accent)}.back{color:#c6c8d0;text-decoration:none;font-size:13px}.wrap{max-width:1440px;margin:auto;padding:26px 22px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:800}.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px}.heading h1{font-size:clamp(23px,3vw,36px);margin:8px 0 5px}.sub{color:var(--muted);font-size:14px}.live{border:1px solid #28533e;color:var(--green);background:#14251d;padding:9px 13px;border-radius:30px;font-size:12px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px}.mapbox,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.maphead{height:54px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:13px}.maphead small{color:var(--muted)}#map{height: min(68vh,680px);min-height:440px;background:#24262c}.panel{padding:18px}.panel h2{font-size:15px;margin:0 0 15px}.status{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:17px}.status .cap{color:var(--muted);font-size:11px}.status strong{display:block;font-size:19px;margin:7px 0}.status p{margin:0;color:#b8bbc5;font-size:12px;line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 18px}.stat{padding:12px;background:#121419;border:1px solid var(--line);border-radius:10px}.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.stat b{font-size:17px}.schedule{display:flex;flex-direction:column;gap:7px}.trip{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border:1px solid var(--line);border-radius:9px;font-size:12px}.trip.active{border-color:var(--accent);background:#241e32}.trip .dir{color:#b9bbc4}.trip b{font-variant-numeric:tabular-nums}.legend{display:flex;gap:14px;color:var(--muted);font-size:11px;margin-top:15px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:5px}.note{font-size:11px;line-height:1.5;color:var(--muted);margin-top:14px}.leaflet-container{font:12px Arial}.bus-icon{font-size:23px;filter:drop-shadow(0 2px 3px #000);text-align:center}.leaflet-control-attribution{font-size:9px!important}@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{order:2}#map{height:55vh;min-height:350px}.heading{align-items:start;flex-direction:column}.wrap{padding:20px 13px}.top{padding:0 15px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">TTFBB <span>BUS</span></div><a class="back" href="index.html">← На главную</a></header>
+<main class="wrap">
+<div class="heading"><div><div class="eyebrow">ОНЛАЙН-МАРШРУТ · ГОМЕЛЬСКАЯ ОБЛАСТЬ</div><h1>Автобус №235</h1><div class="sub">АВ ГОМЕЛЬ — НОВ. ТЕРЕШКОВИЧИ</div></div><div class="live">● СИМУЛЯЦИЯ ПО РАСПИСАНИЮ</div></div>
+<div class="layout"><section class="mapbox"><div class="maphead"><span>Карта движения автобуса</span><small id="mapState">Подготовка маршрута…</small></div><div id="map"></div></section>
+<aside class="panel"><h2>Текущее движение</h2><div class="status"><div class="cap">СОСТОЯНИЕ АВТОБУСА</div><strong id="state">Загрузка…</strong><p id="description">Загружаем географию маршрута и расписание.</p></div><div class="stats"><div class="stat"><small>МЕСТНОЕ ВРЕМЯ</small><b id="clock">--:--:--</b></div><div class="stat"><small>ДО ПРИБЫТИЯ / ОТПРАВЛЕНИЯ</small><b id="timer">—</b></div><div class="stat"><small>НАПРАВЛЕНИЕ</small><b id="direction">—</b></div><div class="stat"><small>РЕЙС</small><b>№235</b></div></div><h2>Расписание на день</h2><div class="schedule" id="schedule"></div><div class="legend"><span><i class="dot"></i>Автобус на линии</span><span>65 мин в движении</span></div><p class="note">Движение рассчитывается по времени Europe/Minsk. После 65 минут автобус останавливается на конечной до указанного времени прибытия/следующего отправления. Это виртуальная симуляция, не данные GPS реального автобуса.</p></aside></div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const TZ='Europe/Minsk', MOVE=65;
+const trips=[
+ {from:'Гомель',to:'Нов. Терешковичи',dep:'07:20',arr:'08:35',dir:1},
+ {from:'Нов. Терешковичи',to:'Гомель',dep:'08:35',arr:'09:40',dir:-1},
+ {from:'Гомель',to:'Нов. Терешковичи',dep:'11:15',arr:'12:25',dir:1},
+ {from:'Нов. Терешковичи',to:'Гомель',dep:'12:25',arr:'13:30',dir:-1},
+ {from:'Гомель',to:'Нов. Терешковичи',dep:'14:10',arr:'15:30',dir:1},
+ {from:'Нов. Терешковичи',to:'Гомель',dep:'15:30',arr:'16:35',dir:-1},
+ {from:'Гомель',to:'Нов. Терешковичи',dep:'17:20',arr:'18:35',dir:1},
+ {from:'Нов. Терешковичи',to:'Гомель',dep:'18:35',arr:'19:40',dir:-1}
+];
+const mins=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const fmt=n=>String(n).padStart(2,'0');
+const map=L.map('map',{scrollWheelZoom:true}).setView([52.38,31.0],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let route=[],cum=[],total=0,bus=null;
+const line=L.polyline([],{color:'#9b7cf5',weight:5,opacity:.9,lineCap:'round'}).addTo(map);
+const endpoints=L.layerGroup().addTo(map);
+const icon=L.divIcon({className:'',html:'<div class="bus-icon">🚌</div>',iconSize:[30,30],iconAnchor:[15,15]});
+const clockFmt=d=>new Intl.DateTimeFormat('ru-RU',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);
+function localMinute(d){const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);return +p.find(x=>x.type==='hour').value*60 + +p.find(x=>x.type==='minute').value + d.getSeconds()/60}
+function interp(progress){const target=total*Math.max(0,Math.min(1,progress));let i=1;while(i<cum.length&&cum[i]<target)i++;if(i>=cum.length)return route[route.length-1];const f=(target-cum[i-1])/(cum[i]-cum[i-1]||1);return [route[i-1][0]+(route[i][0]-route[i-1][0])*f,route[i-1][1]+(route[i][1]-route[i-1][1])*f]}
+function renderSchedule(active){document.getElementById('schedule').innerHTML=trips.filter(t=>t.dir===1).map(t=>'<div class="trip '+(active&&active.dep===t.dep&&active.dir===1?'active':'')+'"><span class="dir">Гомель → Терешковичи</span><b>'+t.dep+'</b></div><div class="trip '+(active&&active.dep===t.dep&&active.dir===-1?'active':'')+'"><span class="dir">Терешковичи → Гомель</span><b>'+trips[trips.indexOf(t)+1].dep+'</b></div>').join('')}
+function update(){const now=new Date(),m=localMinute(now);document.getElementById('clock').textContent=clockFmt(now);let active=trips.find(t=>m>=mins(t.dep)&&m<mins(t.arr));let next=trips.find(t=>mins(t.dep)>m);renderSchedule(active);
+ if(!route.length)return;
+ if(active){const elapsed=m-mins(active.dep),moving=Math.min(MOVE,Math.max(0,elapsed)),progress=moving/MOVE,point=interp(active.dir===1?progress:1-progress);bus.setLatLng(point);bus.setOpacity(1);const remaining=Math.max(0,Math.ceil(mins(active.arr)-m));document.getElementById('state').textContent=elapsed<MOVE?'В движении':'На конечной';document.getElementById('description').textContent=elapsed<MOVE?'Автобус следует по маршруту. До остановки на конечной осталось '+Math.max(0,MOVE-Math.floor(elapsed))+' мин.':'65 минут движения завершены. Автобус ожидает время прибытия по расписанию.';document.getElementById('timer').textContent=remaining+' мин';document.getElementById('direction').textContent=active.dir===1?'В Терешковичи':'В Гомель';document.getElementById('mapState').textContent=active.from+' → '+active.to;
+ }else{const point=next?(next.dir===1?route[0]:route[route.length-1]):route[0];bus.setLatLng(point);bus.setOpacity(.75);document.getElementById('state').textContent=next?'Ожидание рейса':'Движение завершено';document.getElementById('description').textContent=next?'Следующий рейс: '+next.from+' — '+next.to+'. Автобус начнёт движение строго в '+next.dep+'.':'На сегодня рейсы по расписанию завершены.';document.getElementById('timer').textContent=next?Math.max(0,Math.ceil(mins(next.dep)-m))+' мин':'—';document.getElementById('direction').textContent=next?(next.dir===1?'В Терешковичи':'В Гомель'):'—';document.getElementById('mapState').textContent=next?'Ожидание отправления '+next.dep:'Рейсы завершены'}
+}
+async function loadRoute(){try{
+ const geocode=async q=>{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw Error('Геокодер недоступен');const a=await r.json();if(!a.length)throw Error('Не удалось найти '+q);return [+a[0].lat,+a[0].lon]};
+ const [gomel,ter]=await Promise.all([geocode('Гомель, Беларусь'),geocode('Новые Терешковичи, Гомельский район, Беларусь')]);
+ const url='https://router.project-osrm.org/route/v1/driving/'+gomel[1]+','+gomel[0]+';'+ter[1]+','+ter[0]+'?overview=full&geometries=geojson&steps=false';
+ const res=await fetch(url);if(!res.ok)throw Error('Сервис построения маршрута недоступен');const data=await res.json();if(!data.routes?.length)throw Error('Маршрут не найден');
+ route=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);cum=[0];for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dy=(b[0]-a[0])*111320,dx=(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180);cum.push(cum[i-1]+Math.hypot(dx,dy))}total=cum[cum.length-1];
+ line.setLatLngs(route);L.marker(gomel).addTo(endpoints).bindPopup('АВ ГОМЕЛЬ');L.marker(ter).addTo(endpoints).bindPopup('НОВ. ТЕРЕШКОВИЧИ');map.fitBounds(line.getBounds(),{padding:[35,35]});bus=L.marker(gomel,{icon}).addTo(map).bindPopup('Автобус №235');document.getElementById('mapState').textContent='Маршрут загружен';update();setInterval(update,1000);
+ }catch(e){document.getElementById('mapState').textContent='Ошибка загрузки';document.getElementById('state').textContent='Карта недоступна';document.getElementById('description').textContent=e.message+'. Проверьте подключение к интернету и обновите страницу.'}}
+loadRoute();
+</script></body></html>
