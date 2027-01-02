@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="Личный блог Николая Расетовича — заметки, фотографии, видео и истории.">
+  <title>Личный блог — Николай Расетович</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="styles/blog.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="blog-nav">
+    <a class="brand" href="blog.html"><span class="brand-mark">N</span><span>PERSONAL<span class="brand-muted"> / JOURNAL</span></span></a>
+    <div class="nav-right"><span class="live-label"><i></i> МОЁ ПРОСТРАНСТВО</span><a class="back-link" href="index.html"><i class="fa-solid fa-arrow-left"></i> На сайт</a><div id="accountArea" class="account-area"></div></div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="intro-copy">
+        <div class="eyebrow"><span></span> ЛИЧНЫЙ БЛОГ · 2027</div>
+        <h1>Моменты,<br><em>которые остаются.</em></h1>
+        <p>Мысли, события, фотографии и небольшие истории из моей жизни. Без лишнего шума — только то, чем хочется поделиться.</p>
+        <div class="intro-meta"><span><i class="fa-regular fa-compass"></i> Мой дневник</span><span class="meta-line"></span><span id="postCount">Загружаем записи…</span></div>
+      </div>
+      <div class="intro-art" aria-hidden="true"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-core"><span>N</span></div><div class="art-caption">NOTES<br>FROM LIFE</div><div class="art-star star-a">✳</div><div class="art-star star-b">✦</div></div>
+    </section>
+
+    <section class="stories-section">
+      <div class="section-top"><div><div class="eyebrow">КАДРЫ НА СЕГОДНЯ</div><h2>Истории</h2></div><span class="section-hint">Исчезают через 24 часа</span></div>
+      <div class="stories-track" id="storiesTrack"><div class="story-loading">Загружаем истории…</div></div>
+    </section>
+
+    <section class="feed-section">
+      <div class="feed-heading"><div><div class="eyebrow">ЛЕНТА ОБНОВЛЕНИЙ</div><h2>Записи <span>и заметки</span></h2></div><div class="feed-controls"><div class="filter-tabs" role="tablist"><button class="filter active" data-filter="all">Все</button><button class="filter" data-filter="photo">Фото</button><button class="filter" data-filter="video">Видео</button><button class="filter" data-filter="text">Текст</button></div><button id="openComposer" class="create-btn"><i class="fa-solid fa-plus"></i><span>Новая запись</span></button></div></div>
+      <div class="feed-grid" id="feedGrid"><div class="feed-loading"><span class="spinner"></span> Подготавливаем ленту…</div></div>
+      <div class="empty-state" id="emptyState" hidden><div class="empty-icon"><i class="fa-regular fa-images"></i></div><h3>Пока здесь тихо</h3><p>Первая запись задаст настроение этому пространству.</p><button class="create-btn" data-open-composer><i class="fa-solid fa-plus"></i> Создать запись</button></div>
+    </section>
+  </main>
+
+  <footer class="blog-footer"><span>© 2027 · Николай Расетович</span><span>СОЗДАНО С ВНИМАНИЕМ К ДЕТАЛЯМ <i class="fa-solid fa-asterisk"></i></span></footer>
+
+  <dialog id="composer" class="composer-dialog">
+    <form id="postForm" class="composer-card">
+      <div class="composer-head"><div><div class="eyebrow">НОВАЯ ПУБЛИКАЦИЯ</div><h2>Поделиться моментом</h2></div><button type="button" class="icon-close" id="closeComposer" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button></div>
+      <label class="field-label" for="postText">Текст записи</label>
+      <textarea id="postText" maxlength="3000" placeholder="О чём сейчас хочется рассказать?"></textarea>
+      <div class="composer-options"><label class="upload-tile" for="mediaFiles"><i class="fa-regular fa-images"></i><span>Фото и видео</span><small>Можно выбрать несколько файлов</small></label><input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden><div class="upload-note"><i class="fa-solid fa-cloud-arrow-up"></i><span>Фото до 20 МБ · видео до 100 МБ</span></div></div>
+      <div id="mediaPreview" class="media-preview"></div>
+      <div class="composer-bottom"><span id="composerStatus" class="composer-status">Публикация будет видна в ленте.</span><button type="submit" class="publish-btn" id="publishBtn">Опубликовать <i class="fa-solid fa-arrow-up"></i></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="storyComposer" class="composer-dialog">
+    <form id="storyForm" class="composer-card story-composer-card">
+      <div class="composer-head"><div><div class="eyebrow">МОМЕНТ НА 24 ЧАСА</div><h2>Добавить историю</h2></div><button type="button" class="icon-close" id="closeStoryComposer" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button></div>
+      <label class="upload-tile story-upload" for="storyFile"><i class="fa-solid fa-circle-plus"></i><span>Выбрать фото или видео</span><small>История будет доступна 24 часа</small></label><input id="storyFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
+      <div id="storyPreview" class="story-preview"></div><label class="field-label" for="storyCaption">Подпись (необязательно)</label><input id="storyCaption" class="caption-input" maxlength="180" placeholder="Добавь немного контекста…">
+      <div class="composer-bottom"><span id="storyStatus" class="composer-status">История исчезнет автоматически.</span><button type="submit" class="publish-btn" id="publishStoryBtn">Опубликовать <i class="fa-solid fa-arrow-up"></i></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="viewer" class="viewer-dialog"><button class="viewer-close" id="closeViewer" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button><button class="viewer-prev" id="viewerPrev" aria-label="Предыдущий файл"><i class="fa-solid fa-chevron-left"></i></button><div id="viewerContent" class="viewer-content"></div><button class="viewer-next" id="viewerNext" aria-label="Следующий файл"><i class="fa-solid fa-chevron-right"></i></button><div id="viewerCaption" class="viewer-caption"></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/blog.js"></script>
+</body>
+</html>
