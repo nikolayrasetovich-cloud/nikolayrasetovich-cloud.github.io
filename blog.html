@@ -1,30 +1,23 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Дневник — Николай Расетович</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808"><meta name="description" content="Личный блог Николая Расетовича — события, фотографии, видео и заметки.">
+<title>Николай Расетович — официальный блог</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles/blog.css"></head><body>
-<header class="topbar">
-  <a class="wordmark" href="blog.html" aria-label="Николай Расетович">NR<span>.</span></a>
-  <nav class="artist-nav" aria-label="Основная навигация"><a href="#stories">ИСТОРИИ</a><a href="#journal">ЗАПИСИ</a></nav>
-  <div class="topbar-actions"><a class="site-link" href="index.html">МОЙ САЙТ ↗</a><div id="accountArea"></div></div>
-</header>
-<main class="page"><section class="masthead" id="about">
-  <div class="hero-image" aria-hidden="true"><img src="images/nesoqiton.png" alt="" fetchpriority="high"><div class="hero-image-shade"></div></div>
-  <div class="hero-frame">
-    
-    <div class="masthead-main">
-      <div class="hero-copy"><h1>НИКОЛАЙ<br><em>РАСЕТОВИЧ</em></h1>
-        <p class="hero-description">Мои проекты, события, фотографии и мысли. Всё самое важное — в одном месте.</p>
-        <a class="hero-cta" href="#journal">СМОТРЕТЬ ДНЕВНИК <span>↘</span></a>
-      </div>
-      
-    </div>
-    
-  </div>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/blog.css"></head><body>
+<header class="site-header"><a class="brand" href="blog.html">NIKOLAY<span>.</span></a><nav><a href="#stories">ИСТОРИИ</a><a href="#news">НОВОСТИ</a><a href="index.html">ОСНОВНОЙ САЙТ ↗</a></nav><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button></header>
+<main>
+<section class="hero">
+ <img class="hero-photo" src="images/nesoqiton.png" alt="" fetchpriority="high">
+ <div class="hero-overlay"></div>
+ <div class="hero-content"><span class="eyebrow">ОФИЦИАЛЬНЫЙ САЙТ</span><h1>НИКОЛАЙ<br><span>РАСЕТОВИЧ</span></h1><p>Новости, события и моменты из жизни.</p><a class="hero-link" href="#news">СМОТРЕТЬ НОВОСТИ <b>↘</b></a></div>
+ <div class="hero-bottom"><span>ЛИЧНОЕ · ТВОРЧЕСТВО · ПРОЕКТЫ</span><span>БУДЬ В КУРСЕ</span></div>
 </section>
-
-<section class="stories-section" id="stories"><div class="section-heading"><div><h2>Истории</h2></div></div><div class="stories-track" id="storiesTrack"><span class="loading-copy">Загружаем истории…</span></div></section>
-<section class="journal-section" id="journal"><div class="journal-toolbar"><div class="section-heading"><div><h2>Записи<span class="count" id="postCount"></span></h2></div></div><div class="toolbar-right"><label class="search-box"><span>⌕</span><input id="searchPosts" type="search" placeholder="Найти запись…" autocomplete="off"></label><div class="filters"><button class="filter active" data-filter="all">Все</button><button class="filter" data-filter="photo">Фото</button><button class="filter" data-filter="video">Видео</button><button class="filter" data-filter="text">Текст</button></div><button id="openComposer" class="new-post">＋ Написать</button></div></div><div class="feed-list" id="feedGrid"><div class="feed-loading">Собираем записи…</div></div><div class="empty-state" id="emptyState" hidden><div class="empty-symbol">N.</div><h3>Пока чистая страница.</h3><p>Здесь появится первая запись.</p><button class="new-post" data-open-composer>＋ Создать запись</button></div><div class="load-more-wrap"><button id="loadMore" class="load-more" hidden>Показать более ранние записи ↓</button></div></section></main>
-<footer class="footer"><a class="footer-mark" href="blog.html">NR—</a><span>ЛИЧНЫЙ ДНЕВНИК · НИКОЛАЙ РАСЕТОВИЧ</span><a href="#" id="toTop">НАВЕРХ ↑</a></footer>
-<dialog id="composer" class="modal"><form id="postForm" class="modal-panel"><div class="modal-head"><div><span class="section-kicker" id="composerEyebrow">ЗАПИСЬ</span><h2 id="composerTitle">Что нового?</h2></div><button type="button" class="close-modal" id="closeComposer">×</button></div><textarea id="postText" maxlength="3000" placeholder="Запиши мысль, сохрани момент…"></textarea><div class="upload-row"><label class="upload-button" for="mediaFiles">＋ Добавить фото или видео</label><input id="mediaFiles" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden><span>До 10 файлов · фото 20 МБ · видео 100 МБ</span></div><div id="mediaPreview" class="media-preview"></div><div class="modal-actions"><span id="composerStatus">Публикация появится в дневнике.</span><button type="submit" class="submit-button" id="publishBtn">Опубликовать ↗</button></div></form></dialog>
-<dialog id="storyComposer" class="modal"><form id="storyForm" class="modal-panel compact-panel"><div class="modal-head"><div><span class="section-kicker">ИСТОРИЯ</span><h2>Новая история</h2></div><button type="button" class="close-modal" id="closeStoryComposer">×</button></div><label class="story-file-label" for="storyFile">＋ Выбрать фото или видео</label><input id="storyFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><div id="storyPreview" class="story-preview"></div><input id="storyCaption" class="caption-input" maxlength="180" placeholder="Подпись — необязательно"><div class="modal-actions"><span id="storyStatus">История исчезнет через сутки.</span><button type="submit" class="submit-button" id="publishStoryBtn">Опубликовать ↗</button></div></form></dialog>
-<dialog id="viewer" class="viewer"><button class="viewer-close" id="closeViewer">×</button><button class="viewer-arrow prev" id="viewerPrev">←</button><div id="viewerContent" class="viewer-media"></div><button class="viewer-arrow next" id="viewerNext">→</button><div id="viewerCaption" class="viewer-caption"></div><div id="viewerCounter" class="viewer-counter"></div></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="js/blog.js"></script></body></html>
+<section class="stories content-width" id="stories"><div class="section-top"><div><span class="eyebrow">СЕЙЧАС</span><h2>Истории</h2></div><span class="section-note">Короткие моменты из жизни</span></div><div class="story-row" id="storiesTrack"><div class="loading">Загружаем…</div></div></section>
+<section class="news content-width" id="news"><div class="section-top news-heading"><div><span class="eyebrow">НОВОСТИ И СОБЫТИЯ</span><h2>Последнее</h2></div><div class="news-tools"><input id="searchPosts" type="search" placeholder="Поиск по записям"><select id="filterPosts" aria-label="Тип публикаций"><option value="all">Все публикации</option><option value="photo">Фото</option><option value="video">Видео</option><option value="text">Заметки</option></select></div></div>
+<div class="featured" id="featuredPost"></div><div class="news-grid" id="feedGrid"><div class="loading">Загружаем публикации…</div></div><button class="load-more" id="loadMore" hidden>ПОКАЗАТЬ ЕЩЁ</button><div class="empty-state" id="emptyState" hidden>Публикаций пока нет.</div></section>
+</main>
+<footer class="site-footer"><a class="brand" href="#">NIKOLAY<span>.</span></a><span>© <span id="year"></span> НИКОЛАЙ РАСЕТОВИЧ</span><a href="index.html">ОСНОВНОЙ САЙТ ↗</a></footer>
+<dialog id="viewer" class="viewer"><button id="closeViewer" aria-label="Закрыть">×</button><button id="viewerPrev" class="viewer-arrow prev">‹</button><div id="viewerContent"></div><button id="viewerNext" class="viewer-arrow next">›</button><p id="viewerCaption"></p><small id="viewerCounter"></small></dialog>
+<script type="module" src="js/blog.js"></script></body></html>
