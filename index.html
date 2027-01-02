@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/styles/style.css">
   <link rel="stylesheet" href="/styles/games-nav.css">
     <link rel="stylesheet" href="/styles/supabase-ui.css">
+    <link rel="stylesheet" href="/styles/featured-video.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet">
@@ -136,6 +137,29 @@
             <div class="news-sidebar" id="newsSidebar">
                 <p class="db-empty">Загружаем новости…</p>
             </div>
+        </div>
+    </section>
+
+    <!-- ===== ПОСЛЕДНЕЕ ВИДЕО ===== -->
+    <section class="featured-video-section" id="featuredVideoSection" aria-label="Последнее видео">
+        <div class="container">
+            <div class="featured-video-heading">
+                <div>
+                    <span class="featured-video-kicker">СВЕЖЕЕ НА YOUTUBE</span>
+                    <h2>Смотрите, что вышло</h2>
+                    <p>Самое новое видео TTFBB — прямо на главной.</p>
+                </div>
+                <a class="featured-video-channel" href="https://www.youtube.com/@n1kolayrl" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-youtube"></i> Наш YouTube-канал
+                </a>
+            </div>
+            <div class="featured-video-player" id="featuredVideoPlayer">
+                <div class="featured-video-placeholder">
+                    <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
+                    <span>Загружаем последнее видео…</span>
+                </div>
+            </div>
+            <div class="featured-video-caption" id="featuredVideoCaption" aria-live="polite"></div>
         </div>
     </section>
 
