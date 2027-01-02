@@ -11,7 +11,7 @@ function url(path){return supabase.storage.from(BUCKET).getPublicUrl(path).data.
 function objectURL(file){const u=URL.createObjectURL(file);state.urls.push(u);return u;}
 function clearURLs(){state.urls.forEach(u=>URL.revokeObjectURL(u));state.urls=[];}
 async function init(){
- $("#todayDate").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
+ const dateLabel=$("#todayDate");if(dateLabel)dateLabel.textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
  if(!supabase){$("#feedGrid").innerHTML='<div class="feed-loading">Supabase не настроен. Проверьте js/config.js.</div>';return;}
  const {data:{user},error}=await supabase.auth.getUser();if(error)console.warn(error);state.user=user||null;renderAccount();bind();
  supabase.auth.onAuthStateChange((_event,session)=>{state.user=session?.user||null;renderAccount();renderPosts();});
