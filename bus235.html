@@ -65,31 +65,112 @@ document.getElementById('backTab').onclick=()=>{reverse=true;document.getElement
 document.getElementById('forwardStops').onclick=()=>{reverse=false;document.getElementById('forwardStops').classList.add('active');document.getElementById('reverseStops').classList.remove('active');drawStops()};
 document.getElementById('reverseStops').onclick=()=>{reverse=true;document.getElementById('reverseStops').classList.add('active');document.getElementById('forwardStops').classList.remove('active');drawStops()};
 // Интерактивная процедурная 3D-модель: создаётся прямо в браузере, без внешних платных моделей.
-function init3DBus(){const host=document.getElementById('bus3d');if(!window.THREE){host.innerHTML='<div style="padding:65px 12px;text-align:center;color:#bbb;font-size:12px">3D-библиотека не загрузилась. Обнови страницу.</div>';return;}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x171820);const camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);camera.position.set(5.2,3.0,6.6);camera.lookAt(0,0.9,0);
+function init3DBus(){
+const host=document.getElementById('bus3d');
+if(!window.THREE){host.innerHTML='<div style="padding:65px 12px;text-align:center;color:#bbb;font-size:12px">3D-библиотека не загрузилась.</div>';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x171820);
+const camera=new THREE.PerspectiveCamera(32,host.clientWidth/host.clientHeight,.1,100);camera.position.set(8.7,5.2,10.5);camera.lookAt(0,1.35,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xddeaff,0x35313f,2));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(3,7,5);key.castShadow=true;scene.add(key);
-const bus3d=new THREE.Group();scene.add(bus3d);
-const mat=(color,metalness=0,roughness=.55)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
-const white=mat(0xe8e9ed,.18,.32),purple=mat(0x7654c8,.22,.35),dark=mat(0x202631,.1,.25),glass= new THREE.MeshPhysicalMaterial({color:0x9bc7d8,metalness:.25,roughness:.12,transparent:true,opacity:.83}),rubber=mat(0x15171c),silver=mat(0xaeb5c0,.75,.25),light=mat(0xffe6a8,.1,.2),red=mat(0xc84949,.1,.25);
-function part(geo,material,x,y,z,group=bus3d){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;}
-part(new THREE.BoxGeometry(4.5,1.35,1.55),white,0,1.12,0);
-part(new THREE.BoxGeometry(4.38,.16,1.57),purple,0,.53,0);
-part(new THREE.BoxGeometry(4.35,.17,1.5),white,0,1.84,0);
-part(new THREE.BoxGeometry(3.95,.68,1.57),dark,-.03,1.62,0);
-for(let i=0;i<5;i++){const x=-1.73+i*.73;part(new THREE.BoxGeometry(.62,.54,.035),glass,x,1.63,.795);part(new THREE.BoxGeometry(.62,.54,.035),glass,x,1.63,-.795);}
-part(new THREE.BoxGeometry(.72,.72,.035),glass,1.93,1.6,.38);part(new THREE.BoxGeometry(.72,.72,.035),glass,1.93,1.6,-.38);
-part(new THREE.BoxGeometry(.75,.74,.035),glass,-2.27,1.57,.25);part(new THREE.BoxGeometry(.75,.74,.035),glass,-2.27,1.57,-.25);
-part(new THREE.BoxGeometry(1.0,.13,.025),dark,1.73,2.02,.79);part(new THREE.BoxGeometry(.8,.22,.03),dark,1.1,1.08,.807);
-part(new THREE.BoxGeometry(.78,.28,.04),dark,1.9,1.2,.82);part(new THREE.BoxGeometry(.68,.18,.04),light,2.28,1.05,.81);part(new THREE.BoxGeometry(.68,.18,.04),red,-2.28,1.05,.81);
-const sign=part(new THREE.BoxGeometry(.56,.25,.045),dark,1.93,2.04,.81); 
-// Номер маршрута на борту.
-const signCanvas=document.createElement('canvas');signCanvas.width=256;signCanvas.height=128;const ctx=signCanvas.getContext('2d');ctx.fillStyle='#171923';ctx.fillRect(0,0,256,128);ctx.fillStyle='#ffffff';ctx.font='bold 88px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('235',128,67);const signTex=new THREE.CanvasTexture(signCanvas);const signMat=new THREE.MeshBasicMaterial({map:signTex});const signPlate=new THREE.Mesh(new THREE.PlaneGeometry(.5,.2),signMat);signPlate.position.set(1.93,2.04,.84);bus3d.add(signPlate);
-const wheels=[];for(const x of [-1.45,1.45])for(const z of [-.79,.79]){const w=part(new THREE.CylinderGeometry(.37,.37,.18,24),rubber,x,.48,z);w.rotation.x=Math.PI/2;wheels.push(w);const hub=part(new THREE.CylinderGeometry(.17,.17,.19,20),silver,x,.48,z);hub.rotation.x=Math.PI/2;}
-const floor=part(new THREE.PlaneGeometry(200,200),mat(0x252631),0,-.02,0);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
-let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(dragging){bus3d.rotation.y+=(e.clientX-lastX)*.012;lastX=e.clientX}});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x35313d,2.0));
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(5,9,7);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0x9b8bff,1.15);fill.position.set(-7,4,-5);scene.add(fill);
+const bus=new THREE.Group();scene.add(bus);
+const M=(color,metalness=0,roughness=.45)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+const paint=M(0xe5e6e9,.22,.29),purple=M(0x7555c9,.2,.3),dark=M(0x171b22,.12,.25),rubber=M(0x101216,0,.92),rim=M(0xb9bec6,.8,.25),glass=new THREE.MeshPhysicalMaterial({color:0x263e4d,metalness:.25,roughness:.13,transparent:true,opacity:.91,clearcoat:1}),rubberTrim=M(0x30343c),lamp=M(0xf4f1d8,.1,.18),red=M(0xb92832,.1,.25),amber=M(0xe6a13d,.1,.25),interior=M(0x343b43);
+function mesh(g,m,x,y,z,parent=bus){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function box(x,y,z,dx,dy,dz,m,parent=bus){return mesh(new THREE.BoxGeometry(dx,dy,dz),m,x,y,z,parent);}
+function sidePanel(x,y,z,w,h,m,side=1){const o=box(x,y,z,w,h,.035,m);o.position.z=side*1.282;return o;}
+function sideFrame(x,y,z,w,h,side=1){const o=box(x,y,z,w,h,.045,rubberTrim);o.position.z=side*1.29;return o;}
+// Масштабная основа: 12,0 × 2,55 × 3,28 м. Продольная ось X, перед автобуса справа.
+const profile=new THREE.Shape();profile.moveTo(-5.95,.42);profile.lineTo(-5.95,2.93);profile.quadraticCurveTo(-5.93,3.22,-5.62,3.25);profile.lineTo(5.05,3.25);profile.quadraticCurveTo(5.52,3.22,5.66,2.86);profile.lineTo(5.98,1.75);profile.lineTo(5.98,.42);profile.close();
+const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{depth:2.55,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035}),paint);shell.position.z=-1.275;shell.castShadow=true;shell.receiveShadow=true;bus.add(shell);
+// Низкопольный пояс, бамперы, боковые юбки и окрашенная полоса.
+box(0,.63,0,11.82,.38,2.57,purple);
+box(-.02,.43,0,11.65,.12,2.52,paint);
+box(0,.86,1.293,11.55,.09,.035,rubberTrim);box(0,.86,-1.293,11.55,.09,.035,rubberTrim);
+// Лобовое стекло — широкое панорамное, с характерным наклоном передка.
+const wind=mesh(new THREE.PlaneGeometry(2.15,1.22),glass,5.66,2.43,0);wind.rotation.y=Math.PI/2;wind.rotation.z=-.20;
+const frontMask=box(5.91,1.23,0,.13,.86,2.25,paint);
+box(5.99,.64,0,.11,.18,2.18,dark);
+box(5.99,.72,0,.12,.055,2.0,purple);
+// Передняя маска: логотип, номер, световые блоки с раздельными линзами.
+const badge=mesh(new THREE.BoxGeometry(.035,.12,.3),rim,6.0,1.35,0);badge.rotation.y=Math.PI/2;
+box(6.005,1.13,0,.035,.28,.66,paint);
+for(const z of [-.87,.87]){
+  const lampHousing=mesh(new THREE.BoxGeometry(.12,.76,.32),dark,5.99,1.16,z); 
+  for(let k=0;k<3;k++){const l=mesh(new THREE.CylinderGeometry(.075,.075,.035,20),k===0?lamp:k===1?lamp:amber,6.07,1.39-k*.22,z);l.rotation.z=Math.PI/2;}
+  box(6.04,.73,z,.05,.10,.20,red);
+}
+box(6.01,2.02,0,.06,.22,1.35,dark); // табло маршрута
+// Боковые окна: раздельные стёкла, стойки и чёрные уплотнители.
+const sideXs=[-5.0,-4.05,-3.1,-2.15,-1.2,-.25,.7,1.65,2.6,3.55,4.5];
+for(const side of [-1,1]){
+  for(let i=0;i<sideXs.length;i++){
+    const x=sideXs[i]; 
+    if(x>4.0)continue;
+    const pane=box(x,2.28,side*1.285,.82,1.05,.035,glass);pane.rotation.y=side===1?0:Math.PI;
+    box(x+.43,2.28,side*1.30,.035,1.12,.025,rubberTrim);
+  }
+  // три двухстворчатые пассажирские двери на правой стороне; на противоположном борту — сервисные панели.
+  const doorXs=side===1?[-4.45,-.05,4.25]:[-4.45,-.05,4.25];
+  for(const x of doorXs){
+    const d=box(x,1.82,side*1.306,.94,2.02,.055,dark);
+    box(x-.225,2.23,side*1.342,.405,1.06,.025,glass);
+    box(x+.225,2.23,side*1.342,.405,1.06,.025,glass);
+    box(x,1.64,side*1.344,.88,.045,.025,rubberTrim);
+    box(x-.01,1.05,side*1.344,.025,.12,.03,rim);
+    box(x,2.88,side*1.33,.98,.035,.035,rubberTrim);
+  }
+  // Передняя и задняя боковые стойки, люки багажно-сервисных отсеков и маркеры.
+  for(const x of [-5.55,5.35])box(x,1.15,side*1.31,.045,.68,.035,rubberTrim);
+  for(const x of [-3.6,-2.3,1.25,2.75]){box(x,.92,side*1.315,.78,.28,.025,paint);box(x,.77,side*1.33,.54,.018,.02,rubberTrim);}
+  for(const x of [-5.55,5.55])box(x,.9,side*1.34,.12,.18,.035,amber);
+}
+// Окна кабины, торцевые панели и заднее стекло.
+const rearGlass=mesh(new THREE.PlaneGeometry(1.45,.95),glass,-5.985,2.25,0);rearGlass.rotation.y=-Math.PI/2;
+box(-6.0,1.25,0,.08,.72,2.25,paint);box(-6.05,.75,0,.12,.22,2.25,dark);
+for(const z of [-.87,.87]){box(-6.08,1.18,z,.06,.36,.25,red);box(-6.08,.77,z,.06,.16,.22,amber);}
+// Крыша, вентиляционные блоки и кондиционер.
+box(-.05,3.29,0,10.9,.12,2.28,paint);
+box(-1.25,3.42,0,2.25,.2,1.25,rubberTrim);
+box(-1.25,3.54,0,1.95,.08,1.05,paint);
+for(let i=0;i<8;i++)box(-5.1+i*.36,3.38,.88,.18,.035,.08,dark);
+for(let i=0;i<8;i++)box(-5.1+i*.36,3.38,-.88,.18,.035,.08,dark);
+// Колёса 275/70 R22.5 — радиус около 0,48 м; колёсная база 5,9 м.
+const wheels=[];
+for(const x of [-2.95,2.95])for(const side of [-1,1]){
+ const tire=mesh(new THREE.CylinderGeometry(.49,.49,.24,40),rubber,x,.53,side*1.18);tire.rotation.x=Math.PI/2;wheels.push(tire);
+ const rimMesh=mesh(new THREE.CylinderGeometry(.31,.31,.255,32),rim,x,.53,side*1.18);rimMesh.rotation.x=Math.PI/2;
+ const hub=mesh(new THREE.CylinderGeometry(.105,.105,.27,24),rubberTrim,x,.53,side*1.18);hub.rotation.x=Math.PI/2;
+ for(let k=0;k<8;k++){const angle=k*Math.PI/4;const bolt=mesh(new THREE.SphereGeometry(.027,8,8),dark,x+Math.cos(angle)*.21,.53+Math.sin(angle)*.21,side*1.32);}
+}
+// Арки колёс: тёмные подкрылки и внешние контуры.
+for(const side of [-1,1])for(const x of [-2.95,2.95]){
+ const arch=mesh(new THREE.TorusGeometry(.56,.055,10,40,Math.PI),rubberTrim,x,.53,side*1.29);arch.rotation.z=Math.PI;arch.rotation.y=Math.PI/2;
+}
+// Зеркала на длинных кронштейнах, стеклоочистители, поручни и эмблема.
+for(const side of [-1,1]){
+ const arm=mesh(new THREE.CylinderGeometry(.035,.035,.72,8),dark,5.25,2.34,side*1.52);arm.rotation.z=-.55;
+ box(5.48,2.38,side*1.63,.24,.52,.16,dark);
+ box(5.48,2.38,side*1.72,.17,.39,.025,glass);
+ const wiper=mesh(new THREE.BoxGeometry(.95,.035,.025),dark,5.73,1.82,side*.72);wiper.rotation.z=-.25;
+}
+box(5.99,1.42,0,.04,.055,.34,rim);
+// Салон виден через затемнённые окна: пол, кресла, стойки и жёлтые поручни.
+const cabin=new THREE.Group();bus.add(cabin);
+box(0,1.12,0,10.9,.12,1.9,interior,cabin);
+for(let i=0;i<11;i++){const x=-4.8+i*.88;box(x,1.53,-.42,.42,.55,.42,mat(0x514b60),cabin);box(x,1.84,-.42,.42,.08,.42,mat(0x3e394b),cabin);}
+for(let i=0;i<9;i++){const x=-4.2+i*.95;const pole=mesh(new THREE.CylinderGeometry(.025,.025,1.55,8),amber,x,1.95,.25,cabin);}
+for(let i=0;i<4;i++){const x=-3.7+i*2.35;const rail=mesh(new THREE.CylinderGeometry(.025,.025,1.8,8),amber,x,2.4,-.48,cabin);rail.rotation.z=Math.PI/2;}
+// Полупрозрачные фары, стеклянные световые линзы и боковые указатели.
+for(const side of [-1,1])for(const x of [-5.35,5.25]){const marker=mesh(new THREE.BoxGeometry(.13,.08,.045),amber,x,1.0,side*1.35);}
+const ground=mesh(new THREE.PlaneGeometry(200,200),M(0x252631),0,-.015,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+let dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(dragging){bus.rotation.y+=(e.clientX-lastX)*.009;camera.position.y=Math.max(2.5,Math.min(8,camera.position.y+(lastY-e.clientY)*.025));lastX=e.clientX;lastY=e.clientY}});
+renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
 const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};new ResizeObserver(resize).observe(host);
-function frame(){requestAnimationFrame(frame);if(!dragging)bus3d.rotation.y+=.002;wheels.forEach(w=>w.rotation.z+=.025);renderer.render(scene,camera)}frame();
+function frame(){requestAnimationFrame(frame);renderer.render(scene,camera)}frame();
 }
 init3DBus();drawStops();showSchedule();load();
 </script></body></html>
