@@ -160,3 +160,49 @@ export async function renderNewsSpotlight() {
       <p class="db-error">Не удалось загрузить новости.</p>`;
   }
 }
+
+// Показываем последнее опубликованное видео крупным встроенным плеером.
+export async function renderFeaturedVideo() {
+  const player = document.querySelector("#featuredVideoPlayer");
+  const caption = document.querySelector("#featuredVideoCaption");
+  if (!player) return;
+
+  try {
+    const [latest] = await getVideos({ limit: 1 });
+    if (!latest) {
+      player.innerHTML = '<div class="featured-video-placeholder"><i class="fas fa-video-slash" aria-hidden="true"></i><span>Пока нет опубликованных видео.</span></div>';
+      return;
+    }
+
+    const video = latest.videos?.[0] || latest.videos || {};
+    const youtubeId = String(video.youtube_id || "").trim();
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
+      player.innerHTML = '<div class="featured-video-placeholder"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span>У последнего видео не указан корректный YouTube ID.</span></div>';
+      return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.className = "featured-video-iframe";
+    iframe.title = latest.title || "Последнее видео TTFBB";
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?autoplay=1&mute=1&playsinline=1&rel=0`;
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    player.replaceChildren(iframe);
+
+    if (caption) {
+      caption.innerHTML = "";
+      const title = document.createElement("h3");
+      title.textContent = latest.title || "Последнее видео";
+      caption.append(title);
+      if (latest.description) {
+        const description = document.createElement("p");
+        description.textContent = latest.description;
+        caption.append(description);
+      }
+    }
+  } catch (error) {
+    console.error("TTFBB featured video:", error);
+    player.innerHTML = '<div class="featured-video-placeholder"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>Не удалось загрузить последнее видео.</span></div>';
+  }
+}
