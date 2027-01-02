@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808"><meta name="description" content="Личный блог Николая Расетовича — события, фотографии, видео и заметки.">
+<title>Николай Расетович — официальный блог</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/blog.css"></head><body>
+<header class="site-header"><a class="brand" href="blog.html">NIKOLAY<span>.</span></a><nav><a href="#stories">ИСТОРИИ</a><a href="#news">НОВОСТИ</a><a href="index.html">ОСНОВНОЙ САЙТ ↗</a></nav><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button></header>
+<main>
+<section class="hero">
+ <img class="hero-photo" src="images/nesoqiton.png" alt="" fetchpriority="high">
+ <div class="hero-overlay"></div>
+ <div class="hero-content"><span class="eyebrow">ОФИЦИАЛЬНЫЙ САЙТ</span><h1>НИКОЛАЙ<br><span>РАСЕТОВИЧ</span></h1><p>Новости, события и моменты из жизни.</p><a class="hero-link" href="#news">СМОТРЕТЬ НОВОСТИ <b>↘</b></a></div>
+ <div class="hero-bottom"><span>ЛИЧНОЕ · ТВОРЧЕСТВО · ПРОЕКТЫ</span><span>БУДЬ В КУРСЕ</span></div>
+</section>
+<section class="stories content-width" id="stories"><div class="section-top"><div><span class="eyebrow">СЕЙЧАС</span><h2>Истории</h2></div><span class="section-note">Короткие моменты из жизни</span></div><div class="story-row" id="storiesTrack"><div class="loading">Загружаем…</div></div></section>
+<section class="news content-width" id="news"><div class="section-top news-heading"><div><span class="eyebrow">НОВОСТИ И СОБЫТИЯ</span><h2>Последнее</h2></div><div class="news-tools"><input id="searchPosts" type="search" placeholder="Поиск по записям"><select id="filterPosts" aria-label="Тип публикаций"><option value="all">Все публикации</option><option value="photo">Фото</option><option value="video">Видео</option><option value="text">Заметки</option></select></div></div>
+<div class="featured" id="featuredPost"></div><div class="news-grid" id="feedGrid"><div class="loading">Загружаем публикации…</div></div><button class="load-more" id="loadMore" hidden>ПОКАЗАТЬ ЕЩЁ</button><div class="empty-state" id="emptyState" hidden>Публикаций пока нет.</div></section>
+</main>
+<footer class="site-footer"><a class="brand" href="#">NIKOLAY<span>.</span></a><span>© <span id="year"></span> НИКОЛАЙ РАСЕТОВИЧ</span><a href="index.html">ОСНОВНОЙ САЙТ ↗</a></footer>
+<dialog id="viewer" class="viewer"><button id="closeViewer" aria-label="Закрыть">×</button><button id="viewerPrev" class="viewer-arrow prev">‹</button><div id="viewerContent"></div><button id="viewerNext" class="viewer-arrow next">›</button><p id="viewerCaption"></p><small id="viewerCounter"></small></dialog>
+<script type="module" src="js/blog.js"></script></body></html>
