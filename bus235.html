@@ -82,7 +82,7 @@ function box(x,y,z,dx,dy,dz,m,parent=bus){return mesh(new THREE.BoxGeometry(dx,d
 function sidePanel(x,y,z,w,h,m,side=1){const o=box(x,y,z,w,h,.035,m);o.position.z=side*1.282;return o;}
 function sideFrame(x,y,z,w,h,side=1){const o=box(x,y,z,w,h,.045,rubberTrim);o.position.z=side*1.29;return o;}
 // Масштабная основа: 12,0 × 2,55 × 3,28 м. Продольная ось X, перед автобуса справа.
-const profile=new THREE.Shape();profile.moveTo(-5.95,.42);profile.lineTo(-5.95,2.93);profile.quadraticCurveTo(-5.93,3.22,-5.62,3.25);profile.lineTo(5.05,3.25);profile.quadraticCurveTo(5.52,3.22,5.66,2.86);profile.lineTo(5.98,1.75);profile.lineTo(5.98,.42);profile.close();
+const profile=new THREE.Shape();profile.moveTo(-5.95,.42);profile.lineTo(-5.95,2.93);profile.quadraticCurveTo(-5.93,3.22,-5.62,3.25);profile.lineTo(5.05,3.25);profile.quadraticCurveTo(5.52,3.22,5.66,2.86);profile.lineTo(5.98,1.75);profile.lineTo(5.98,.42);profile.closePath();
 const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{depth:2.55,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035}),paint);shell.position.z=-1.275;shell.castShadow=true;shell.receiveShadow=true;bus.add(shell);
 // Низкопольный пояс, бамперы, боковые юбки и окрашенная полоса.
 box(0,.63,0,11.82,.38,2.57,purple);
