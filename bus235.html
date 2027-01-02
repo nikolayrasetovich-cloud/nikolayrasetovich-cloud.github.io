@@ -159,7 +159,7 @@ box(5.99,1.42,0,.04,.055,.34,rim);
 // Салон виден через затемнённые окна: пол, кресла, стойки и жёлтые поручни.
 const cabin=new THREE.Group();bus.add(cabin);
 box(0,1.12,0,10.9,.12,1.9,interior,cabin);
-for(let i=0;i<11;i++){const x=-4.8+i*.88;box(x,1.53,-.42,.42,.55,.42,mat(0x514b60),cabin);box(x,1.84,-.42,.42,.08,.42,mat(0x3e394b),cabin);}
+for(let i=0;i<11;i++){const x=-4.8+i*.88;box(x,1.53,-.42,.42,.55,.42,M(0x514b60),cabin);box(x,1.84,-.42,.42,.08,.42,M(0x3e394b),cabin);}
 for(let i=0;i<9;i++){const x=-4.2+i*.95;const pole=mesh(new THREE.CylinderGeometry(.025,.025,1.55,8),amber,x,1.95,.25,cabin);}
 for(let i=0;i<4;i++){const x=-3.7+i*2.35;const rail=mesh(new THREE.CylinderGeometry(.025,.025,1.8,8),amber,x,2.4,-.48,cabin);rail.rotation.z=Math.PI/2;}
 // Полупрозрачные фары, стеклянные световые линзы и боковые указатели.
