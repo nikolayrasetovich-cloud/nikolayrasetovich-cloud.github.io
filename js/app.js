@@ -1,6 +1,6 @@
 
 import { supabase } from "./supabase.js";
-import { renderVideos, renderNewsSpotlight } from "./content.js?v=47";
+import { renderVideos, renderNewsSpotlight, renderFeaturedVideo } from "./content.js?v=48";
 import {
   renderAuthArea,
   watchAuthChanges,
@@ -91,7 +91,8 @@ async function initContent() {
 
   const results = await Promise.allSettled([
     renderVideos("#videoGrid", { limit: 3 }),
-    renderNewsSpotlight()
+    renderNewsSpotlight(),
+    renderFeaturedVideo()
   ]);
 
   results.forEach((result) => {
